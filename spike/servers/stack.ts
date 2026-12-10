@@ -20,6 +20,8 @@ import { CONSOLE_FILES, type Fixture, filesOf, STANDALONE_PAGE } from "./build.t
 // As a service writes them, from docs/plugins.md and not from the types.
 const MANIFEST_PATH = "/.well-known/tir-admin.json";
 const CONTRACT = 1;
+// Lugh's name for a sign-on with a passkey or security key.
+const PHR = "urn:lugh:acr:phr";
 
 export const FIXTURES: [Fixture, Fixture] = [
 	{ id: "lir", title: "Lir", version: "1.0.0", accent: "rgb(0, 204, 68)" },
@@ -66,7 +68,7 @@ function file(response: ServerResponse, path: string) {
 function allowConsole(request: IncomingMessage, response: ServerResponse, origin: string): boolean {
 	response.setHeader("Access-Control-Allow-Origin", origin);
 	response.setHeader("Vary", "Origin");
-	response.setHeader("Access-Control-Expose-Headers", "ETag");
+	response.setHeader("Access-Control-Expose-Headers", "ETag, WWW-Authenticate");
 	if (request.method !== "OPTIONS") return false;
 	response
 		.writeHead(204, {
@@ -132,7 +134,10 @@ export async function startStack(port: number): Promise<Stack> {
 				const access = token === undefined ? undefined : known.introspect(token);
 				const standalone = request.headers.cookie?.includes(`${fixture.id}=standalone`);
 				if (!standalone && !access?.scopes.includes(`${fixture.id}:admin`)) return refuse(response, 401, "unauthorised");
-				if (url.pathname === "/api/secrets" && !standalone && access?.acr !== "urn:lugh:acr:phr") return refuse(response, 403, "phr_required");
+				if (url.pathname === "/api/secrets" && !standalone && access?.acr !== PHR) {
+					response.setHeader("WWW-Authenticate", `Bearer error="insufficient_user_authentication", acr_values="${PHR}"`);
+					return refuse(response, 401, "phr_required");
+				}
 				if (url.pathname === "/api/events") {
 					response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
 					return void response.write('data: {"count":1}\n\ndata: {"count":2}\n\n');
