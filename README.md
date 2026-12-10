@@ -32,6 +32,11 @@ Firefox or WebKit too, once installed the same way: `E2E_BROWSER=firefox npm run
 Each cluster's Lugh needs the console registered as an application, and each service must serve a
 plugin: [docs/plugins.md](docs/plugins.md).
 
+## Project map
+
+[`LLMS.yaml`](LLMS.yaml) describes this project for people and for AI agents: what it is, how to
+integrate with it, the standards it follows and where the documentation is.
+
 ## Licence
 
 GPLv3. See [LICENSE](LICENSE).
