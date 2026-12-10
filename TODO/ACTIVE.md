@@ -2,21 +2,32 @@
 
 ## Resume here
 
-The spike and the console are built and pass (`TODO/COMPLETED.md`). Branch `develop`; only the first
-commit (9aa2c58) is made, the rest is in the working tree and waits for the maintainer to ask for a
-commit. No remote.
+The spike and the console are built, pass, and are committed on `develop` (827b068); no remote. Only
+this plan and `COMPLETED.md` have changed since. The UI library, `../tir-admin-ui`, was made here and
+handed to its own session, "Tir Admin UI Library", on 2026-12-10; its tree is read-only from here.
 
 Next, in order:
 
-1. The maintainer looks at it (`npm run spike`, http://127.0.0.1:4180) and answers open questions
-   2 and 5.
-2. On the maintainer's word, Lugh's session is told of question 6, and the services' sessions of the
-   service-side work. `docs/plugins.md` is what to send them to.
-3. The UI library, once it has a name and a repository: the contract moves there, and the console
-   takes its styles from it.
-4. A first real plugin against a real Lugh, then the first release, with `LLMS.yaml`.
+1. Wait for the library's 0.1.0 tag: its session settles the first commit with the maintainer, tags
+   locally, and says so. It was told of three faults to consider first: an event stream refused with
+   401 retries without asking for a sign-on, the event reader has no size limit, and requests and
+   streams have no deadline.
+2. Use it here, pinned at that tag: the contract and the styles from the library in place of
+   `src/contract/contract.ts` and the copied values (`manifest.ts` stays), and the fixture's screens
+   in its embedded shell. How the tag is fetched is settled here; the proposal is as Lugh's dependants
+   do, the repository at a tag and a dependency by file path. Check that React is not bundled twice.
+3. A first real plugin against a real Lugh, then the first release, with `LLMS.yaml`.
 
-Code is looked up with `basemind -q code grep <pattern>`; a hook blocks grep and git grep on code.
+CORS on every API is the coordinator's (the Lir Development Cluster session): it is in its plan, it
+has asked Dannan to judge doing it once in its HTTP core, and it follows the releases now in their
+gates. Until then the console cannot sign on to a real Lugh, and the spike's stand-ins serve. It takes
+to Lugh, after Lugh's 0.8.0, how an API asks a token-bearing caller for a higher `acr` (RFC 9470
+proposed).
+
+Waits on the maintainer: the word to the services' sessions for the service-side work below, and the
+commit of this plan's update.
+Code is looked up with `basemind -q code grep <pattern>` and read with Read; a hook blocks grep, sed
+and the like on code.
 
 ## What this project is
 
@@ -42,9 +53,8 @@ non-Tir systems. It administers nothing itself.
 - **A common, well-known React pattern, no frills; IoC and minimal dependencies; fast, accurate,
   trouble free.** Downstream projects coalesce on the standard styling and components.
 
-- **The contract types live here first**, and move to the library repository once a spike has
-  proved them. Reason: nothing new is created outside this directory until the contract is known
-  to work.
+- **The contract types move to the library**, now that the spike has proved them. The library has its
+  copy; the one here goes when the console takes the tag. Until then neither changes alone.
 - **The registry is a static configuration file** beside the console. Reason: no service needs a
   new endpoint, and the list is also the allow-list of trusted origins.
 - **The console draws one bar; the plugin draws its own navigation.** Reason: nothing about
@@ -60,6 +70,14 @@ non-Tir systems. It administers nothing itself.
   - No timer port: the one deadline is the HTTP adapter's. No UI library yet, so the console carries
     the few styles it needs, with Lugh's values.
 
+- **Every API does CORS** (the maintainer, 2026-12-10): a common duty of the stack, not Lugh's alone.
+  Reason: plugins call their own services from the console's origin.
+- **The library is `tir-admin-ui`** (the maintainer, 2026-12-10), a repository beside this one, with
+  its own agent. The console takes it at a tag from the start, 0.1.0 first, not by a sibling path:
+  the maintainer's choice, whose cost is a new tag for each library change.
+- **The starting choices stand** (the maintainer, 2026-12-10): the tagline "The Administration
+  Console", Node 24, builds in `build/dist`.
+
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
 - The repository carries an `LLMS.yaml` in its root, committed with the first release and written
@@ -70,34 +88,11 @@ non-Tir systems. It administers nothing itself.
 
 ## Design (approved by the maintainer, 2026-12-10)
 
-Built as `docs/architecture.md` and `docs/plugins.md` describe. Still to come from it: `AdminShell`
-gains an embedded form without brand, account and sign-out, and the UI library is vendored at a tag.
-
-Found in the library, to change when it moves (facts, read 2026-12-10):
-
-- `ApiClient` is same-origin, cookie and CSRF only: it needs its authorisation injected (cookie
-  and CSRF, or bearer from a token function) and `credentials` set to match.
-- `useEvents` uses `EventSource`, which cannot carry an `Authorization` header: under bearer it
-  needs a fetch stream.
-- `Confirm` listens on `window` and renders in place (no portal): works in a shadow root.
-- `AdminShell` reads `window.location.host` and posts a sign-out form: both standalone-only.
-- `admin.css` selectors on `:root`/`body` must also match `:host`.
+Built as `docs/architecture.md` and `docs/plugins.md` describe. Still to come from it: the
+UI library, vendored at a tag.
 
 Service-side work (other sessions, on the maintainer's word): accept bearer tokens on the API
-(Dannan's HTTP core plans it), CORS for the console's origin on the API and on the manifest and
-module, the well-known manifest, the route-object migration, the plugin entry and library build.
-
-## Open questions (for the maintainer)
-
-2. The library repository's name and package name (working name `tir-admin-ui`), and who
-   creates it, once the spike has proved the contract.
-5. Unconfirmed scaffold choices: tagline "The Administration Console", accent tint, Node 24,
-   `build/dist`. Formatting now follows Lugh's dashboard (tabs, double quotes), not
-   corvus-hf-admin's.
-6. For Lugh's session: CORS on `/oauth2/token` for the console's origin. A search of Lugh's index
-   finds none, and without it no browser client on another origin can redeem a code, so this blocks
-   the console against a real Lugh. Also how an API tells a token-bearing caller it needs a higher
-   `acr`; and an application holds at most 32 audiences.
+(Dannan's HTTP core plans it), the well-known manifest, the route-object migration, the plugin entry and library build.
 
 ## Not considered further
 
