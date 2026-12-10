@@ -12,7 +12,8 @@ Next, in order:
    when there is one: after Lugh's 0.8.0 tag come its UI on the library and its plugin build, then
    bearer tokens and CORS on its API through Dannan's HTTP core (0.16.0). The other services follow
    once that plugin works here. Until then the spike's stand-ins serve.
-2. The first release, with `LLMS.yaml`.
+2. The first release, with `LLMS.yaml` in format 0.7.0 or later, run through its checker. The seven
+   points to take up are at the end of `../lir-develop-cluster/build/llms-yaml-order.md`.
 
 Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` (read in its code, a test to
 come with its bearer work) and that `acr_values` makes a signed-in person step up (tested there). The
