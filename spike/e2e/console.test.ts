@@ -134,7 +134,7 @@ it("steps up when a service asks for more assurance, and comes back to the same 
 	await page.getByRole("link", { name: "Secrets" }).click();
 	await page.getByText('"path":"/api/secrets"').waitFor();
 	expect(page.url()).toBe(`${stack.console}/c/local/lir/secrets`);
-	expect(requested.filter(url => url.includes("acr_values=phr"))).toHaveLength(1);
+	expect(requested.filter(url => new URL(url).searchParams.get("acr_values") === "urn:lugh:acr:phr")).toHaveLength(1);
 });
 
 it("keeps no token where another page could find it, and signs out at Lugh", async () => {

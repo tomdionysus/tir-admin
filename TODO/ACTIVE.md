@@ -4,7 +4,7 @@
 
 The console is built on the library, `tir-admin-ui` 0.1.1, passes its gate, and is on `develop`, pushed
 to `origin` (GitHub, public) and `forge` (its backup, the same commits). Every push goes to both.
-Nothing is in progress here.
+Waiting on the library and on Lugh.
 
 Next, in order:
 
@@ -14,9 +14,10 @@ Next, in order:
    once that plugin works here. Until then the spike's stand-ins serve.
 2. The first release, with `LLMS.yaml`.
 
-Open, and not ours: how an API asks a token-bearing caller for a higher `acr` (RFC 9470 proposed) is
-with the coordinator and Lugh. A 403 with the code `phr_required` works today. The library does not
-tell a plugin which `acr` a 401 asks for, and waits on that decision.
+When the library passes the `acr` of a 401's challenge to `onUnauthorised` (see Decisions), take that
+tag, and then: the guide's and the fixture's `onUnauthorised` hand it to `host.reauthenticate`; the
+stand-in service answers 401 with the challenge in place of 403 `phr_required`, and exposes
+`WWW-Authenticate`; the guide's CORS list gains that header. Until then both use the 403.
 
 Code is looked up with `basemind -q code grep <pattern>` and read with Read; a hook blocks grep, sed
 and the like on code.
@@ -64,6 +65,12 @@ non-Tir systems. It administers nothing itself.
     Reason: its bar is not a service's shell.
   - The stand-in services write the manifest by hand. Reason: Node strips no types under
     `node_modules`, and a real service has only the document to go by.
+
+- **A service asks for more assurance by RFC 9470** (agreed with the coordinator, 2026-12-10): 401 with
+  `WWW-Authenticate: Bearer error="insufficient_user_authentication", acr_values="..."`. The plugin,
+  by the library's client, reads it and passes the `acr` to `host.reauthenticate`; the console sends it
+  to Lugh unchanged. Reason: the console never sees the service's answers. The console stops when a
+  sign-on just made is refused again with nothing new asked for.
 
 - **Every API does CORS** (the maintainer, 2026-12-10): a common duty of the stack, not Lugh's alone.
   Reason: plugins call their own services from the console's origin.

@@ -132,7 +132,7 @@ export async function startStack(port: number): Promise<Stack> {
 				const access = token === undefined ? undefined : known.introspect(token);
 				const standalone = request.headers.cookie?.includes(`${fixture.id}=standalone`);
 				if (!standalone && !access?.scopes.includes(`${fixture.id}:admin`)) return refuse(response, 401, "unauthorised");
-				if (url.pathname === "/api/secrets" && !standalone && access?.acr !== "phr") return refuse(response, 403, "phr_required");
+				if (url.pathname === "/api/secrets" && !standalone && access?.acr !== "urn:lugh:acr:phr") return refuse(response, 403, "phr_required");
 				if (url.pathname === "/api/events") {
 					response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
 					return void response.write('data: {"count":1}\n\ndata: {"count":2}\n\n');

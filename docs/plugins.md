@@ -25,7 +25,7 @@ const plugin: Plugin = {
 		const token = () => host.accessToken();
 		const api = new Api(browserFetch, browserTimer, host.apiBase, token);
 		api.onUnauthorised = () => host.reauthenticate();
-		api.onForbidden = code => code === "phr_required" && host.reauthenticate("phr");
+		api.onForbidden = code => code === "phr_required" && host.reauthenticate("urn:lugh:acr:phr");
 		const events = new BearerEvents(token, () => host.reauthenticate());
 		const router = createBrowserRouter(screens(true), { basename: host.basePath });
 		const react = createRoot(root);
@@ -54,9 +54,11 @@ contexts and do not know which they have.
 - Send requests to `host.apiBase` with `Authorization: Bearer`, asking `host.accessToken()` for the
   token each time. The console keeps it while it is good.
 - On a 401, call `host.reauthenticate()`; where the service wants more assurance, call it with the
-  `acr` wanted. The page
-  leaves and comes back to the same address, so what was typed is lost. Several requests refused at
-  once may each call it. After the plugin is unmounted it does nothing.
+  `acr` wanted, in full as Lugh names it: the console passes it on unchanged. The page leaves and
+  comes back to the same address, so what was typed is lost. Several requests refused at once may each
+  call it. Called again straight after a sign-on, for nothing that one did not ask for, it makes no
+  second trip: the console says so in place of the plugin. After the plugin is unmounted it does
+  nothing.
 - Draw the service's own sections, but not who is signed on or a way to sign out: the console's bar
   has those. The library's `AdminShell` does so when `embedded`, and fills the height it is given.
 

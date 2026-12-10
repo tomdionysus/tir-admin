@@ -112,12 +112,17 @@ export class LughSignOn {
 		this.#navigation.leave(`${issuer}/oauth2/authorize?${query}`);
 	}
 
-	// As `begin`, for a service that refused its token. One that refuses a sign-on just made, at the
-	// same assurance, would send the browser round for ever: that is an error, not another trip.
+	// As `begin`, for a service that refused its token. One that refuses a sign-on just made, and asks
+	// for no assurance but what that one asked for, would send the browser round for ever: that is an
+	// error, not another trip.
 	async renew(returnTo: string, acr?: string): Promise<void> {
 		const made = this.#made;
-		if (this.#state.phase === "on" && made && made.acr === acr && this.#clock.now() - made.at < FUTILE_MS) {
-			throw new SignOnError("The service does not accept the sign-on just made.");
+		if (this.#state.phase === "on" && made && (acr === undefined || acr === made.acr) && this.#clock.now() - made.at < FUTILE_MS) {
+			throw new SignOnError(
+				acr === undefined
+					? "The service does not accept the sign-on just made."
+					: "The service asks for a stronger sign-on, and the one just made for it did not satisfy it.",
+			);
 		}
 		await this.begin(returnTo, acr);
 	}
