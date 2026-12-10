@@ -1,5 +1,12 @@
 # Tir Admin: completed work
 
+## 2026-12-10: tir-admin-ui 0.1.1
+
+It fixes the three faults the console's first use found: a second banner, sections out of line with
+the page, and source that `erasableSyntaxOnly` refused, which is on again here. The browser test now
+checks the first two, and fails on 0.1.0. Gate: types clean, 68 unit tests, 9 browser tests,
+production build 235 kB.
+
 ## 2026-12-10: the console takes the library, tir-admin-ui 0.1.0
 
 The contract's types and the base styles come from the library, and the fixture service is written

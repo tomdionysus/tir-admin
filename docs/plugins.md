@@ -6,6 +6,13 @@ the plugin. `spike/service/` is a complete small example.
 The components, the styles, the API client and the contract's types are in the library,
 `tir-admin-ui`, taken at a tag. A plugin may do without all but the contract.
 
+```
+npm install --save-exact github:tomdionysus/tir-admin-ui#0.1.1
+```
+
+Move to a new tag with the same command. Editing the tag in `package.json` and running `npm install`
+leaves the locked commit, and so the old library, in place without a word.
+
 ## The module
 
 An ES module whose default export is a `Plugin`:
@@ -67,7 +74,7 @@ A Vite library build with `formats: ["es"]` and nothing external. Define `proces
 `process`. Give the file a name that changes with its content.
 
 The library is source, so the service's Vite compiles it and its TypeScript checks it under the
-service's own options: `erasableSyntaxOnly` does not pass. Installed as a package it shares the
+service's own options. Installed as a package it shares the
 service's React and React Router. Linked by path it does not, and needs
 `resolve.dedupe: ["react", "react-dom", "react-router"]`.
 
