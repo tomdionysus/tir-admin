@@ -84,7 +84,7 @@ its own session, so a reload costs one redirect and asks nothing.
 - Tokens are held in memory. What crosses the redirect (the state, the nonce, the PKCE verifier and
   the address to return to) is in session storage, and is removed on the way back.
 - Lugh has no audience per request, so a token is narrowed to one service by its scopes, with a
-  refresh. Where services share an API audience at Lugh, only scopes keep them apart.
+  refresh. Every token names all the console's audiences, so only scopes keep the services apart.
 - A refresh token is good once, and using one twice ends the sign-on, so refreshes run one at a time.
 - When the sign-on ends, the plugin stays on the screen and the console offers to sign on again.
 - A service can ask for more assurance (`acr`). One that refuses a sign-on made in the last thirty

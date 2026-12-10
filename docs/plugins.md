@@ -100,6 +100,9 @@ The manifest, the module and the API need `Access-Control-Allow-Origin` with the
 - `Access-Control-Expose-Headers: ETag`, without which nothing versioned can be changed;
 - `Access-Control-Allow-Origin` on its errors and event streams too, or the plugin cannot see a 401.
 
+The API must require its own scope in the token, and refuse one without it. The audience is not
+enough: every token Lugh gives the console names the audiences of all its services.
+
 No cookies are sent, so `Access-Control-Allow-Credentials` is not needed.
 
 ## At Lugh
