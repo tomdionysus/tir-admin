@@ -1,5 +1,10 @@
 # Tir Admin: completed work
 
+## 2026-12-10: tir-admin-ui 0.1.3
+
+It compiles under Vite 7 with no setting in the service, which 0.1.2 did not; nothing changes here. Gate:
+types clean, 69 unit tests, 9 browser tests, production build 235 kB.
+
 ## 2026-12-10: step-up by RFC 9470, on tir-admin-ui 0.1.2
 
 A service asks for more assurance by a 401 whose challenge names the `acr`; the library reads it and the

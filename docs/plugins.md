@@ -7,7 +7,7 @@ The components, the styles, the API client and the contract's types are in the l
 `tir-admin-ui`, taken at a tag. A plugin may do without all but the contract.
 
 ```
-npm install --save-exact github:tomdionysus/tir-admin-ui#0.1.2
+npm install --save-exact github:tomdionysus/tir-admin-ui#0.1.3
 ```
 
 Move to a new tag with the same command. Editing the tag in `package.json` and running `npm install`
@@ -80,15 +80,6 @@ The library is source, so the service's Vite compiles it and its TypeScript chec
 service's own options. Installed as a package it shares the
 service's React and React Router. Linked by path it does not, and needs
 `resolve.dedupe: ["react", "react-dom", "react-router"]`.
-
-Vite 8 compiles the library's JSX as it is. Vite 7 does not apply the service's `tsconfig.json` to files
-under `node_modules`, and the screens fail with "React is not defined", which the typecheck does not
-show. There, the page's, the plugin's and Vitest's configuration each need:
-
-```ts
-esbuild: { jsx: "automatic" },
-optimizeDeps: { esbuildOptions: { jsx: "automatic" } },
-```
 
 ## Serving it
 
