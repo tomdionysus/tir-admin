@@ -30,7 +30,8 @@ export default plugin;
 - Send requests to `host.apiBase` with `Authorization: Bearer`, asking `host.accessToken()` for the
   token each time. The console keeps it while it is good.
 - On a 401, call `host.reauthenticate()`, with the `acr` the service asked for if it did. The page
-  leaves and comes back to the same address, so what was typed is lost.
+  leaves and comes back to the same address, so what was typed is lost. Several requests refused at
+  once may each call it. After the plugin is unmounted it does nothing.
 - Draw the service's own sections, but not who is signed on or a way to sign out: the console's bar
   has those.
 

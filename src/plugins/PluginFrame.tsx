@@ -55,6 +55,8 @@ export function PluginFrame({ navigation, loader, log, cluster, service, signOn 
 			...(state && state.phase !== "out" ? { account: { name: state.name } } : {}),
 			accessToken: () => (signOn ? signOn.accessToken(service.scopes) : Promise.reject(new Error("This service signs people on itself."))),
 			reauthenticate: acr => {
+				// A refusal that arrives late must not take the person from where they went next.
+				if (!live) return;
 				if (!signOn) return fail(new Error("This service signs people on itself."));
 				const { pathname, search } = navigation.current();
 				signOn.renew(pathname + search, acr).catch(fail);
