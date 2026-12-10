@@ -6,36 +6,27 @@
 //
 
 // The build and the tests. The version is package.json's and nowhere else: it is compiled in as
-// `__TIR_ADMIN_VERSION__`, which only the composition root reads. The bundle goes to `build/dist`, so `build/`
-// stays the one tree that holds everything made rather than written.
+// `__TIR_ADMIN_VERSION__`, which only the composition root reads. Everything made rather than
+// written goes under `build/`.
 //
-// A `.test.ts` runs in Node with no DOM. A `.test.tsx` renders, and runs in jsdom.
+// A `.test.ts` in `src` runs in Node with no DOM, a `.test.tsx` in jsdom, and `spike/e2e` drives a
+// headless Chromium against the built console, on origins of its own.
 
-import { readFileSync } from 'node:fs';
-import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vitest/config';
+import { readFileSync } from "node:fs";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
 
-const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+const manifest = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string };
 
 export default defineConfig({
-  plugins: [react()],
-  define: {
-    __TIR_ADMIN_VERSION__: JSON.stringify(manifest.version),
-  },
-  build: {
-    outDir: 'build/dist',
-    emptyOutDir: true,
-  },
-  test: {
-    projects: [
-      {
-        extends: true,
-        test: { name: 'node', environment: 'node', include: ['src/**/*.test.ts'] },
-      },
-      {
-        extends: true,
-        test: { name: 'dom', environment: 'jsdom', include: ['src/**/*.test.tsx'], setupFiles: ['./src/test/setup.ts'] },
-      },
-    ],
-  },
+	plugins: [react()],
+	define: { __TIR_ADMIN_VERSION__: JSON.stringify(manifest.version) },
+	build: { outDir: "build/dist", emptyOutDir: true },
+	test: {
+		projects: [
+			{ extends: true, test: { name: "node", environment: "node", include: ["src/**/*.test.ts", "scripts/**/*.test.ts"] } },
+			{ extends: true, test: { name: "dom", environment: "jsdom", include: ["src/**/*.test.tsx"], setupFiles: ["./src/test/setup.ts"] } },
+			{ extends: true, test: { name: "e2e", environment: "node", include: ["spike/e2e/**/*.test.ts"], testTimeout: 30_000 } },
+		],
+	},
 });

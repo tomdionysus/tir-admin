@@ -1,0 +1,54 @@
+//
+// Tir Admin - The Administration Console
+//
+// Copyright (C) 2026 Tom Cully <mail@tomcully.com>
+// Licensed under the GNU GPLv3 - see <https://www.gnu.org/licenses/gpl-3.0.html>
+//
+
+// The console's one bar: where one is, the cluster's services, who is signed on. A service's own
+// sections are drawn by its plugin, below.
+
+import { useSyncExternalStore } from "react";
+import { clusterPath, HOME, servicePath } from "../domain/place.ts";
+import type { Cluster, Service } from "../domain/registry.ts";
+import type { Navigation } from "../ports/ports.ts";
+import type { LughSignOn } from "../signon/lughSignOn.ts";
+import { Link } from "./Link.tsx";
+
+type Props = { navigation: Navigation; cluster?: Cluster; service?: Service; signOn?: LughSignOn };
+
+export function ConsoleBar({ navigation, cluster, service, signOn }: Props) {
+	return (
+		<header className="topbar">
+			<Link navigation={navigation} to={HOME} className="brand-name">
+				Tir Admin
+			</Link>
+			{cluster && (
+				<nav aria-label="Services">
+					<Link navigation={navigation} to={clusterPath(cluster)} current={!service} className="topbar-cluster">
+						{cluster.title}
+					</Link>
+					{cluster.services.map(each => (
+						<Link key={each.id} navigation={navigation} to={servicePath(cluster, each)} current={each === service}>
+							{each.title}
+						</Link>
+					))}
+				</nav>
+			)}
+			{signOn && <Account signOn={signOn} />}
+		</header>
+	);
+}
+
+function Account({ signOn }: { signOn: LughSignOn }) {
+	const state = useSyncExternalStore(signOn.subscribe, signOn.state);
+	if (state.phase === "out") return null;
+	return (
+		<div className="account">
+			<span>{state.name}</span>
+			<button type="button" className="account-signout" onClick={() => signOn.signOut()}>
+				Sign out
+			</button>
+		</div>
+	);
+}

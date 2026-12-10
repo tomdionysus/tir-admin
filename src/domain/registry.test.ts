@@ -1,0 +1,69 @@
+//
+// Tir Admin - The Administration Console
+//
+// Copyright (C) 2026 Tom Cully <mail@tomcully.com>
+// Licensed under the GNU GPLv3 - see <https://www.gnu.org/licenses/gpl-3.0.html>
+//
+
+import { describe, expect, it } from "vitest";
+import { contentPolicy } from "./contentPolicy.ts";
+import { placeOf } from "./place.ts";
+import { parseRegistry } from "./registry.ts";
+
+const service = (more: object = {}) => ({ id: "lir", title: "Lir", origin: "https://lir.test", scopes: ["lir:admin"], ...more });
+const cluster = (more: object = {}) => ({
+	id: "west",
+	title: "West",
+	lugh: { issuer: "https://lugh.test", clientId: "console" },
+	services: [service()],
+	...more,
+});
+
+describe("the registry", () => {
+	it("reads clusters and their services", () => {
+		expect(parseRegistry({ clusters: [cluster()] }).clusters[0]).toEqual(cluster());
+	});
+
+	it("takes a service that signs people on itself, in a cluster with no Lugh", () => {
+		const { scopes: _, ...plain } = service();
+		const registry = parseRegistry({ clusters: [{ id: "other", title: "Other", services: [plain] }] });
+		expect(registry.clusters[0]?.services[0]?.scopes).toEqual([]);
+	});
+
+	it.each([
+		["a list", [], "config.json must be an object"],
+		["a misspelt field", { clusters: [cluster({ servces: [] })] }, 'clusters[0] has an unknown field "servces"'],
+		["plain http", { clusters: [cluster({ services: [service({ origin: "http://lir.test" })] })] }, "services[0].origin must be https"],
+		["an origin with a path", { clusters: [cluster({ services: [service({ origin: "https://lir.test/x" })] })] }, "must be an origin"],
+		["an identifier that is no path segment", { clusters: [cluster({ id: "a/b" })] }, "clusters[0].id must be"],
+		["one service twice", { clusters: [cluster({ services: [service(), service()] })] }, 'names "lir" twice'],
+		["scopes without a Lugh", { clusters: [cluster({ lugh: undefined })] }, 'needs "lugh"'],
+		["an issuer with a trailing slash", { clusters: [cluster({ lugh: { issuer: "https://lugh.test/", clientId: "c" } })] }, 'must not end in "/"'],
+	])("refuses %s, saying where", (_, value, message) => {
+		expect(() => parseRegistry(value)).toThrow(message);
+	});
+});
+
+describe("an address", () => {
+	const registry = parseRegistry({ clusters: [cluster()] });
+
+	it.each([
+		["/", "home"],
+		["/signed-on", "signed-on"],
+		["/c/west", "cluster"],
+		["/c/west/lir", "service"],
+		["/c/west/lir/brokers/7", "service"],
+		["/c/east", "nowhere"],
+		["/c/west/other", "nowhere"],
+		["/x", "nowhere"],
+	])("%s is %s", (pathname, kind) => {
+		expect(placeOf(registry, pathname).kind).toBe(kind);
+	});
+});
+
+it("lets the registry's origins and no others run code or be spoken to", () => {
+	const policy = contentPolicy(parseRegistry({ clusters: [cluster()] }));
+	expect(policy).toContain("script-src 'self' https://lir.test;");
+	expect(policy).toContain("connect-src 'self' https://lugh.test https://lir.test;");
+	expect(policy).toContain("default-src 'none';");
+});

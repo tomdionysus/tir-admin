@@ -1,0 +1,97 @@
+# Architecture
+
+## The pattern
+
+Run-time integration of micro-frontends through JavaScript: the console loads an ES module from a
+service with the browser's own `import()`, calls its `mount`, and calls what that returned to take
+it away. There is no module federation, no import map and no framework for it.
+
+A plugin carries everything it needs, its own React included, so services of different releases run
+side by side and none waits on the console. The cost is each plugin's own copy of its libraries.
+
+## What talks to what
+
+| From | To | For |
+|---|---|---|
+| The console | its own origin | its files and `config.json` |
+| The console | each cluster's Lugh | signing on, tokens, signing out |
+| The console | a service's origin | its manifest and its plugin module, when the service is opened |
+| A plugin | its service's origin | everything else |
+
+The console calls no service's API. It hands a plugin a source of tokens, and the plugin calls.
+
+## The source
+
+| Directory | Holds |
+|---|---|
+| `src/contract/` | What a plugin and the console know of each other, and the check on it |
+| `src/domain/` | The registry, addresses, the content policy: values and parsers |
+| `src/ports/` | Interfaces for everything outside the page |
+| `src/adapters/` | The browser behind those interfaces |
+| `src/signon/` | Signing on to a Lugh, and coming back from it |
+| `src/plugins/` | Loading a plugin, and the frame it is drawn in |
+| `src/components/`, `src/screens/`, `src/App.tsx` | The bar and the few screens of the console's own |
+| `src/main.tsx` | The composition root, which makes and wires all of it |
+| `src/test/` | The fakes of the ports, and a Lugh that behaves as its documentation says |
+| `scripts/` | The rules the source is held to, and the content policy printer |
+| `spike/` | A fixture service, a small local stack, and the browser test |
+
+`scripts/sourceRules.test.ts` fails if anything but the root and the adapters names the window, the
+network, storage, a clock, a timer, randomness or an adapter, or holds state in a module.
+
+## The registry
+
+`config.json`, read once at each load. An unknown field or a malformed value stops the console with
+the place named. It is also the list of origins trusted to run code in the page.
+
+```json
+{
+	"clusters": [
+		{
+			"id": "west",
+			"title": "West",
+			"lugh": { "issuer": "https://lugh.example.com", "clientId": "tir-admin" },
+			"services": [
+				{ "id": "lir", "title": "Lir", "origin": "https://lir.example.com", "scopes": ["lir:admin"] },
+				{ "id": "router", "title": "Router", "origin": "https://router.example.com" }
+			]
+		}
+	]
+}
+```
+
+`scopes` are the Lugh scopes the service's token is cut to. A service without them signs people on
+itself, and a cluster without any needs no `lugh`. Origins and issuers are https, or http on the
+local machine.
+
+## Addresses
+
+`/` lists the clusters, `/c/<cluster>` one of them, and `/c/<cluster>/<service>` is a service's. All
+that follows a service's path is the plugin's own. The console announces its own moves with
+`popstate`, as the browser does its own, so the plugin's router hears of them.
+
+## Signing on
+
+The console is a public client of each cluster's Lugh: the authorisation code flow with PKCE.
+Opening a service signs on to its cluster if that has not been done since the page loaded. Lugh has
+its own session, so a reload costs one redirect and asks nothing.
+
+- Tokens are held in memory. What crosses the redirect (the state, the nonce, the PKCE verifier and
+  the address to return to) is in session storage, and is removed on the way back.
+- Lugh has no audience per request, so a token is narrowed to one service by its scopes, with a
+  refresh. Where services share an API audience at Lugh, only scopes keep them apart.
+- A refresh token is good once, and using one twice ends the sign-on, so refreshes run one at a time.
+- When the sign-on ends, the plugin stays on the screen and the console offers to sign on again.
+- A service can ask for more assurance (`acr`). One that refuses a sign-on made in the last thirty
+  seconds at the same assurance is reported, not sent round again.
+
+## Styles
+
+A plugin is drawn in a shadow root, so its styles and the console's do not meet. The console's
+custom properties and font do pass into it, by inheritance.
+
+## Trust
+
+A plugin is trusted code. It runs in the console's page and could read what another plugin or the
+console holds, tokens included. Shadow roots separate styles, not secrets. What limits this is the
+registry: the content policy made from it lets no other origin run code in the page.
