@@ -19,6 +19,10 @@ tag, and then: the guide's and the fixture's `onUnauthorised` hand it to `host.r
 stand-in service answers 401 with the challenge in place of 403 `phr_required`, and exposes
 `WWW-Authenticate`; the guide's CORS list gains that header. Until then both use the 403.
 
+Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` (read in its code, a test to
+come with its bearer work) and that `acr_values` makes a signed-in person step up (tested there). The
+first real plugin proves both from here.
+
 Code is looked up with `basemind -q code grep <pattern>` and read with Read; a hook blocks grep, sed
 and the like on code.
 
