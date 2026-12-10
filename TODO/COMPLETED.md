@@ -1,5 +1,10 @@
 # Tir Admin: completed work
 
+## 2026-12-10: backed up on the forge
+
+`develop`, the only branch, is on both servers at the same commit. There were no tags and no merged
+branches to remove.
+
 ## 2026-12-10: tir-admin-ui 0.1.1
 
 It fixes the three faults the console's first use found: a second banner, sections out of line with
