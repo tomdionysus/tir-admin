@@ -1,5 +1,12 @@
 # Tir Admin: completed work
 
+## 2026-12-10: published, and a late call for a sign-on ignored
+
+The repository is public on GitHub. A plugin already unmounted could still send the page to Lugh, by
+a 401 that arrived late; its call now does nothing (the test failed before the fix). Several calls at
+once were already safe, and now have a test. Gate: types clean, 68 unit tests, 6 browser tests,
+production build.
+
 ## 2026-12-10: the UI library made, and handed over
 
 `../tir-admin-ui`, from a copy of `lugh/lugh/ui` at Lugh d32e055, with bearer requests and event
