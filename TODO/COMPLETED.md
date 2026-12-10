@@ -1,5 +1,10 @@
 # Tir Admin: completed work
 
+## 2026-12-10: tir-admin-ui 0.1.4
+
+A slow old answer no longer replaces a newer one in a plugin's screens. Nothing changes here. Gate: types
+clean, 69 unit tests, 10 browser tests on each of three browsers, production build 235 kB.
+
 ## 2026-12-10: Firefox and WebKit, and the last gaps in the fixture
 
 The browser test runs on Firefox 155 and WebKit 26.6 as well as Chromium (`E2E_BROWSER`), and passes on

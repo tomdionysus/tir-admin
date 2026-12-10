@@ -5,9 +5,10 @@ the plugin. `spike/service/` is a complete small example.
 
 The components, the styles, the API client and the contract's types are in the library,
 `tir-admin-ui`, taken at a tag. A plugin may do without all but the contract.
+Its `docs/components.md` lists what there is.
 
 ```
-npm install --save-exact github:tomdionysus/tir-admin-ui#0.1.3
+npm install --save-exact github:tomdionysus/tir-admin-ui#0.1.4
 ```
 
 Move to a new tag with the same command. Editing the tag in `package.json` and running `npm install`
