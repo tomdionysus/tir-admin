@@ -2,27 +2,25 @@
 
 ## Resume here
 
-The console and its spike are built on the library, pass, and are on `develop`, pushed to `origin` (public,
-GitHub). The UI library, `../tir-admin-ui`, was made here and
-handed to its own session, "Tir Admin UI Library", on 2026-12-10; its tree is read-only from here.
+The console is built on the library, `tir-admin-ui` 0.1.1, passes its gate, and is on `develop`, pushed
+to `origin` (GitHub, public). Nothing is in progress here.
 
 Next, in order:
 
-1. A first real plugin against a real Lugh, then the first release, with `LLMS.yaml`.
+1. The backup on the forge. Ilmarinen's session is asking the maintainer for the repository
+   `tomdionysus/tir-admin` and a token of its own, and will send the token file's path. Push nothing
+   before that. Then add the remote `forge` with a credential helper that reads that file, as Lugh's
+   clone does, push `develop`, compare `git ls-remote` of both, and report to the coordinator: one
+   branch and no tags compared, none deleted.
+2. A first real plugin against a real Lugh. The coordinator (the Lir Development Cluster session) says
+   when there is one: after Lugh's 0.8.0 tag come its UI on the library and its plugin build, then
+   bearer tokens and CORS on its API through Dannan's HTTP core (0.16.0). The other services follow
+   once that plugin works here. Until then the spike's stand-ins serve.
+3. The first release, with `LLMS.yaml`.
 
-CORS on every API is the coordinator's (the Lir Development Cluster session): it is in its plan, it
-has asked Dannan to judge doing it once in its HTTP core, and it follows the releases now in their
-gates. Until then the console cannot sign on to a real Lugh, and the spike's stand-ins serve. It takes
-to Lugh, after Lugh's 0.8.0, how an API asks a token-bearing caller for a higher `acr` (RFC 9470
-proposed).
-
-The library is public on GitHub (the maintainer, 2026-12-10), and the console depends on `github:tomdionysus/tir-admin-ui`, now at 0.1.1: npm's own way to take a repository
-at a tag, and the lock file pins the commit.
-
-The service-side work below was sent to the coordinator on 2026-12-10, which orders it around the
-services' releases: Lugh first, all the way through, after its 0.8.0 tag, then the others once that
-plugin works here. CORS goes once into Dannan's HTTP core (0.16.0); it settles with Dannan and Lugh
-where bearer checking belongs.
+Open, and not ours: how an API asks a token-bearing caller for a higher `acr` (RFC 9470 proposed) is
+with the coordinator and Lugh. A 403 with the code `phr_required` works today. The library does not
+tell a plugin which `acr` a 401 asks for, and waits on that decision.
 
 Code is looked up with `basemind -q code grep <pattern>` and read with Read; a hook blocks grep, sed
 and the like on code.
@@ -74,7 +72,7 @@ non-Tir systems. It administers nothing itself.
 - **Every API does CORS** (the maintainer, 2026-12-10): a common duty of the stack, not Lugh's alone.
   Reason: plugins call their own services from the console's origin.
 - **The library is `tir-admin-ui`** (the maintainer, 2026-12-10), a repository beside this one, with
-  its own agent. The console takes it at a tag from the start, 0.1.0 first, not by a sibling path:
+  its own agent, and public on GitHub. The console takes it from there at a tag, not by a sibling path:
   the maintainer's choice, whose cost is a new tag for each library change.
 - **The starting choices stand** (the maintainer, 2026-12-10): the tagline "The Administration
   Console", Node 24, builds in `build/dist`.
@@ -93,17 +91,13 @@ non-Tir systems. It administers nothing itself.
   until it is done; what that means is under "Before every release" in the same document.
 - "ALL commits that exist on github.com must be backed up on git.tomcully.com (forge)", and branches
   merged and done with are removed from both. Part of every merge; the steps are in
-  `../lir-develop-cluster/build/branches-order.md`. The forge has no repository for this project yet:
-  asked of Ilmarinen's session. When it is there, add it as the remote `forge` and push `develop`.
+  `../lir-develop-cluster/build/branches-order.md`.
 - Useful additions to its schema are suggested by message to the LLMS.yaml session, with a real
   example; until reviewed, a field of our own begins with `x-`.
 
 ## Design (approved by the maintainer, 2026-12-10)
 
 Built as `docs/architecture.md` and `docs/plugins.md` describe.
-
-Service-side work (other sessions, through the coordinator): accept bearer tokens on the API
-(Dannan's HTTP core plans it), the well-known manifest, the route-object migration, the plugin entry and library build.
 
 ## Not considered further
 
