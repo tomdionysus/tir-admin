@@ -12,8 +12,9 @@ Next, in order:
    when there is one: after Lugh's 0.8.0 tag come its UI on the library and its plugin build, then
    bearer tokens and CORS on its API through Dannan's HTTP core (0.16.0). The other services follow
    once that plugin works here. Until then the spike's stand-ins serve.
-2. The first release, with `LLMS.yaml` in format 0.7.0 or later, run through its checker. The seven
-   points to take up are at the end of `../lir-develop-cluster/build/llms-yaml-order.md`.
+2. The first release. `LLMS.yaml` is in, written for the branch as it is; before the tag it is checked
+   whole against the release, run through its checker, and given `version` and `checked_against`. Its
+   `status`, "no release" and "no real service" lines are the ones that will be out of date.
 
 Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` (read in its code, a test to
 come with its bearer work) and that `acr_values` makes a signed-in person step up (tested there). The
@@ -88,9 +89,8 @@ non-Tir systems. It administers nothing itself.
 
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
-- The repository carries an `LLMS.yaml` in its root, committed with the first release and written
-  once the design has been reviewed. It refers to documents and does not contain them. The rules
-  and steps: `../lir-develop-cluster/build/llms-yaml-order.md`.
+- The repository carries an `LLMS.yaml` in its root, on the default branch since 2026-12-10. It refers
+  to documents and does not contain them. The rules: `../lir-develop-cluster/build/llms-yaml-order.md`.
 - "Before any release, LLMS.yaml MUST be updated and rationalised." No tag, patch releases included,
   until it is done; what that means is under "Before every release" in the same document.
 - "ALL commits that exist on github.com must be backed up on git.tomcully.com (forge)", and branches

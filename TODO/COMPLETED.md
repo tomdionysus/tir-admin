@@ -1,5 +1,10 @@
 # Tir Admin: completed work
 
+## 2026-12-10: LLMS.yaml
+
+The first one, on `develop` in one commit (14bd1bc) with the README's link to it. The format's checker
+passes it, every link in it opens, and the public copy is the same as the file here. No code changed.
+
 ## 2026-12-10: tir-admin-ui 0.1.4
 
 A slow old answer no longer replaces a newer one in a plugin's screens. Nothing changes here. Gate: types
