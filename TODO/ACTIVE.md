@@ -2,20 +2,22 @@
 
 ## Resume here
 
-The spike and the console are built, pass, and are committed on `develop` (827b068) and
-pushed to `origin` (public, GitHub). The UI library, `../tir-admin-ui`, was made here and
+The spike and the console are built, pass, and are on `develop`, pushed to `origin` (public,
+GitHub). The UI library, `../tir-admin-ui`, was made here and
 handed to its own session, "Tir Admin UI Library", on 2026-12-10; its tree is read-only from here.
 
 Next, in order:
 
-1. Wait for the library's 0.1.0 tag: its session settles the first commit with the maintainer, tags
-   locally, and says so. It was told of three faults to consider first: an event stream refused with
-   401 retries without asking for a sign-on, the event reader has no size limit, and requests and
-   streams have no deadline.
+1. Wait for the library's 0.1.0 tag. Its session has fixed the three faults it was told of, the
+   maintainer has approved the tag, and it waits only for the coordinator to read its `LLMS.yaml`.
+   It says when the tag exists; tell the coordinator then, since the services' move to the library
+   and their plugin builds wait on it.
 2. Use it here, pinned at that tag: the contract and the styles from the library in place of
    `src/contract/contract.ts` and the copied values (`manifest.ts` stays), and the fixture's screens
    in its embedded shell. How the tag is fetched is settled here; the proposal is as Lugh's dependants
    do, the repository at a tag and a dependency by file path. Check that React is not bundled twice.
+   The contract is unchanged; `Api` takes a timer as its second argument, `BearerEvents` takes
+   `() => host.reauthenticate()` as its second, and a stream must send something every 60 s.
 3. A first real plugin against a real Lugh, then the first release, with `LLMS.yaml`.
 
 CORS on every API is the coordinator's (the Lir Development Cluster session): it is in its plan, it
@@ -24,8 +26,9 @@ gates. Until then the console cannot sign on to a real Lugh, and the spike's sta
 to Lugh, after Lugh's 0.8.0, how an API asks a token-bearing caller for a higher `acr` (RFC 9470
 proposed).
 
-The service-side work below goes to the services through the coordinator, which orders it around their
-releases. Nothing waits on the maintainer.
+The service-side work below was sent to the coordinator on 2026-12-10, which orders it around the
+services' releases. Suggested to it: Lugh all the way through first. Nothing waits on the maintainer.
+
 Code is looked up with `basemind -q code grep <pattern>` and read with Read; a hook blocks grep, sed
 and the like on code.
 
