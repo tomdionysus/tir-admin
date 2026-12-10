@@ -7,10 +7,14 @@
 
 // The proof of the design, in a real browser across real origins, under the policy the console is to
 // be served with. The fixture's screens are the same files in the console and standalone.
+// E2E_BROWSER names the browser: chromium, which is the default, firefox or webkit.
 
-import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
+import { type Browser, type BrowserContext, type Page, chromium, firefox, webkit } from "playwright";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
 import { FIXTURES, type Stack, startStack } from "../servers/stack.ts";
+
+const wanted = process.env.E2E_BROWSER ?? "chromium";
+const engine = [chromium, firefox, webkit].find(each => each.name() === wanted);
 
 let stack: Stack;
 let browser: Browser;
@@ -20,9 +24,11 @@ let complaints: string[];
 let requested: string[];
 
 beforeAll(async () => {
+	if (!engine) throw new Error(`E2E_BROWSER is ${wanted}, which is not one of them`);
 	stack = await startStack(0);
-	browser = await chromium.launch();
-});
+	browser = await engine.launch();
+	// A browser's first start on a machine can take long.
+}, 60_000);
 
 afterAll(async () => {
 	await browser?.close();
@@ -126,7 +132,22 @@ it("hears a service's events, and changes what is versioned, across origins", as
 	// The second change needs the ETag the first one's reload read.
 	await page.getByRole("button", { name: "Change" }).click();
 	await page.getByText("first!!", { exact: true }).waitFor();
+	await page.getByRole("button", { name: "Add" }).click();
+	await page.getByText("first!! and more", { exact: true }).waitFor();
+	await page.getByRole("button", { name: "Clear" }).click();
+	await page.getByText("nothing written", { exact: true }).waitFor();
 	expect(complaints).toEqual([]);
+});
+
+it("says so, and makes no second trip, when a service refuses the sign-on just made", async () => {
+	await page.goto(`${stack.console}/c/local/lir/refused`);
+	await page.getByText("The service does not accept the sign-on just made.").waitFor();
+	await page.getByRole("heading", { name: "Lir could not be shown" }).waitFor();
+	expect(page.url()).toBe(`${stack.console}/c/local/lir/refused`);
+	expect(requested.filter(url => url.includes("/oauth2/authorize"))).toHaveLength(1);
+	// The rest of the console is not harmed.
+	await bar("Mimir").click();
+	await page.getByRole("heading", { name: "Mimir 2.0.0" }).waitFor();
 });
 
 it("steps up when a service asks for more assurance, and comes back to the same screen", async () => {

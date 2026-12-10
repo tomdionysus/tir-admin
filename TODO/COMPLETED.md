@@ -1,5 +1,12 @@
 # Tir Admin: completed work
 
+## 2026-12-10: Firefox and WebKit, and the last gaps in the fixture
+
+The browser test runs on Firefox 155 and WebKit 26.6 as well as Chromium (`E2E_BROWSER`), and passes on
+each with no change to the console. New in it: PATCH and DELETE across origins, and a service that
+refuses the sign-on just made, which is reported after one trip. Gate: types clean, 69 unit tests, 10
+browser tests on each of the three. Not proved: Safari itself, and scrollbars that take space.
+
 ## 2026-12-10: tir-admin-ui 0.1.3
 
 It compiles under Vite 7 with no setting in the service, which 0.1.2 did not; nothing changes here. Gate:

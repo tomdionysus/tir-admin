@@ -17,7 +17,8 @@ npm run build      # the console, into build/dist
 npm run spike      # the console, a stand-in Lugh and two fixture services, on this machine
 ```
 
-The browser test needs Playwright's Chromium once: `npx playwright install chromium`.
+The browser test needs Playwright's Chromium once: `npx playwright install chromium`. It runs on
+Firefox or WebKit too, once installed the same way: `E2E_BROWSER=firefox npm run test:e2e`.
 
 ## Deploying it
 

@@ -87,8 +87,9 @@ its own session, so a reload costs one redirect and asks nothing.
   refresh. Every token names all the console's audiences, so only scopes keep the services apart.
 - A refresh token is good once, and using one twice ends the sign-on, so refreshes run one at a time.
 - When the sign-on ends, the plugin stays on the screen and the console offers to sign on again.
-- A service can ask for more assurance (`acr`). One that refuses a sign-on made in the last thirty
-  seconds at the same assurance is reported, not sent round again.
+- A service can ask for more assurance (`acr`), which goes to Lugh unchanged. One that refuses a
+  sign-on made in the last thirty seconds, and asks for nothing that one did not ask for, is
+  reported, not sent round again.
 
 ## Styles
 
