@@ -55,7 +55,8 @@ contexts and do not know which they have.
 - On a 401, call `host.reauthenticate()`. Where the 401 asks for more assurance, call it with the
   challenge's `acr_values` as they stand, which the library's client reads and hands to
   `onUnauthorised`: the console passes them to Lugh unchanged. The page leaves and
-  comes back to the same address, so what was typed is lost. Several requests refused at once may each
+  comes back to the same address, so what was typed is lost: where a change can be refused for want of
+  assurance, offer a button that makes the call rather than making it at once. Several requests refused at once may each
   call it. Called again straight after a sign-on, for nothing that one did not ask for, it makes no
   second trip: the console says so in place of the plugin. After the plugin is unmounted it does
   nothing.
