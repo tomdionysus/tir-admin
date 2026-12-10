@@ -1,0 +1,130 @@
+//
+// Tir Admin - The Administration Console
+//
+// Copyright (C) 2026 Tom Cully <mail@tomcully.com>
+// Licensed under the GNU GPLv3 - see <https://www.gnu.org/licenses/gpl-3.0.html>
+//
+
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { App } from "./App.tsx";
+import type { Plugin, PluginHost } from "./contract/contract.ts";
+import { parseRegistry } from "./domain/registry.ts";
+import { PluginLoader } from "./plugins/pluginLoader.ts";
+import type { Arrival } from "./signon/arrival.ts";
+import { FakeHttp, FakeLog } from "./test/fakes/fakes.ts";
+import { ISSUER, signOnRig } from "./test/signOnRig.ts";
+
+const registry = parseRegistry({
+	clusters: [
+		{
+			id: "west",
+			title: "West",
+			lugh: { issuer: ISSUER, clientId: "console" },
+			services: [
+				{ id: "lir", title: "Lir", origin: "https://lir.test", scopes: ["lir:admin"] },
+				{ id: "router", title: "Router", origin: "https://router.test" },
+			],
+		},
+	],
+});
+
+// A plugin that writes its own path and remembers what became of it.
+function consoleAt(path: string, arrival?: Arrival) {
+	const rig = signOnRig(path);
+	const log = new FakeLog();
+	const hosts: PluginHost[] = [];
+	const unmounted: string[] = [];
+	const plugin: Plugin = {
+		contract: 1,
+		mount(root, host) {
+			hosts.push(host);
+			root.append(`screens at ${host.basePath}`);
+			return () => unmounted.push(host.basePath);
+		},
+	};
+	const manifests = new FakeHttp(() => ({ status: 200, body: { contract: 1, version: "1.0.0", entry: "/plugin.js" } }));
+	const loader = new PluginLoader(manifests, async () => ({ default: plugin }));
+	const show = () =>
+		render(<App registry={registry} navigation={rig.navigation} loader={loader} signOns={rig.signOns} log={log} version="9.9.9" arrival={arrival} />);
+	const drawn = () => [...document.querySelectorAll(".plugin > div")].map(each => each.shadowRoot?.textContent);
+	return { ...rig, log, hosts, unmounted, plugin, manifests, show, drawn };
+}
+
+describe("the console", () => {
+	it("lists every cluster's services and talks to none of them", () => {
+		const { manifests, navigation, show } = consoleAt("/");
+		show();
+		expect(screen.getByRole("link", { name: "Lir lir.test" }).getAttribute("href")).toBe("/c/west/lir");
+		expect(manifests.asked).toEqual([]);
+		expect(navigation.left).toEqual([]);
+	});
+
+	it("says so when an address names nothing", () => {
+		consoleAt("/c/east/lir").show();
+		expect(screen.getByRole("alert").textContent).toContain("nothing at this address");
+	});
+
+	it("leaves for Lugh, once, before a service that needs a sign-on", async () => {
+		const { manifests, navigation, show } = consoleAt("/c/west/lir/brokers");
+		show();
+		await waitFor(() => expect(navigation.left).toHaveLength(1));
+		expect(manifests.asked).toEqual([]);
+	});
+
+	it("offers the way back after a sign-on that failed", () => {
+		consoleAt("/signed-on", { message: "Lugh refused", returnTo: "/c/west/lir" }).show();
+		expect(screen.getByRole("alert").textContent).toContain("Lugh refused");
+		expect(screen.getByRole("link", { name: "Try again" }).getAttribute("href")).toBe("/c/west/lir");
+	});
+});
+
+describe("a plugin", () => {
+	it("is drawn in a shadow root and taken away when its service is left", async () => {
+		const { drawn, hosts, navigation, show, unmounted } = consoleAt("/c/west/router/ports");
+		show();
+		await waitFor(() => expect(drawn()).toEqual(["screens at /c/west/router"]));
+		expect(hosts[0]).toMatchObject({ apiBase: "https://router.test", cluster: { id: "west", title: "West" } });
+		expect(hosts[0]?.account).toBeUndefined();
+		await expect(hosts[0]?.accessToken()).rejects.toThrow("signs people on itself");
+
+		act(() => navigation.go("/c/west/router/routes"));
+		expect(hosts).toHaveLength(1);
+		fireEvent.click(screen.getByRole("link", { name: "Tir Admin" }));
+		expect(unmounted).toEqual(["/c/west/router"]);
+		expect(drawn()).toEqual([]);
+	});
+
+	it("gets tokens for its own service, and keeps its screen when the sign-on ends", async () => {
+		const rig = consoleAt("/c/west/lir");
+		await rig.signOn.begin("/c/west/lir");
+		await rig.comeBack();
+		rig.show();
+		await waitFor(() => expect(rig.hosts).toHaveLength(1));
+		expect(rig.hosts[0]?.account).toEqual({ name: "Ada" });
+		expect(rig.lugh.introspect((await rig.hosts[0]?.accessToken()) ?? "")?.scopes).toEqual(["lir:admin"]);
+
+		rig.lugh.endSession();
+		rig.clock.advance(300_000);
+		await act(() => expect(rig.hosts[0]?.accessToken()).rejects.toThrow());
+		expect(screen.getByRole("alert").textContent).toContain("Your sign-on to West has ended");
+		expect(rig.drawn()).toEqual(["screens at /c/west/lir"]);
+		expect(rig.hosts).toHaveLength(1);
+		fireEvent.click(screen.getByRole("button", { name: "Sign on again" }));
+		await waitFor(() => expect(rig.navigation.left).toHaveLength(2));
+	});
+
+	it("that fails is reported, and can be tried again", async () => {
+		const rig = consoleAt("/c/west/router");
+		const mount = rig.plugin.mount;
+		rig.plugin.mount = () => {
+			throw new Error("broken");
+		};
+		rig.show();
+		await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("broken"));
+		expect(rig.log.errors).toEqual(["west/router: the plugin failed"]);
+		rig.plugin.mount = mount;
+		fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+		await waitFor(() => expect(rig.drawn()).toEqual(["screens at /c/west/router"]));
+	});
+});

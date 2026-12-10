@@ -2,22 +2,21 @@
 
 ## Resume here
 
-Stopped at the design, on the maintainer's word (2026-12-10): they are reviewing the design below
-and will come back with changes. Build nothing until they say so. Nothing is built: configuration
-files, the licence and empty directories only; no install, no test run, no source in `src/`. Work
-happens on `develop`; there is no `main` and no remote yet.
+The spike and the console are built and pass (`TODO/COMPLETED.md`). Branch `develop`; only the first
+commit (9aa2c58) is made, the rest is in the working tree and waits for the maintainer to ask for a
+commit. No remote.
 
-Next, in order, each on the maintainer's word:
+Next, in order:
 
-1. Take their changes to the design into this file.
-2. A proving spike in this repository only (the console, a fixture plugin served from a second
-   local origin, a fake Lugh), then the scaffold proper (composition root, ports, adapters,
-   fakes, IoC check, header check, README, CONTRIBUTING, docs/architecture.md).
+1. The maintainer looks at it (`npm run spike`, http://127.0.0.1:4180) and answers open questions
+   2 and 5.
+2. On the maintainer's word, Lugh's session is told of question 6, and the services' sessions of the
+   service-side work. `docs/plugins.md` is what to send them to.
+3. The UI library, once it has a name and a repository: the contract moves there, and the console
+   takes its styles from it.
+4. A first real plugin against a real Lugh, then the first release, with `LLMS.yaml`.
 
-Waits on the maintainer: their review of the design, and open questions 5 and 6. Waits on other
-sessions (told only on the maintainer's word): Lugh, Ilmarinen and the rest, for the
-service-side work listed below.
-basemind's MCP server did not connect in this session; code was read with the Read tool.
+Code is looked up with `basemind -q code grep <pattern>`; a hook blocks grep and git grep on code.
 
 ## What this project is
 
@@ -51,6 +50,16 @@ non-Tir systems. It administers nothing itself.
 - **The console draws one bar; the plugin draws its own navigation.** Reason: nothing about
   navigation crosses the boundary, so hosted and standalone behave the same.
 
+- **Taken while building (mine, 2026-12-10; the maintainer may overrule them):**
+  - The manifest is only `contract`, `version` and `entry`. Title, identifier and scopes are in the
+    registry. Reason: scopes are needed before the sign-on, and a service should not choose its own
+    reach.
+  - A token is narrowed by scope, not audience. Reason: Lugh has no audience per request.
+  - Lugh's endpoints are taken from its issuer, with no discovery request. Reason: they are fixed by
+    Lugh's documentation, and it is one thing fewer to fail.
+  - No timer port: the one deadline is the HTTP adapter's. No UI library yet, so the console carries
+    the few styles it needs, with Lugh's values.
+
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
 - The repository carries an `LLMS.yaml` in its root, committed with the first release and written
@@ -59,42 +68,10 @@ non-Tir systems. It administers nothing itself.
 - Useful additions to its schema are suggested by message to the LLMS.yaml session, with a real
   example; until reviewed, a field of our own begins with `x-`.
 
-## Proposed design (mine; under the maintainer's review, not yet agreed as a whole)
+## Design (approved by the maintainer, 2026-12-10)
 
-Pattern: "run-time integration via JavaScript" from the micro-frontends literature (the
-mount/unmount lifecycle single-spa formalised), written by hand over native `import()`. No
-Module Federation, no single-spa, no import map.
-
-- **One screen set, two entries per service.** `routes.tsx` (route objects and sections);
-  `main.tsx`, the standalone composition root (cookie session, as now); `plugin.tsx`, exporting
-  the plugin. Built by Vite: the app build as now, plus a library build (`formats: ['es']`,
-  nothing external). Standalone users change nothing.
-- **Manifest** at `/.well-known/tir-admin.json` on the service's origin: `contract` (1), `id`,
-  `title`, `version`, `entry` (the module's hashed path), `audience`, `scopes`.
-- **Contract 1** (types in the library): `mount(root: ShadowRoot, host): () => void`, where host
-  gives `basePath`, `cluster {id,title}`, `apiBase`, `accessToken(): Promise<string>` for this
-  plugin's audience only, `reauthenticate(acr?)`, `account`, `log`. Mismatched contract: refused
-  with a plain message.
-- **Shell split, as AWS does:** the console owns one bar (cluster, service, who is signed in,
-  sign out); the plugin keeps its own section navigation. `AdminShell` gains an embedded form
-  without brand, account and sign-out. No navigation API crosses the boundary.
-- **Routing:** the console owns `/c/<cluster>/<service>/...` with a hand-written matcher over a
-  navigation port (no router dependency in the console); the plugin runs
-  `createBrowserRouter(routes, { basename: host.basePath })`.
-- **Styles:** each plugin mounts in a shadow root and adopts its own stylesheet (`?inline`), so it
-  renders exactly as it does standalone and two versions cannot collide. Tokens are CSS custom
-  properties, which inherit through the boundary; the font is declared by the document.
-- **Sign-on:** one Lugh issuer per cluster, signed in lazily; code flow with PKCE; refresh token
-  in memory, rotated; an access token per audience. A reload costs one silent redirect through
-  Lugh. Lugh already has `spa` and `api` kinds, per-audience tokens, rotation and DPoP.
-- **Registry:** a static `config.json` beside the console: clusters, each with its Lugh issuer,
-  the console's client id there and the plugin origins. The console's requests are exactly: its
-  own files, Lugh's OIDC endpoints, and each listed origin's manifest and module.
-- **Console dependencies:** react, react-dom, the UI library (vendored at a tag). Ports:
-  navigation, module loader, HTTP, clock, timers, random and digest, session store (the PKCE
-  verifier across the redirect), logger; real adapters and fakes; one composition root.
-- **Trust:** a plugin is trusted code in the console's page (it could read other plugins'
-  tokens). Origins are allow-listed in the configuration; there is no isolation short of iframes.
+Built as `docs/architecture.md` and `docs/plugins.md` describe. Still to come from it: `AdminShell`
+gains an embedded form without brand, account and sign-out, and the UI library is vendored at a tag.
 
 Found in the library, to change when it moves (facts, read 2026-12-10):
 
@@ -112,17 +89,15 @@ module, the well-known manifest, the route-object migration, the plugin entry an
 
 ## Open questions (for the maintainer)
 
-1. Go-ahead for the proving spike in this repository (asked 2026-12-10: not yet, design first).
 2. The library repository's name and package name (working name `tir-admin-ui`), and who
    creates it, once the spike has proved the contract.
-3. (Settled: a static configuration file.)
-4. (Settled: console bar, plugin navigation.)
 5. Unconfirmed scaffold choices: tagline "The Administration Console", accent tint, Node 24,
    `build/dist`. Formatting now follows Lugh's dashboard (tabs, double quotes), not
    corvus-hf-admin's.
-6. For Lugh's session: how a public client gets tokens for several audiences (one refresh token
-   narrowed per audience at the token endpoint, or a code flow per audience), CORS on
-   `/oauth2/token` for the console's origin, and step-up (`acr`) for a token-bearing caller.
+6. For Lugh's session: CORS on `/oauth2/token` for the console's origin. A search of Lugh's index
+   finds none, and without it no browser client on another origin can redeem a code, so this blocks
+   the console against a real Lugh. Also how an API tells a token-bearing caller it needs a higher
+   `acr`; and an application holds at most 32 audiences.
 
 ## Not considered further
 

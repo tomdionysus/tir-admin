@@ -1,0 +1,104 @@
+//
+// Tir Admin - The Administration Console
+//
+// Copyright (C) 2026 Tom Cully <mail@tomcully.com>
+// Licensed under the GNU GPLv3 - see <https://www.gnu.org/licenses/gpl-3.0.html>
+//
+
+// Where a service's plugin is drawn: a shadow root of its own, made for each mounting, so that
+// nothing of its styles gets out, nothing of the console's gets in, and nothing is left behind.
+
+import { useEffect, useRef, useState } from "react";
+import { Notice } from "../components/Notice.tsx";
+import type { PluginHost } from "../contract/contract.ts";
+import { servicePath } from "../domain/place.ts";
+import type { Cluster, Service } from "../domain/registry.ts";
+import type { Log, Navigation } from "../ports/ports.ts";
+import type { LughSignOn } from "../signon/lughSignOn.ts";
+import type { PluginLoader } from "./pluginLoader.ts";
+
+type Props = {
+	navigation: Navigation;
+	loader: PluginLoader;
+	log: Log;
+	cluster: Cluster;
+	service: Service;
+	// Absent for a service that signs people on itself.
+	signOn?: LughSignOn;
+};
+
+const messageOf = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
+
+export function PluginFrame({ navigation, loader, log, cluster, service, signOn }: Props) {
+	const slot = useRef<HTMLDivElement>(null);
+	const [phase, setPhase] = useState<"loading" | "shown" | { failure: string }>("loading");
+	const [attempt, setAttempt] = useState(0);
+
+	useEffect(() => {
+		const place = slot.current;
+		if (!place) return;
+		let live = true;
+		let unmount: (() => void) | undefined;
+		const element = place.ownerDocument.createElement("div");
+
+		const fail = (cause: unknown) => {
+			if (!live) return;
+			log.error(`${cluster.id}/${service.id}: the plugin failed`, cause);
+			setPhase({ failure: messageOf(cause) });
+		};
+
+		const state = signOn?.state();
+		const host: PluginHost = {
+			basePath: servicePath(cluster, service),
+			apiBase: service.origin,
+			cluster: { id: cluster.id, title: cluster.title },
+			...(state && state.phase !== "out" ? { account: { name: state.name } } : {}),
+			accessToken: () => (signOn ? signOn.accessToken(service.scopes) : Promise.reject(new Error("This service signs people on itself."))),
+			reauthenticate: acr => {
+				if (!signOn) return fail(new Error("This service signs people on itself."));
+				const { pathname, search } = navigation.current();
+				signOn.renew(pathname + search, acr).catch(fail);
+			},
+			log: {
+				info: message => log.info(`${cluster.id}/${service.id}: ${message}`),
+				error: (message, cause) => log.error(`${cluster.id}/${service.id}: ${message}`, cause),
+			},
+		};
+
+		setPhase("loading");
+		loader
+			.load(service.origin)
+			.then(plugin => {
+				if (!live) return;
+				place.append(element);
+				unmount = plugin.mount(element.attachShadow({ mode: "open" }), host);
+				setPhase("shown");
+			})
+			.catch(fail);
+
+		return () => {
+			live = false;
+			try {
+				unmount?.();
+			} catch (cause) {
+				log.error(`${cluster.id}/${service.id}: the plugin did not unmount cleanly`, cause);
+			}
+			element.remove();
+		};
+	}, [navigation, loader, log, cluster, service, signOn, attempt]);
+
+	const failed = typeof phase === "object";
+	return (
+		<>
+			{phase === "loading" && <p className="waiting">Loading {service.title}</p>}
+			{failed && (
+				<Notice title={`${service.title} could not be shown`} message={phase.failure}>
+					<button type="button" onClick={() => setAttempt(attempt + 1)}>
+						Try again
+					</button>
+				</Notice>
+			)}
+			<div ref={slot} className="plugin" hidden={failed} />
+		</>
+	);
+}

@@ -1,0 +1,36 @@
+# Tir Admin
+
+The administration console of the Tir stack: one page that brings together the admin screens of
+every service, in every cluster, behind one sign-on.
+
+It administers nothing itself. Each service serves its own admin screens as a plugin, and the
+console loads them from there. The same screens still run standalone at the service's own address.
+
+## Running it
+
+Node 24.
+
+```
+npm ci
+npm run check      # types, unit tests, and the browser test on local origins
+npm run build      # the console, into build/dist
+npm run spike      # the console, a stand-in Lugh and two fixture services, on this machine
+```
+
+The browser test needs Playwright's Chromium once: `npx playwright install chromium`.
+
+## Deploying it
+
+`build/dist` is static files. Whatever serves them must:
+
+- answer every path that is not a file with `index.html`;
+- serve a `config.json` beside it that lists the clusters and services ([docs/architecture.md](docs/architecture.md#the-registry));
+- send the `Content-Security-Policy` that `npm run --silent content-policy -- config.json` prints,
+  made again whenever `config.json` changes.
+
+Each cluster's Lugh needs the console registered as an application, and each service must serve a
+plugin: [docs/plugins.md](docs/plugins.md).
+
+## Licence
+
+GPLv3. See [LICENSE](LICENSE).

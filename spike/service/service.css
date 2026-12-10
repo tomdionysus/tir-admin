@@ -1,0 +1,29 @@
+/*
+ *
+ * Tir Admin - The Administration Console
+ *
+ * Copyright (C) 2026 Tom Cully <mail@tomcully.com>
+ * Licensed under the GNU GPLv3 - see <https://www.gnu.org/licenses/gpl-3.0.html>
+ *
+ */
+
+/* ACCENT is replaced for each fixture: two services, the same names, different values. */
+
+:root,
+:host {
+	--accent: ACCENT;
+}
+
+.screens {
+	padding: 16px;
+}
+
+.screens nav {
+	display: flex;
+	gap: 16px;
+}
+
+h1 {
+	color: var(--accent);
+	font-size: 30px;
+}
