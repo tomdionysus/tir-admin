@@ -2,8 +2,8 @@
 
 ## Resume here
 
-The spike and the console are built, pass, and are committed on `develop` (827b068); no remote. Only
-this plan and `COMPLETED.md` have changed since. The UI library, `../tir-admin-ui`, was made here and
+The spike and the console are built, pass, and are committed on `develop` (827b068) and
+pushed to `origin` (public, GitHub). The UI library, `../tir-admin-ui`, was made here and
 handed to its own session, "Tir Admin UI Library", on 2026-12-10; its tree is read-only from here.
 
 Next, in order:
@@ -24,8 +24,8 @@ gates. Until then the console cannot sign on to a real Lugh, and the spike's sta
 to Lugh, after Lugh's 0.8.0, how an API asks a token-bearing caller for a higher `acr` (RFC 9470
 proposed).
 
-Waits on the maintainer: the word to the services' sessions for the service-side work below, and the
-commit of this plan's update.
+The service-side work below goes to the services through the coordinator, which orders it around their
+releases. Nothing waits on the maintainer.
 Code is looked up with `basemind -q code grep <pattern>` and read with Read; a hook blocks grep, sed
 and the like on code.
 
@@ -78,11 +78,16 @@ non-Tir systems. It administers nothing itself.
 - **The starting choices stand** (the maintainer, 2026-12-10): the tagline "The Administration
   Console", Node 24, builds in `build/dist`.
 
+- **The repository is public on GitHub, and commits and pushes to `develop` need no further word**
+  (the maintainer, 2026-12-10).
+- **The service-side work is ordered by the coordinator** (the maintainer, 2026-12-10), not told to
+  each service from here.
+
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
 - The repository carries an `LLMS.yaml` in its root, committed with the first release and written
   once the design has been reviewed. It refers to documents and does not contain them. The rules
-  and steps: `/Users/tom/devroot/lir-develop-cluster/build/llms-yaml-order.md`.
+  and steps: `../lir-develop-cluster/build/llms-yaml-order.md`.
 - Useful additions to its schema are suggested by message to the LLMS.yaml session, with a real
   example; until reviewed, a field of our own begins with `x-`.
 
@@ -91,7 +96,7 @@ non-Tir systems. It administers nothing itself.
 Built as `docs/architecture.md` and `docs/plugins.md` describe. Still to come from it: the
 UI library, vendored at a tag.
 
-Service-side work (other sessions, on the maintainer's word): accept bearer tokens on the API
+Service-side work (other sessions, through the coordinator): accept bearer tokens on the API
 (Dannan's HTTP core plans it), the well-known manifest, the route-object migration, the plugin entry and library build.
 
 ## Not considered further
