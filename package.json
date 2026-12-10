@@ -1,0 +1,21 @@
+{
+  "name": "tir-admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "React administration console for the Tir stack.",
+  "license": "GPL-3.0-or-later",
+  "author": "Tom Cully <mail@tomcully.com>",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json --pretty false && tsc --noEmit -p tsconfig.node.json --pretty false",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm test"
+  }
+}

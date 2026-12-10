@@ -1,0 +1,12 @@
+node_modules/
+build/
+.vite/
+.env.local
+.DS_Store
+
+# TypeScript build metadata; builds are no-emit for source.
+*.tsbuildinfo
+
+# Personal agent rules
+CLAUDE.local.md
+AGENTS.local.md
