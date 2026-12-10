@@ -21,7 +21,8 @@ stand-in service answers 401 with the challenge in place of 403 `phr_required`, 
 
 Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` (read in its code, a test to
 come with its bearer work) and that `acr_values` makes a signed-in person step up (tested there). The
-first real plugin proves both from here.
+first real plugin proves both from here. Before the console is registered with Lugh's audience, ask
+Lugh whether its scope rule is settled and released.
 
 Code is looked up with `basemind -q code grep <pattern>` and read with Read; a hook blocks grep, sed
 and the like on code.
