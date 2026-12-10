@@ -1,5 +1,13 @@
 # Tir Admin: completed work
 
+## 2026-12-10: step-up by RFC 9470, on tir-admin-ui 0.1.2
+
+A service asks for more assurance by a 401 whose challenge names the `acr`; the library reads it and the
+console sends it to Lugh unchanged. Proved in the browser across origins against the stand-ins, where
+the test fails unless the service exposes `WWW-Authenticate`. The console now stops at any refusal of a
+sign-on just made that asks for nothing new, a plain one after a step-up included. Gate: types clean,
+69 unit tests, 9 browser tests, production build 235 kB (74 kB compressed).
+
 ## 2026-12-10: backed up on the forge
 
 `develop`, the only branch, is on both servers at the same commit. There were no tags and no merged

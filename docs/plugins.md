@@ -7,7 +7,7 @@ The components, the styles, the API client and the contract's types are in the l
 `tir-admin-ui`, taken at a tag. A plugin may do without all but the contract.
 
 ```
-npm install --save-exact github:tomdionysus/tir-admin-ui#0.1.1
+npm install --save-exact github:tomdionysus/tir-admin-ui#0.1.2
 ```
 
 Move to a new tag with the same command. Editing the tag in `package.json` and running `npm install`
@@ -24,9 +24,8 @@ const plugin: Plugin = {
 		root.adoptedStyleSheets = [sheet];
 		const token = () => host.accessToken();
 		const api = new Api(browserFetch, browserTimer, host.apiBase, token);
-		api.onUnauthorised = () => host.reauthenticate();
-		api.onForbidden = code => code === "phr_required" && host.reauthenticate("urn:lugh:acr:phr");
-		const events = new BearerEvents(token, () => host.reauthenticate());
+		api.onUnauthorised = acr => host.reauthenticate(acr);
+		const events = new BearerEvents(token, acr => host.reauthenticate(acr));
 		const router = createBrowserRouter(screens(true), { basename: host.basePath });
 		const react = createRoot(root);
 		react.render(
@@ -53,8 +52,9 @@ contexts and do not know which they have.
 - Put every route under `host.basePath`.
 - Send requests to `host.apiBase` with `Authorization: Bearer`, asking `host.accessToken()` for the
   token each time. The console keeps it while it is good.
-- On a 401, call `host.reauthenticate()`; where the service wants more assurance, call it with the
-  `acr` wanted, in full as Lugh names it: the console passes it on unchanged. The page leaves and
+- On a 401, call `host.reauthenticate()`. Where the 401 asks for more assurance, call it with the
+  challenge's `acr_values` as they stand, which the library's client reads and hands to
+  `onUnauthorised`: the console passes them to Lugh unchanged. The page leaves and
   comes back to the same address, so what was typed is lost. Several requests refused at once may each
   call it. Called again straight after a sign-on, for nothing that one did not ask for, it makes no
   second trip: the console says so in place of the plugin. After the plugin is unmounted it does
@@ -97,12 +97,16 @@ The manifest, the module and the API need `Access-Control-Allow-Origin` with the
 - the preflight answered without a token, which it does not carry;
 - `Access-Control-Allow-Headers: Authorization, Content-Type, If-Match`;
 - `Access-Control-Allow-Methods` with every method it uses;
-- `Access-Control-Expose-Headers: ETag`, without which nothing versioned can be changed;
+- `Access-Control-Expose-Headers: ETag, WWW-Authenticate`: without the first nothing versioned can be
+  changed, and without the second a request for more assurance looks like a plain 401;
 - `Access-Control-Allow-Origin` on its errors and event streams too, or the plugin cannot see a 401.
 
 The API must require its own scope in the token on every route, those about the caller's own account
 included, and refuse a token without it. The audience is not enough: every token Lugh gives the
 console names the audiences of all its services.
+
+A token good but for its assurance is answered as RFC 9470 says: a 401 with
+`WWW-Authenticate: Bearer error="insufficient_user_authentication", acr_values="urn:lugh:acr:phr"`.
 
 No cookies are sent, so `Access-Control-Allow-Credentials` is not needed.
 

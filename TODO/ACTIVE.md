@@ -2,9 +2,9 @@
 
 ## Resume here
 
-The console is built on the library, `tir-admin-ui` 0.1.1, passes its gate, and is on `develop`, pushed
+The console is built on the library, `tir-admin-ui` 0.1.2, passes its gate, and is on `develop`, pushed
 to `origin` (GitHub, public) and `forge` (its backup, the same commits). Every push goes to both.
-Waiting on the library and on Lugh.
+Waiting on Lugh.
 
 Next, in order:
 
@@ -13,11 +13,6 @@ Next, in order:
    bearer tokens and CORS on its API through Dannan's HTTP core (0.16.0). The other services follow
    once that plugin works here. Until then the spike's stand-ins serve.
 2. The first release, with `LLMS.yaml`.
-
-When the library passes the `acr` of a 401's challenge to `onUnauthorised` (see Decisions), take that
-tag, and then: the guide's and the fixture's `onUnauthorised` hand it to `host.reauthenticate`; the
-stand-in service answers 401 with the challenge in place of 403 `phr_required`, and exposes
-`WWW-Authenticate`; the guide's CORS list gains that header. Until then both use the 403.
 
 Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` (read in its code, a test to
 come with its bearer work) and that `acr_values` makes a signed-in person step up (tested there). The
