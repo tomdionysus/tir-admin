@@ -10,7 +10,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Notice } from "../components/Notice.tsx";
-import type { PluginHost } from "../contract/contract.ts";
+import type { PluginHost } from "tir-admin-ui/contract";
 import { servicePath } from "../domain/place.ts";
 import type { Cluster, Service } from "../domain/registry.ts";
 import type { Log, Navigation } from "../ports/ports.ts";
@@ -95,7 +95,7 @@ export function PluginFrame({ navigation, loader, log, cluster, service, signOn 
 			{phase === "loading" && <p className="waiting">Loading {service.title}</p>}
 			{failed && (
 				<Notice title={`${service.title} could not be shown`} message={phase.failure}>
-					<button type="button" onClick={() => setAttempt(attempt + 1)}>
+					<button type="button" className="btn" onClick={() => setAttempt(attempt + 1)}>
 						Try again
 					</button>
 				</Notice>

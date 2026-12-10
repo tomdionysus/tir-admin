@@ -8,7 +8,7 @@
 // Reading what a service says of its plugin. It comes from another machine and decides what code is
 // loaded, so nothing in it is taken on trust.
 
-import { CONTRACT, type Manifest, type Plugin } from "./contract.ts";
+import { CONTRACT, type Manifest, type Plugin } from "tir-admin-ui/contract";
 
 export class PluginRefused extends Error {}
 

@@ -24,7 +24,7 @@ The console calls no service's API. It hands a plugin a source of tokens, and th
 
 | Directory | Holds |
 |---|---|
-| `src/contract/` | What a plugin and the console know of each other, and the check on it |
+| `src/contract/` | The check on what a service says of its plugin |
 | `src/domain/` | The registry, addresses, the content policy: values and parsers |
 | `src/ports/` | Interfaces for everything outside the page |
 | `src/adapters/` | The browser behind those interfaces |
@@ -38,6 +38,11 @@ The console calls no service's API. It hands a plugin a source of tokens, and th
 
 `scripts/sourceRules.test.ts` fails if anything but the root and the adapters names the window, the
 network, storage, a clock, a timer, randomness or an adapter, or holds state in a module.
+
+The contract itself, the types a plugin and the console share, is in the library, `tir-admin-ui`. The
+console takes only that and the library's base styles from it; its components are the plugins'. Code
+that Node runs directly (`scripts/`, `spike/`) imports nothing from the library, which is TypeScript
+source: Node strips no types under `node_modules`.
 
 ## The registry
 
@@ -89,6 +94,11 @@ its own session, so a reload costs one redirect and asks nothing.
 
 A plugin is drawn in a shadow root, so its styles and the console's do not meet. The console's
 custom properties and font do pass into it, by inheritance.
+
+So the console sets its type on its own screens and not on the page, which would change a plugin's.
+The console's class names differ from the library's, whose base styles it uses.
+
+A plugin has the window below the console's bar, at a definite height, and scrolls within it.
 
 ## Trust
 

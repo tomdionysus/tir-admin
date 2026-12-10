@@ -19,13 +19,13 @@ type Props = { navigation: Navigation; cluster?: Cluster; service?: Service; sig
 
 export function ConsoleBar({ navigation, cluster, service, signOn }: Props) {
 	return (
-		<header className="topbar">
-			<Link navigation={navigation} to={HOME} className="brand-name">
+		<header className="console-bar">
+			<Link navigation={navigation} to={HOME} className="console-name">
 				Tir Admin
 			</Link>
 			{cluster && (
 				<nav aria-label="Services">
-					<Link navigation={navigation} to={clusterPath(cluster)} current={!service} className="topbar-cluster">
+					<Link navigation={navigation} to={clusterPath(cluster)} current={!service} className="console-cluster">
 						{cluster.title}
 					</Link>
 					{cluster.services.map(each => (
@@ -44,9 +44,9 @@ function Account({ signOn }: { signOn: LughSignOn }) {
 	const state = useSyncExternalStore(signOn.subscribe, signOn.state);
 	if (state.phase === "out") return null;
 	return (
-		<div className="account">
+		<div className="console-account">
 			<span>{state.name}</span>
-			<button type="button" className="account-signout" onClick={() => signOn.signOut()}>
+			<button type="button" className="btn" onClick={() => signOn.signOut()}>
 				Sign out
 			</button>
 		</div>

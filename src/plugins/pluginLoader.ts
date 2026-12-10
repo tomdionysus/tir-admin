@@ -8,7 +8,7 @@
 // Fetches a service's plugin: its manifest, then its module. A plugin once loaded is kept for the
 // life of the page, as the browser keeps the module itself; a failure is not, so it can be retried.
 
-import { MANIFEST_PATH, type Plugin } from "../contract/contract.ts";
+import { MANIFEST_PATH, type Plugin } from "tir-admin-ui/contract";
 import { parseManifest, PluginRefused, pluginOf } from "../contract/manifest.ts";
 import type { Http, HttpAnswer, ImportModule } from "../ports/ports.ts";
 

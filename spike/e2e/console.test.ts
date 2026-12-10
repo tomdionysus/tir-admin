@@ -46,8 +46,11 @@ afterEach(async ({ task }) => {
 	await context.close();
 });
 
-const heading = () => page.locator("h1").first();
-const bar = (name: string) => page.getByRole("banner").getByRole("link", { name });
+// The heading of a service's screen; the console's own screens have an h1.
+const heading = () => page.locator(".page-header h2");
+// The embedded shell has a banner of its own.
+const consoleBar = () => page.locator(".console-bar");
+const bar = (name: string) => consoleBar().getByRole("link", { name });
 
 it("draws its front page from its own files alone", async () => {
 	await page.goto(stack.console);
@@ -60,7 +63,7 @@ it("signs on and opens a deep address, then follows the plugin's own navigation"
 	await page.goto(`${stack.console}/c/local/lir/items/7?sort=name`);
 	await page.getByRole("heading", { name: "Item 7 by name" }).waitFor();
 	expect(page.url()).toBe(`${stack.console}/c/local/lir/items/7?sort=name`);
-	expect(await page.getByRole("banner").innerText()).toContain("Ada");
+	expect(await consoleBar().innerText()).toContain("Ada");
 
 	await page.getByRole("link", { name: "Back to the overview" }).click();
 	await page.getByText('{"by":"bearer","scopes":["lir:admin"],"path":"/api/whoami"}').waitFor();
@@ -78,14 +81,14 @@ it("moves between services of two releases, whose styles do not meet", async () 
 	await page.getByRole("heading", { name: "Lir 1.0.0" }).waitFor();
 	const look = () => heading().evaluate(element => [getComputedStyle(element).color, getComputedStyle(element).fontSize, getComputedStyle(element).fontFamily]);
 	const lir = await look();
-	expect(lir.slice(0, 2)).toEqual([FIXTURES[0].accent, "30px"]);
+	expect(lir[0]).toBe(FIXTURES[0].accent);
 	expect(lir[2]).toContain("Roboto Variable");
 
 	const before = requested.length;
 	await bar("Mimir").click();
 	await page.getByRole("heading", { name: "Mimir 2.0.0" }).waitFor();
 	await page.getByText('"scopes":["mimir:admin"]').waitFor();
-	expect((await look()).slice(0, 2)).toEqual([FIXTURES[1].accent, "30px"]);
+	expect((await look())[0]).toBe(FIXTURES[1].accent);
 	expect(await page.locator(".plugin > div").count()).toBe(1);
 	// No page load and no second sign-on: a manifest, a module, a token, an answer.
 	expect(requested.slice(before).filter(url => url.includes("/oauth2/authorize") || url.startsWith(stack.console))).toEqual([]);
@@ -93,7 +96,33 @@ it("moves between services of two releases, whose styles do not meet", async () 
 	await page.goBack();
 	await page.getByRole("heading", { name: "Lir 1.0.0" }).waitFor();
 	await bar("Tir Admin").click();
-	expect(await heading().evaluate(element => getComputedStyle(element).fontSize)).toBe("18px");
+	expect(await page.locator("h1").first().evaluate(element => getComputedStyle(element).color)).not.toBe(FIXTURES[0].accent);
+	expect(complaints).toEqual([]);
+});
+
+it("gives the plugin the rest of the window, and draws no second wordmark or account", async () => {
+	await page.goto(`${stack.console}/c/local/lir`);
+	await heading().waitFor();
+	const [space, shell, top] = await Promise.all([".plugin", ".admin", ".console-bar"].map(selector => page.locator(selector).boundingBox()));
+	const window = page.viewportSize();
+	expect(Math.round(space?.y ?? 0)).toBe(Math.round(top?.height ?? -1));
+	expect(Math.round((space?.y ?? 0) + (space?.height ?? 0))).toBe(window?.height);
+	expect(Math.round(shell?.height ?? 0)).toBe(Math.round(space?.height ?? -1));
+	expect(await page.locator(".plugin .brand-name, .plugin .account").count()).toBe(0);
+	// The page itself does not scroll.
+	expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(window?.height);
+});
+
+it("hears a service's events, and changes what is versioned, across origins", async () => {
+	await page.goto(`${stack.console}/c/local/lir`);
+	await page.getByText("Events up, 2 heard").waitFor();
+	await page.getByRole("link", { name: "Note", exact: true }).click();
+	await page.getByText("first", { exact: true }).waitFor();
+	await page.getByRole("button", { name: "Change" }).click();
+	await page.getByText("first!", { exact: true }).waitFor();
+	// The second change needs the ETag the first one's reload read.
+	await page.getByRole("button", { name: "Change" }).click();
+	await page.getByText("first!!", { exact: true }).waitFor();
 	expect(complaints).toEqual([]);
 });
 
@@ -114,11 +143,21 @@ it("keeps no token where another page could find it, and signs out at Lugh", asy
 	expect(requested.some(url => url.startsWith(`${stack.lugh.settings.issuer}/oauth2/logout?`))).toBe(true);
 });
 
+it("draws a service's text in the console as it is drawn standalone", async () => {
+	const type = async (address: string) => {
+		await page.goto(address);
+		return page.locator("output").evaluate(element => [getComputedStyle(element).fontSize, getComputedStyle(element).lineHeight, getComputedStyle(element).fontFamily]);
+	};
+	expect(await type(`${stack.console}/c/local/lir`)).toEqual(await type(stack.services[0]));
+});
+
 it("runs the same screens standalone, with the service's own cookie", async () => {
 	await page.goto(`${stack.services[0]}/items/7?sort=name`);
 	await page.getByRole("heading", { name: "Item 7 by name" }).waitFor();
 	await page.getByRole("link", { name: "Overview", exact: true }).click();
 	await page.getByText('"by":"cookie"').waitFor();
+	await page.getByText("Events up, 2 heard").waitFor();
 	expect(await heading().evaluate(element => getComputedStyle(element).color)).toBe(FIXTURES[0].accent);
+	expect(await page.locator(".brand-name").count()).toBe(1);
 	expect(requested.filter(url => !url.startsWith(stack.services[0]))).toEqual([]);
 });

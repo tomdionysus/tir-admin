@@ -7,23 +7,14 @@
  *
  */
 
-/* ACCENT is replaced for each fixture: two services, the same names, different values. */
+/* What a service adds to the library's styles. ACCENT is replaced for each fixture: two services, the
+ * same names, different values. */
 
 :root,
 :host {
 	--accent: ACCENT;
 }
 
-.screens {
-	padding: 16px;
-}
-
-.screens nav {
-	display: flex;
-	gap: 16px;
-}
-
-h1 {
+.page-header h2 {
 	color: var(--accent);
-	font-size: 30px;
 }

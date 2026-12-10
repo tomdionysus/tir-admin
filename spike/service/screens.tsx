@@ -5,44 +5,65 @@
 // Licensed under the GNU GPLv3 - see <https://www.gnu.org/licenses/gpl-3.0.html>
 //
 
-// A service's admin screens, as a service would write them: one route table, which neither knows
-// nor asks whether it runs standalone or in the console. What differs is the `Backend` it is given.
+// A service's admin screens, as a service would write them: one route table, which asks the library's
+// contexts for its service and so does not know how it is reached. `embedded` only tells the shell
+// which of its parts the console already draws.
 
-import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, type RouteObject, useParams, useSearchParams } from "react-router";
+import { useState } from "react";
+import { Link, Outlet, type RouteObject, useParams, useSearchParams } from "react-router";
+import { AdminShell, ApiClient, errorOf, useApi, useEvents, useLoad } from "tir-admin-ui";
 
 declare const __FIXTURE__: { title: string; version: string; accent: string };
 export const FIXTURE = __FIXTURE__;
 
-export type Backend = { get(path: string): Promise<unknown> };
-
-function Answer({ backend, path }: { backend: Backend; path: string }) {
-	const [text, setText] = useState("asking");
-	useEffect(() => {
-		let live = true;
-		backend.get(path).then(
-			body => live && setText(JSON.stringify(body)),
-			(cause: unknown) => live && setText(`failed: ${String(cause)}`),
-		);
-		return () => {
-			live = false;
-		};
-	}, [backend, path]);
-	return <output>{text}</output>;
+export class FixtureApi extends ApiClient {
+	ask = async (path: string) => (await this.send<unknown>("GET", path)).value;
+	note = () => this.send<{ text: string }>("GET", "/api/note");
+	setNote = (text: string, etag: string) => this.change("PUT", "/api/note", { text }, etag);
+	events = () => `${this.base}/api/events`;
 }
 
-function Layout() {
+const SECTIONS = [
+	{ to: "/", label: "Overview" },
+	{ to: "/items/7?sort=name", label: "Item 7" },
+	{ to: "/note", label: "Note" },
+	{ to: "/secrets", label: "Secrets" },
+];
+
+function Layout({ embedded }: { embedded: boolean }) {
 	return (
-		<div className="screens">
-			<nav aria-label={FIXTURE.title}>
-				<NavLink to="/" end>
-					Overview
-				</NavLink>
-				<NavLink to="/items/7?sort=name">Item 7</NavLink>
-				<NavLink to="/secrets">Secrets</NavLink>
-			</nav>
+		<AdminShell embedded={embedded} brand={FIXTURE.title} sections={SECTIONS} scopes={[]} account={{ name: "Standalone" }}>
 			<Outlet />
+		</AdminShell>
+	);
+}
+
+function Page({ title, children }: { title: string; children?: React.ReactNode }) {
+	return (
+		<div className="page">
+			<div className="page-header">
+				<h2>{title}</h2>
+			</div>
+			{children}
 		</div>
+	);
+}
+
+function Answer({ path }: { path: string }) {
+	const api = useApi<FixtureApi>();
+	const { value, error } = useLoad(() => api.ask(path), [api, path]);
+	return <output>{error ? `failed: ${error}` : JSON.stringify(value ?? "asking")}</output>;
+}
+
+function Overview() {
+	const api = useApi<FixtureApi>();
+	const [count, setCount] = useState(0);
+	const { connected } = useEvents<{ count: number }>(api.events(), event => setCount(event.count));
+	return (
+		<Page title={`${FIXTURE.title} ${FIXTURE.version}`}>
+			<Answer path="/api/whoami" />
+			<p>{connected ? `Events up, ${count} heard` : "Events down"}</p>
+		</Page>
 	);
 }
 
@@ -50,34 +71,49 @@ function Item() {
 	const { id } = useParams();
 	const [query] = useSearchParams();
 	return (
-		<>
-			<h1>
-				Item {id} by {query.get("sort") ?? "nothing"}
-			</h1>
+		<Page title={`Item ${id} by ${query.get("sort") ?? "nothing"}`}>
 			<Link to="/">Back to the overview</Link>
-		</>
+		</Page>
 	);
 }
 
-export function screens(backend: Backend): RouteObject[] {
+// Something versioned: changed only with the ETag it was read with.
+function Note() {
+	const api = useApi<FixtureApi>();
+	const { value, error, reload } = useLoad(() => api.note(), [api]);
+	const [failure, setFailure] = useState<string>();
+	const change = () =>
+		api
+			.setNote(`${value?.value.text}!`, value?.etag ?? "")
+			.then(reload)
+			.catch((cause: unknown) => setFailure(errorOf(cause)));
+	return (
+		<Page title="Note">
+			<output>{failure ?? error ?? value?.value.text}</output>
+			<button type="button" className="btn" onClick={change}>
+				Change
+			</button>
+		</Page>
+	);
+}
+
+export function screens(embedded: boolean): RouteObject[] {
 	return [
 		{
-			element: <Layout />,
+			element: <Layout embedded={embedded} />,
 			children: [
+				{ index: true, element: <Overview /> },
+				{ path: "items/:id", element: <Item /> },
+				{ path: "note", element: <Note /> },
 				{
-					index: true,
+					path: "secrets",
 					element: (
-						<>
-							<h1>
-								{FIXTURE.title} {FIXTURE.version}
-							</h1>
-							<Answer backend={backend} path="/api/whoami" />
-						</>
+						<Page title="Secrets">
+							<Answer path="/api/secrets" />
+						</Page>
 					),
 				},
-				{ path: "items/:id", element: <Item /> },
-				{ path: "secrets", element: <Answer backend={backend} path="/api/secrets" /> },
-				{ path: "*", element: <h1>No such screen</h1> },
+				{ path: "*", element: <Page title="No such screen" /> },
 			],
 		},
 	];

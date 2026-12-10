@@ -8,7 +8,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { App } from "./App.tsx";
-import type { Plugin, PluginHost } from "./contract/contract.ts";
+import type { Plugin, PluginHost } from "tir-admin-ui/contract";
 import { parseRegistry } from "./domain/registry.ts";
 import { PluginLoader } from "./plugins/pluginLoader.ts";
 import type { Arrival } from "./signon/arrival.ts";

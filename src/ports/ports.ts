@@ -8,7 +8,7 @@
 // Everything the console uses outside itself. Each has its real adapter in `adapters/` and its fake
 // in `test/fakes/`; only the composition root, `main.tsx`, names the real ones.
 
-import type { PluginLog } from "../contract/contract.ts";
+import type { PluginLog } from "tir-admin-ui/contract";
 
 export interface Clock {
 	// Milliseconds since the epoch.

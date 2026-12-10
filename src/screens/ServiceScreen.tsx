@@ -47,7 +47,7 @@ function SignedOnService({ signOn, ...rest }: Props & { signOn: LughSignOn }) {
 				// The plugin stays as it is below: what is typed in it can still be read and copied.
 				<div className="ended" role="alert">
 					<span>Your sign-on to {cluster.title} has ended.</span>
-					<button type="button" onClick={begin}>
+					<button type="button" className="btn" onClick={begin}>
 						Sign on again
 					</button>
 				</div>
