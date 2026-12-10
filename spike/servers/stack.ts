@@ -134,6 +134,8 @@ export async function startStack(port: number): Promise<Stack> {
 				const access = token === undefined ? undefined : known.introspect(token);
 				const standalone = request.headers.cookie?.includes(`${fixture.id}=standalone`);
 				if (!standalone && !access?.scopes.includes(`${fixture.id}:admin`)) return refuse(response, 401, "unauthorised");
+				// Refuses whatever sign-on it is given, as a service set up wrongly would.
+				if (url.pathname === "/api/refused") return refuse(response, 401, "unauthorised");
 				if (url.pathname === "/api/secrets" && !standalone && access?.acr !== PHR) {
 					response.setHeader("WWW-Authenticate", `Bearer error="insufficient_user_authentication", acr_values="${PHR}"`);
 					return refuse(response, 401, "phr_required");
@@ -143,12 +145,16 @@ export async function startStack(port: number): Promise<Stack> {
 					return void response.write('data: {"count":1}\n\ndata: {"count":2}\n\n');
 				}
 				if (url.pathname === "/api/note") {
-					if (request.method === "PUT") {
+					if (request.method !== "GET") {
 						if (request.headers["if-match"] !== `"${note.version}"`) return refuse(response, 412, "changed_since");
 						let body = "";
 						for await (const chunk of request) body += String(chunk);
-						note.text = (JSON.parse(body) as { text: string }).text;
+						if (request.method === "PUT") note.text = (JSON.parse(body) as { text: string }).text;
+						else if (request.method === "PATCH") note.text += (JSON.parse(body) as { more: string }).more;
+						else if (request.method === "DELETE") note.text = "";
+						else return refuse(response, 405, "no_such_method");
 						note.version += 1;
+						if (request.method === "DELETE") return void response.writeHead(204).end();
 					}
 					response.setHeader("ETag", `"${note.version}"`);
 					return json(response, 200, { text: note.text });

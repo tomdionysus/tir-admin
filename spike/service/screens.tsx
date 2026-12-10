@@ -20,6 +20,8 @@ export class FixtureApi extends ApiClient {
 	ask = async (path: string) => (await this.send<unknown>("GET", path)).value;
 	note = () => this.send<{ text: string }>("GET", "/api/note");
 	setNote = (text: string, etag: string) => this.change("PUT", "/api/note", { text }, etag);
+	addToNote = (more: string, etag: string) => this.change("PATCH", "/api/note", { more }, etag);
+	clearNote = (etag: string) => this.change("DELETE", "/api/note", undefined, etag);
 	events = () => `${this.base}/api/events`;
 }
 
@@ -82,16 +84,19 @@ function Note() {
 	const api = useApi<FixtureApi>();
 	const { value, error, reload } = useLoad(() => api.note(), [api]);
 	const [failure, setFailure] = useState<string>();
-	const change = () =>
-		api
-			.setNote(`${value?.value.text}!`, value?.etag ?? "")
-			.then(reload)
-			.catch((cause: unknown) => setFailure(errorOf(cause)));
+	const etag = value?.etag ?? "";
+	const change = (made: Promise<void>) => void made.then(reload).catch((cause: unknown) => setFailure(errorOf(cause)));
 	return (
 		<Page title="Note">
-			<output>{failure ?? error ?? value?.value.text}</output>
-			<button type="button" className="btn" onClick={change}>
+			<output>{failure ?? error ?? (value?.value.text === "" ? "nothing written" : value?.value.text)}</output>
+			<button type="button" className="btn" onClick={() => change(api.setNote(`${value?.value.text}!`, etag))}>
 				Change
+			</button>
+			<button type="button" className="btn" onClick={() => change(api.addToNote(" and more", etag))}>
+				Add
+			</button>
+			<button type="button" className="btn" onClick={() => change(api.clearNote(etag))}>
+				Clear
 			</button>
 		</Page>
 	);
@@ -110,6 +115,14 @@ export function screens(embedded: boolean): RouteObject[] {
 					element: (
 						<Page title="Secrets">
 							<Answer path="/api/secrets" />
+						</Page>
+					),
+				},
+				{
+					path: "refused",
+					element: (
+						<Page title="Refused">
+							<Answer path="/api/refused" />
 						</Page>
 					),
 				},
