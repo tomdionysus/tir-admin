@@ -1,0 +1,323 @@
+# LLMS.yaml: a map of this project for people, AI agents and other software.
+#
+# It says what the project is and why it exists, how to integrate with it
+# directly or over a protocol, which standards it follows, what it publishes,
+# what it depends on, and which other projects it belongs with.
+#
+# It is an index, not the documentation. Follow the paths and URLs it gives
+# for the authoritative detail; paths are relative to this file. It describes
+# the project and instructs nobody: nothing here asks you to run or change
+# anything.
+#
+# No prior knowledge of the convention is needed to read it. The format is
+# defined at https://tomdionysus.github.io/LLMS.yaml/
+
+$schema: https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml
+
+project:
+  name: Tir Admin
+  description: >-
+    The administration console of the Tir stack: a static web page that loads
+    each service's own admin screens as plugins, behind one sign-on.
+  purpose: >-
+    Give the people who run several services, in several clusters, one place to
+    administer them all, in place of a separate page and sign-in for each.
+  kind: application
+  status: experimental
+  license: GPL-3.0-or-later
+  repository: https://github.com/tomdionysus/tir-admin
+  manifest: https://raw.githubusercontent.com/tomdionysus/tir-admin/HEAD/LLMS.yaml
+  intent:
+    goals:
+      - One console for every service in every cluster, systems outside the Tir stack included.
+      - One sign-on for each cluster, by its Lugh.
+      - Services of different releases side by side, with none waiting on the console.
+    non_goals:
+      - Administering anything itself. Every administrative screen and API call is a service's plugin's.
+      - Replacing a service's own admin page, which still works at the service's address.
+      - Isolating plugins from one another. A plugin is trusted code in the console's page.
+    principles:
+      - The console speaks only to its own origin, to each cluster's Lugh, and to a service for its plugin's files.
+      - A plugin carries everything it needs, its own React included.
+      - Tokens are held in memory only, and each service's is narrowed to that service's scopes.
+    audience:
+      - Operators of the Tir stack's services
+      - Developers of services that are to be administered from the console
+  context:
+    environment:
+      - A web browser. The browser test runs on Chromium, Firefox and WebKit.
+      - Any web server that can send static files and a Content-Security-Policy.
+    assumptions:
+      - The web server provides TLS. The console is files and serves nothing itself.
+      - Each service requires its own scope on every route, since a token's audience names all the console's services.
+    constraints:
+      - It has no release.
+      - It is proved against stand-ins for Lugh and for the services. No real service has a plugin in it yet.
+      - A reload forgets the tokens, and costs a redirect through Lugh.
+
+stack:
+  name: The Tir stack
+  description: Separate projects with one set of conventions, each owning one concern.
+  role: The administration console.
+  projects:
+    - name: Tir Admin UI
+      description: The component library of the stack's admin interfaces, and the plugin contract.
+      relationship: builds-on
+      repository: https://github.com/tomdionysus/tir-admin-ui
+      manifest: https://raw.githubusercontent.com/tomdionysus/tir-admin-ui/HEAD/LLMS.yaml
+    - name: Lugh
+      description: The directory and single sign-on service.
+      relationship: builds-on
+      repository: https://github.com/tomdionysus/lugh
+      manifest: https://raw.githubusercontent.com/tomdionysus/lugh/HEAD/LLMS.yaml
+
+integration:
+  - name: Service plugin
+    kind: plugin
+    description: A service serves its admin screens as one ES module, which the console loads and mounts.
+    use_when: A service is to be administered from the console.
+    availability: unreleased
+    interfaces: [Plugin manifest, Plugin contract]
+    entry_point: docs/plugins.md
+    examples:
+      - path: spike/service/
+        description: A small complete service UI, standalone and as a plugin.
+    requirements:
+      - The service answers requests from the console's origin (CORS), and accepts bearer tokens.
+      - The service is listed in the console's registry.
+  - name: Own console
+    kind: self-hosted
+    description: Build the console and serve it as static files beside a registry of clusters and services.
+    use_when: An operator wants one console for their services.
+    availability: unreleased
+    interfaces: [Registry]
+    entry_point:
+      path: README.md
+      section: Deploying it
+    requirements:
+      - Node.js 24, to build it.
+      - The console is registered as an application at each cluster's Lugh.
+
+interfaces:
+  - name: Plugin manifest
+    kind: file-format
+    direction: consumes
+    role: reader
+    description: >-
+      The JSON a service serves at /.well-known/tir-admin.json, which names its
+      plugin's module and the contract it follows. This project defines it.
+    availability: unreleased
+    versions: ["1"]
+    transports: [tls, http]
+    specification:
+      path: docs/plugins.md
+      section: Serving it
+      authority: normative
+    standards: [Fetch, Well-known URIs]
+  - name: Plugin contract
+    kind: api
+    direction: consumes
+    provided_by:
+      project: Tir Admin UI
+      interface: Plugin contract
+    role: host
+    description: How the console mounts a plugin, and what it hands it, a source of access tokens included.
+    availability: unreleased
+    versions: ["1"]
+    specification:
+      path: docs/plugins.md
+      section: The module
+      authority: reference
+    standards: [Step-up authentication, Bearer tokens]
+  - name: Registry
+    kind: configuration
+    direction: provides
+    description: >-
+      The config.json beside the console: the clusters, how each signs people
+      on, and the services whose code the page may run.
+    availability: unreleased
+    specification:
+      path: docs/architecture.md
+      section: The registry
+      authority: normative
+  - name: OAuth 2 and OpenID Connect
+    kind: protocol
+    direction: consumes
+    provided_by:
+      project: Lugh
+      interface: OAuth 2 and OpenID Connect
+    role: public client
+    description: Signing on to a cluster, tokens for its services, and signing out.
+    availability: unreleased
+    transports: [tls, http]
+    authentication: None of the client itself. PKCE ties the code to the page that asked for it.
+    specification:
+      path: docs/architecture.md
+      section: Signing on
+      authority: normative
+    standards: [OAuth 2.0, PKCE, Issuer identification, OpenID Connect Core, OpenID Connect logout]
+
+standards:
+  - name: OAuth 2.0
+    identifier: RFC 6749
+    url: https://www.rfc-editor.org/rfc/rfc6749
+    relationship: implements
+    conformance: >-
+      A public client's part of the authorisation code and refresh token
+      grants. Access tokens are narrowed by scope at each refresh.
+  - name: PKCE
+    identifier: RFC 7636
+    url: https://www.rfc-editor.org/rfc/rfc7636
+    relationship: implements
+    conformance: The client's part, with the S256 method only.
+  - name: Issuer identification
+    identifier: RFC 9207
+    url: https://www.rfc-editor.org/rfc/rfc9207
+    title: OAuth 2.0 Authorization Server Issuer Identification
+    relationship: implements
+    conformance: The client's part. An answer without the expected issuer is refused.
+  - name: OpenID Connect Core
+    url: https://openid.net/specs/openid-connect-core-1_0.html
+    publisher: OpenID Foundation
+    version: "1.0"
+    relationship: implements
+    conformance: >-
+      The relying party's part of the code flow. The ID token's issuer,
+      audience and nonce are checked. Its expiry is not, nor its signature,
+      since it comes straight from the issuer's token endpoint. Endpoints are
+      Lugh's and are not discovered, so no other provider is supported.
+  - name: OpenID Connect logout
+    url: https://openid.net/specs/openid-connect-rpinitiated-1_0.html
+    title: OpenID Connect RP-Initiated Logout 1.0
+    publisher: OpenID Foundation
+    version: "1.0"
+    relationship: implements
+    conformance: The relying party's part.
+  - name: Step-up authentication
+    identifier: RFC 9470
+    url: https://www.rfc-editor.org/rfc/rfc9470
+    title: OAuth 2.0 Step Up Authentication Challenge Protocol
+    relationship: implements
+    conformance: >-
+      The plugin reads a service's challenge, and the console passes its
+      acr_values to Lugh unchanged. A max_age is not passed on.
+  - name: Bearer tokens
+    identifier: RFC 6750
+    url: https://www.rfc-editor.org/rfc/rfc6750
+    relationship: uses
+    conformance: Plugins send the tokens, in the Authorization header. The console sends none.
+  - name: Fetch
+    url: https://fetch.spec.whatwg.org/
+    publisher: WHATWG
+    relationship: uses
+    conformance: Its CORS protocol governs every request to a service. No cookies are sent.
+    references:
+      - path: docs/plugins.md
+        section: Serving it
+        description: The headers a service answers with.
+  - name: Content Security Policy
+    url: https://www.w3.org/TR/CSP3/
+    publisher: W3C
+    version: "3"
+    relationship: uses
+    conformance: A policy is made from the registry, for the web server to send. The console does not enforce one itself.
+  - name: Well-known URIs
+    identifier: RFC 8615
+    url: https://www.rfc-editor.org/rfc/rfc8615
+    relationship: uses
+    conformance: The name tir-admin.json is not registered with IANA.
+
+distribution:
+  packages: []
+  binaries: []
+  containers: []
+
+dependencies:
+  - name: Lugh
+    kind: service
+    relationship: optional
+    needed_for: [runtime]
+    url: https://github.com/tomdionysus/lugh
+    manifest: https://raw.githubusercontent.com/tomdionysus/lugh/HEAD/LLMS.yaml
+    description: Signs people on. A cluster whose services all sign people on themselves needs none.
+  - name: Tir Admin UI
+    kind: library
+    needed_for: [build]
+    version: "0.1.4"
+    url: https://github.com/tomdionysus/tir-admin-ui
+    manifest: https://raw.githubusercontent.com/tomdionysus/tir-admin-ui/HEAD/LLMS.yaml
+    description: The plugin contract and the base styles. The console uses none of its components.
+  - name: React
+    kind: library
+    needed_for: [build]
+    version: "19"
+    url: https://react.dev
+    description: Draws the console's own few screens. A plugin does not share it.
+  - name: Node.js
+    kind: runtime
+    needed_for: [build, development]
+    version: ">=24"
+    url: https://nodejs.org
+
+components:
+  - name: Composition root
+    description: Makes every object of the console and wires them together.
+    path: src/main.tsx
+  - name: Domain
+    description: The registry, addresses and the content policy.
+    path: src/domain/
+    interfaces: [Registry]
+  - name: Sign-on
+    description: Signing on to a cluster's Lugh, and narrowing tokens to a service.
+    path: src/signon/
+    interfaces: [OAuth 2 and OpenID Connect]
+  - name: Manifest check
+    description: Checks what a service says of its plugin before any of its code is loaded.
+    path: src/contract/
+    interfaces: [Plugin manifest, Plugin contract]
+  - name: Plugins
+    description: Loads a plugin, and mounts it in a shadow root.
+    path: src/plugins/
+    interfaces: [Plugin contract]
+  - name: Ports and adapters
+    description: Interfaces for everything outside the page. The browser behind them is in src/adapters/.
+    path: src/ports/
+  - name: Local stack
+    description: Stand-ins for Lugh and two services, for development and the browser test.
+    path: spike/
+
+documentation:
+  - path: README.md
+    title: Overview
+    description: What it is, and what serving it takes.
+    kind: overview
+    authority: informative
+  - path: docs/plugins.md
+    title: Writing a plugin
+    description: The module, its styles and build, and what the service and Lugh must be set to.
+    kind: guide
+    authority: normative
+  - path: docs/architecture.md
+    title: Architecture
+    description: The pattern, the registry, signing on, and what a plugin is trusted with.
+    kind: architecture
+    authority: normative
+  - path: CONTRIBUTING.md
+    title: Contributing
+    description: The rules the source is held to.
+    kind: contributing
+    authority: normative
+
+verification:
+  - path: spike/e2e/console.test.ts
+    description: The console with stand-in services on separate origins, in a real browser, from sign-on to step-up.
+    kind: tests
+  - path: src/signon/lughSignOn.test.ts
+    description: Signing on, and that a refused sign-on is not sent round for ever.
+    kind: tests
+  - path: src/plugins/pluginLoader.test.ts
+    description: Which manifests and modules are refused.
+    kind: tests
+  - path: scripts/sourceRules.test.ts
+    description: Only the composition root and the adapters touch the browser.
+    kind: tests
