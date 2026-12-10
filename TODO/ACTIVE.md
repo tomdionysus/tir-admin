@@ -16,7 +16,7 @@ gates. Until then the console cannot sign on to a real Lugh, and the spike's sta
 to Lugh, after Lugh's 0.8.0, how an API asks a token-bearing caller for a higher `acr` (RFC 9470
 proposed).
 
-The library is public on GitHub (the maintainer, 2026-12-10), and the console depends on `github:tomdionysus/tir-admin-ui#0.1.0`: npm's own way to take a repository
+The library is public on GitHub (the maintainer, 2026-12-10), and the console depends on `github:tomdionysus/tir-admin-ui`, now at 0.1.1: npm's own way to take a repository
 at a tag, and the lock file pins the commit.
 
 The service-side work below was sent to the coordinator on 2026-12-10, which orders it around the

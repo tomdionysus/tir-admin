@@ -48,8 +48,8 @@ afterEach(async ({ task }) => {
 
 // The heading of a service's screen; the console's own screens have an h1.
 const heading = () => page.locator(".page-header h2");
-// The embedded shell has a banner of its own.
-const consoleBar = () => page.locator(".console-bar");
+// By its role, which fails if a plugin draws a second banner.
+const consoleBar = () => page.getByRole("banner");
 const bar = (name: string) => consoleBar().getByRole("link", { name });
 
 it("draws its front page from its own files alone", async () => {
@@ -109,6 +109,9 @@ it("gives the plugin the rest of the window, and draws no second wordmark or acc
 	expect(Math.round((space?.y ?? 0) + (space?.height ?? 0))).toBe(window?.height);
 	expect(Math.round(shell?.height ?? 0)).toBe(Math.round(space?.height ?? -1));
 	expect(await page.locator(".plugin .brand-name, .plugin .account").count()).toBe(0);
+	// Its sections begin where the page below them does.
+	const [first, screen] = await Promise.all([".plugin nav a", ".page-header"].map(selector => page.locator(selector).first().boundingBox()));
+	expect(Math.abs((first?.x ?? 0) - (screen?.x ?? -100))).toBeLessThan(2);
 	// The page itself does not scroll.
 	expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(window?.height);
 });
