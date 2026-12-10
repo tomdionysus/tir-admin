@@ -91,6 +91,10 @@ non-Tir systems. It administers nothing itself.
   and steps: `../lir-develop-cluster/build/llms-yaml-order.md`.
 - "Before any release, LLMS.yaml MUST be updated and rationalised." No tag, patch releases included,
   until it is done; what that means is under "Before every release" in the same document.
+- "ALL commits that exist on github.com must be backed up on git.tomcully.com (forge)", and branches
+  merged and done with are removed from both. Part of every merge; the steps are in
+  `../lir-develop-cluster/build/branches-order.md`. The forge has no repository for this project yet:
+  asked of Ilmarinen's session. When it is there, add it as the remote `forge` and push `develop`.
 - Useful additions to its schema are suggested by message to the LLMS.yaml session, with a real
   example; until reviewed, a field of our own begins with `x-`.
 
