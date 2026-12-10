@@ -12,11 +12,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize } from "node:path";
-import { CONTRACT, MANIFEST_PATH } from "../../src/contract/contract.ts";
 import { contentPolicy } from "../../src/domain/contentPolicy.ts";
 import { parseRegistry } from "../../src/domain/registry.ts";
 import { FakeLugh } from "../../src/test/fakes/fakeLugh.ts";
 import { CONSOLE_FILES, type Fixture, filesOf, STANDALONE_PAGE } from "./build.ts";
+
+// As a service writes them, from docs/plugins.md and not from the types.
+const MANIFEST_PATH = "/.well-known/tir-admin.json";
+const CONTRACT = 1;
 
 export const FIXTURES: [Fixture, Fixture] = [
 	{ id: "lir", title: "Lir", version: "1.0.0", accent: "rgb(0, 204, 68)" },
@@ -50,6 +53,11 @@ function json(response: ServerResponse, status: number, body: unknown) {
 	response.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
 }
 
+// An error as the stack's APIs answer it.
+function refuse(response: ServerResponse, status: number, code: string) {
+	json(response, status, { error: { code, message: code } });
+}
+
 function file(response: ServerResponse, path: string) {
 	response.writeHead(200, { "Content-Type": TYPES[extname(path)] ?? "application/octet-stream" }).end(readFileSync(path));
 }
@@ -58,8 +66,15 @@ function file(response: ServerResponse, path: string) {
 function allowConsole(request: IncomingMessage, response: ServerResponse, origin: string): boolean {
 	response.setHeader("Access-Control-Allow-Origin", origin);
 	response.setHeader("Vary", "Origin");
+	response.setHeader("Access-Control-Expose-Headers", "ETag");
 	if (request.method !== "OPTIONS") return false;
-	response.writeHead(204, { "Access-Control-Allow-Headers": "Authorization", "Access-Control-Max-Age": "600" }).end();
+	response
+		.writeHead(204, {
+			"Access-Control-Allow-Headers": "Authorization, Content-Type, If-Match",
+			"Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE",
+			"Access-Control-Max-Age": "600",
+		})
+		.end();
 	return true;
 }
 
@@ -105,23 +120,41 @@ export async function startStack(port: number): Promise<Stack> {
 	});
 	lugh = known;
 
-	const service = (fixture: Fixture): Handler => (request, response, url) => {
-		const token = request.headers.authorization?.replace(/^Bearer /, "");
-		if (url.pathname === MANIFEST_PATH || url.pathname === "/plugin.js" || url.pathname.startsWith("/api/")) {
-			if (allowConsole(request, response, front.origin)) return;
-		}
-		if (url.pathname === MANIFEST_PATH) return json(response, 200, { contract: CONTRACT, version: fixture.version, entry: "/plugin.js" });
-		if (url.pathname.startsWith("/api/")) {
-			const access = token === undefined ? undefined : known.introspect(token);
-			const standalone = request.headers.cookie?.includes(`${fixture.id}=standalone`);
-			if (!standalone && !access?.scopes.includes(`${fixture.id}:admin`)) return json(response, 401, {});
-			if (url.pathname === "/api/secrets" && !standalone && access?.acr !== "phr") return json(response, 401, { acr: "phr" });
-			return json(response, 200, { by: standalone ? "cookie" : "bearer", scopes: access?.scopes ?? [], path: url.pathname });
-		}
-		const path = join(filesOf(fixture), normalize(url.pathname));
-		if (extname(path) !== "" && existsSync(path)) return file(response, path);
-		response.setHeader("Set-Cookie", `${fixture.id}=standalone; HttpOnly; SameSite=Strict; Path=/`);
-		file(response, STANDALONE_PAGE);
+	const service = (fixture: Fixture): Handler => {
+		const note = { text: "first", version: 1 };
+		return async (request, response, url) => {
+			if (url.pathname === MANIFEST_PATH || url.pathname === "/plugin.js" || url.pathname.startsWith("/api/")) {
+				if (allowConsole(request, response, front.origin)) return;
+			}
+			if (url.pathname === MANIFEST_PATH) return json(response, 200, { contract: CONTRACT, version: fixture.version, entry: "/plugin.js" });
+			if (url.pathname.startsWith("/api/")) {
+				const token = request.headers.authorization?.replace(/^Bearer /, "");
+				const access = token === undefined ? undefined : known.introspect(token);
+				const standalone = request.headers.cookie?.includes(`${fixture.id}=standalone`);
+				if (!standalone && !access?.scopes.includes(`${fixture.id}:admin`)) return refuse(response, 401, "unauthorised");
+				if (url.pathname === "/api/secrets" && !standalone && access?.acr !== "phr") return refuse(response, 403, "phr_required");
+				if (url.pathname === "/api/events") {
+					response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
+					return void response.write('data: {"count":1}\n\ndata: {"count":2}\n\n');
+				}
+				if (url.pathname === "/api/note") {
+					if (request.method === "PUT") {
+						if (request.headers["if-match"] !== `"${note.version}"`) return refuse(response, 412, "changed_since");
+						let body = "";
+						for await (const chunk of request) body += String(chunk);
+						note.text = (JSON.parse(body) as { text: string }).text;
+						note.version += 1;
+					}
+					response.setHeader("ETag", `"${note.version}"`);
+					return json(response, 200, { text: note.text });
+				}
+				return json(response, 200, { by: standalone ? "cookie" : "bearer", scopes: access?.scopes ?? [], path: url.pathname });
+			}
+			const path = join(filesOf(fixture), normalize(url.pathname));
+			if (extname(path) !== "" && existsSync(path)) return file(response, path);
+			response.setHeader("Set-Cookie", `${fixture.id}=standalone; HttpOnly; SameSite=Strict; Path=/`);
+			file(response, STANDALONE_PAGE);
+		};
 	};
 	const first = await listen(0, service(FIXTURES[0]));
 	const second = await listen(0, service(FIXTURES[1]));

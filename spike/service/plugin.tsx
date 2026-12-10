@@ -9,32 +9,34 @@
 
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
-import type { Plugin, PluginHost } from "../../src/contract/contract.ts";
-import { type Backend, FIXTURE, screens } from "./screens.tsx";
-import css from "./service.css?inline";
-
-function bearerBackend(host: PluginHost): Backend {
-	return {
-		async get(path) {
-			const answer = await fetch(host.apiBase + path, { headers: { Authorization: `Bearer ${await host.accessToken()}` } });
-			if (answer.status === 401) {
-				host.reauthenticate(((await answer.json()) as { acr?: string }).acr);
-				return "signing on again";
-			}
-			return answer.json();
-		},
-	};
-}
+import { ApiContext, BearerEvents, browserFetch, browserTimer, EventsContext } from "tir-admin-ui";
+import type { Plugin } from "tir-admin-ui/contract";
+import library from "tir-admin-ui/styles/all.css?inline";
+import { FIXTURE, FixtureApi, screens } from "./screens.tsx";
+import own from "./service.css?inline";
 
 const plugin: Plugin = {
 	contract: 1,
 	mount(root, host) {
 		const sheet = new CSSStyleSheet();
-		sheet.replaceSync(css.replaceAll("ACCENT", FIXTURE.accent));
+		sheet.replaceSync(library + own.replaceAll("ACCENT", FIXTURE.accent));
 		root.adoptedStyleSheets = [sheet];
-		const router = createBrowserRouter(screens(bearerBackend(host)), { basename: host.basePath });
+
+		const token = () => host.accessToken();
+		const api = new FixtureApi(browserFetch, browserTimer, host.apiBase, token);
+		api.onUnauthorised = () => host.reauthenticate();
+		api.onForbidden = code => code === "phr_required" && host.reauthenticate("phr");
+		const events = new BearerEvents(token, () => host.reauthenticate());
+
+		const router = createBrowserRouter(screens(true), { basename: host.basePath });
 		const react = createRoot(root);
-		react.render(<RouterProvider router={router} />);
+		react.render(
+			<ApiContext value={api}>
+				<EventsContext value={events}>
+					<RouterProvider router={router} />
+				</EventsContext>
+			</ApiContext>,
+		);
 		return () => {
 			react.unmount();
 			router.dispose();

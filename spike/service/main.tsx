@@ -9,12 +9,19 @@
 
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
-import { FIXTURE, screens } from "./screens.tsx";
-import css from "./service.css?inline";
+import { ApiContext, browserFetch, browserTimer, cookieEvents, EventsContext } from "tir-admin-ui";
+import library from "tir-admin-ui/styles/all.css?inline";
+import { FIXTURE, FixtureApi, screens } from "./screens.tsx";
+import own from "./service.css?inline";
 
 const sheet = new CSSStyleSheet();
-sheet.replaceSync(css.replaceAll("ACCENT", FIXTURE.accent));
+sheet.replaceSync(library + own.replaceAll("ACCENT", FIXTURE.accent));
 document.adoptedStyleSheets = [sheet];
 
-const backend = { get: async (path: string) => (await fetch(path)).json() as Promise<unknown> };
-createRoot(document.getElementById("root")!).render(<RouterProvider router={createBrowserRouter(screens(backend))} />);
+createRoot(document.getElementById("root")!).render(
+	<ApiContext value={new FixtureApi(browserFetch, browserTimer)}>
+		<EventsContext value={cookieEvents}>
+			<RouterProvider router={createBrowserRouter(screens(false))} />
+		</EventsContext>
+	</ApiContext>,
+);

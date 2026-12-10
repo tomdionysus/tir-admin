@@ -16,7 +16,6 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "verbatimModuleSyntax": true,
-    "erasableSyntaxOnly": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,

@@ -1,8 +1,10 @@
 # Writing a plugin
 
 A service keeps its admin screens as one route table, with two entries: its standalone page, and
-the plugin. `spike/service/` is a complete small example. The types are in
-`src/contract/contract.ts`.
+the plugin. `spike/service/` is a complete small example.
+
+The components, the styles, the API client and the contract's types are in the library,
+`tir-admin-ui`, taken at a tag. A plugin may do without all but the contract.
 
 ## The module
 
@@ -13,9 +15,20 @@ const plugin: Plugin = {
 	contract: 1,
 	mount(root, host) {
 		root.adoptedStyleSheets = [sheet];
-		const router = createBrowserRouter(screens(backend(host)), { basename: host.basePath });
+		const token = () => host.accessToken();
+		const api = new Api(browserFetch, browserTimer, host.apiBase, token);
+		api.onUnauthorised = () => host.reauthenticate();
+		api.onForbidden = code => code === "phr_required" && host.reauthenticate("phr");
+		const events = new BearerEvents(token, () => host.reauthenticate());
+		const router = createBrowserRouter(screens(true), { basename: host.basePath });
 		const react = createRoot(root);
-		react.render(<RouterProvider router={router} />);
+		react.render(
+			<ApiContext value={api}>
+				<EventsContext value={events}>
+					<RouterProvider router={router} />
+				</EventsContext>
+			</ApiContext>,
+		);
 		return () => {
 			react.unmount();
 			router.dispose();
@@ -25,19 +38,25 @@ const plugin: Plugin = {
 export default plugin;
 ```
 
+`Api` is the service's own subclass of the library's `ApiClient`. The standalone page renders the same
+tree with `new Api(browserFetch, browserTimer)` and `cookieEvents`. The screens take both from the
+contexts and do not know which they have.
+
 - Draw only inside `root`. Return a function that undoes everything, listeners and streams included.
 - Put every route under `host.basePath`.
 - Send requests to `host.apiBase` with `Authorization: Bearer`, asking `host.accessToken()` for the
   token each time. The console keeps it while it is good.
-- On a 401, call `host.reauthenticate()`, with the `acr` the service asked for if it did. The page
+- On a 401, call `host.reauthenticate()`; where the service wants more assurance, call it with the
+  `acr` wanted. The page
   leaves and comes back to the same address, so what was typed is lost. Several requests refused at
   once may each call it. After the plugin is unmounted it does nothing.
 - Draw the service's own sections, but not who is signed on or a way to sign out: the console's bar
-  has those.
+  has those. The library's `AdminShell` does so when `embedded`, and fills the height it is given.
 
 ## Styles
 
-Import the stylesheet as text (`?inline`) and adopt it in `root`. A rule for `:root` or `body` finds
+Import `tir-admin-ui/styles/all.css`, and the service's own stylesheet after it, as text (`?inline`)
+and adopt them in `root`. A rule for `:root` or `body` finds
 nothing in a shadow root: write `:root, :host`. An `@font-face` in a shadow root is ignored; the
 console's page declares Roboto.
 
@@ -46,6 +65,11 @@ console's page declares Roboto.
 A Vite library build with `formats: ["es"]` and nothing external. Define `process.env.NODE_ENV` as
 `"production"`, which a library build otherwise leaves in the code, where the browser has no
 `process`. Give the file a name that changes with its content.
+
+The library is source, so the service's Vite compiles it and its TypeScript checks it under the
+service's own options: `erasableSyntaxOnly` does not pass. Installed as a package it shares the
+service's React and React Router. Linked by path it does not, and needs
+`resolve.dedupe: ["react", "react-dom", "react-router"]`.
 
 ## Serving it
 
@@ -58,9 +82,16 @@ The service serves `/.well-known/tir-admin.json`:
 `entry` is on the same origin. A contract the console does not follow is refused, and the message
 says which side needs the upgrade.
 
-The manifest, the module and the API need `Access-Control-Allow-Origin` with the console's origin.
-The API must also answer the preflight and allow the `Authorization` header. The console sends no
-cookies, so `Access-Control-Allow-Credentials` is not needed.
+The manifest, the module and the API need `Access-Control-Allow-Origin` with the console's origin, and
+`Vary: Origin`. The API also needs:
+
+- the preflight answered without a token, which it does not carry;
+- `Access-Control-Allow-Headers: Authorization, Content-Type, If-Match`;
+- `Access-Control-Allow-Methods` with every method it uses;
+- `Access-Control-Expose-Headers: ETag`, without which nothing versioned can be changed;
+- `Access-Control-Allow-Origin` on its errors and event streams too, or the plugin cannot see a 401.
+
+No cookies are sent, so `Access-Control-Allow-Credentials` is not needed.
 
 ## At Lugh
 

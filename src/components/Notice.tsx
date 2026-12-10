@@ -13,7 +13,7 @@ type Props = { title: string; message?: string; children?: ReactNode };
 
 export function Notice({ title, message, children }: Props) {
 	return (
-		<section className="notice" role="alert">
+		<section className="console-notice" role="alert">
 			<h1>{title}</h1>
 			{message !== undefined && <p>{message}</p>}
 			{children}

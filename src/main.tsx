@@ -16,6 +16,8 @@ import { parseRegistry } from "./domain/registry.ts";
 import { PluginLoader } from "./plugins/pluginLoader.ts";
 import { arrive } from "./signon/arrival.ts";
 import { LughSignOn } from "./signon/lughSignOn.ts";
+import "tir-admin-ui/styles/reset.css";
+import "tir-admin-ui/styles/admin.css";
 import "./styles/console.css";
 
 declare const __TIR_ADMIN_VERSION__: string;

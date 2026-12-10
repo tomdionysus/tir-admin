@@ -1,5 +1,17 @@
 # Tir Admin: completed work
 
+## 2026-12-10: the console takes the library, tir-admin-ui 0.1.0
+
+The contract's types and the base styles come from the library, and the fixture service is written
+with it: its client, its shell, its event stream, standalone and in the console. Gate: types clean, 68
+unit tests, 9 browser tests, production build 235 kB (74 kB compressed); the fixture's plugin is
+439 kB (117 kB compressed), with one copy of React.
+
+Newly proved in the browser: a versioned change and an event stream across origins (the first fails
+unless the service exposes `ETag`), step-up by a 403, the embedded shell filling the window below the
+bar, and text of the same size in the console and standalone (it was not, until the console stopped
+setting its type on the page).
+
 ## 2026-12-10: published, and a late call for a sign-on ignored
 
 The repository is public on GitHub. A plugin already unmounted could still send the page to Lugh, by
