@@ -3,20 +3,16 @@
 ## Resume here
 
 The console is built on the library, `tir-admin-ui` 0.1.1, passes its gate, and is on `develop`, pushed
-to `origin` (GitHub, public). Nothing is in progress here.
+to `origin` (GitHub, public) and `forge` (its backup, the same commits). Every push goes to both.
+Nothing is in progress here.
 
 Next, in order:
 
-1. The backup on the forge. Ilmarinen's session is asking the maintainer for the repository
-   `tomdionysus/tir-admin` and a token of its own, and will send the token file's path. Push nothing
-   before that. Then add the remote `forge` with a credential helper that reads that file, as Lugh's
-   clone does, push `develop`, compare `git ls-remote` of both, and report to the coordinator: one
-   branch and no tags compared, none deleted.
-2. A first real plugin against a real Lugh. The coordinator (the Lir Development Cluster session) says
+1. A first real plugin against a real Lugh. The coordinator (the Lir Development Cluster session) says
    when there is one: after Lugh's 0.8.0 tag come its UI on the library and its plugin build, then
    bearer tokens and CORS on its API through Dannan's HTTP core (0.16.0). The other services follow
    once that plugin works here. Until then the spike's stand-ins serve.
-3. The first release, with `LLMS.yaml`.
+2. The first release, with `LLMS.yaml`.
 
 Open, and not ours: how an API asks a token-bearing caller for a higher `acr` (RFC 9470 proposed) is
 with the coordinator and Lugh. A 403 with the code `phr_required` works today. The library does not
