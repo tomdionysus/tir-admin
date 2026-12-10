@@ -89,6 +89,8 @@ non-Tir systems. It administers nothing itself.
 - The repository carries an `LLMS.yaml` in its root, committed with the first release and written
   once the design has been reviewed. It refers to documents and does not contain them. The rules
   and steps: `../lir-develop-cluster/build/llms-yaml-order.md`.
+- "Before any release, LLMS.yaml MUST be updated and rationalised." No tag, patch releases included,
+  until it is done; what that means is under "Before every release" in the same document.
 - Useful additions to its schema are suggested by message to the LLMS.yaml session, with a real
   example; until reviewed, a field of our own begins with `x-`.
 
