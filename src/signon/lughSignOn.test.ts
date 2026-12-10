@@ -118,6 +118,15 @@ describe("a service that refuses its token", () => {
 		await signOn.renew(PLACE);
 		expect(navigation.left).toHaveLength(3);
 	});
+
+	it("refusing several at once still gets a sign-on that is accepted", async () => {
+		const { clock, comeBack, navigation, signOn } = await signedOn();
+		clock.advance(30_000);
+		await Promise.all([signOn.renew(PLACE), signOn.renew(PLACE), signOn.renew(PLACE)]);
+		expect(await comeBack()).toBeUndefined();
+		expect(signOn.state().phase).toBe("on");
+		expect(navigation.current()).toEqual({ pathname: "/c/west/lir/brokers", search: "?sort=name" });
+	});
 });
 
 it("signs out at Lugh, and comes back to the console", async () => {

@@ -114,6 +114,21 @@ describe("a plugin", () => {
 		await waitFor(() => expect(rig.navigation.left).toHaveLength(2));
 	});
 
+	it("can ask for a sign-on while it is shown, and not once its service is left", async () => {
+		const rig = consoleAt("/c/west/lir");
+		await rig.signOn.begin("/c/west/lir");
+		await rig.comeBack();
+		rig.show();
+		await waitFor(() => expect(rig.hosts).toHaveLength(1));
+		rig.clock.advance(30_000);
+		await act(async () => rig.hosts[0]?.reauthenticate());
+		expect(rig.navigation.left).toHaveLength(2);
+
+		act(() => rig.navigation.go("/"));
+		await act(async () => rig.hosts[0]?.reauthenticate());
+		expect(rig.navigation.left).toHaveLength(2);
+	});
+
 	it("that fails is reported, and can be tried again", async () => {
 		const rig = consoleAt("/c/west/router");
 		const mount = rig.plugin.mount;
