@@ -10,6 +10,7 @@ import { ISSUER, signOnRig } from "../test/signOnRig.ts";
 import { arrive } from "./arrival.ts";
 
 const PLACE = "/c/west/lir/brokers?sort=name";
+const PHR = "urn:lugh:acr:phr";
 
 async function signedOn(options: { permitted?: string[] } = {}) {
 	const rig = signOnRig(PLACE, options);
@@ -28,10 +29,10 @@ describe("signing on", () => {
 
 	it("asks Lugh for the assurance it was told to", async () => {
 		const rig = signOnRig(PLACE);
-		await rig.signOn.begin(PLACE, "phr");
+		await rig.signOn.begin(PLACE, PHR);
 		const url = new URL(rig.navigation.left[0] ?? "");
 		expect(url.origin + url.pathname).toBe(`${ISSUER}/oauth2/authorize`);
-		expect(url.searchParams.get("acr_values")).toBe("phr");
+		expect(url.searchParams.get("acr_values")).toBe(PHR);
 	});
 
 	it.each([
@@ -112,11 +113,21 @@ describe("a service that refuses its token", () => {
 		const { clock, navigation, signOn } = await signedOn();
 		await expect(signOn.renew(PLACE)).rejects.toThrow("does not accept the sign-on just made");
 		expect(navigation.left).toHaveLength(1);
-		await signOn.renew(PLACE, "phr");
+		await signOn.renew(PLACE, PHR);
 		expect(navigation.left).toHaveLength(2);
 		clock.advance(30_000);
 		await signOn.renew(PLACE);
 		expect(navigation.left).toHaveLength(3);
+	});
+
+	it("for more assurance gets one trip for it, and a plain refusal after that gets none", async () => {
+		const { comeBack, navigation, signOn } = await signedOn();
+		await signOn.renew(PLACE, PHR);
+		expect(new URL(navigation.left.at(-1) ?? "").searchParams.get("acr_values")).toBe(PHR);
+		expect(await comeBack()).toBeUndefined();
+		await expect(signOn.renew(PLACE, PHR)).rejects.toThrow("asks for a stronger sign-on");
+		await expect(signOn.renew(PLACE)).rejects.toThrow("does not accept the sign-on just made");
+		expect(navigation.left).toHaveLength(2);
 	});
 
 	it("refusing several at once still gets a sign-on that is accepted", async () => {

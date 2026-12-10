@@ -25,7 +25,7 @@ const plugin: Plugin = {
 		const token = () => host.accessToken();
 		const api = new FixtureApi(browserFetch, browserTimer, host.apiBase, token);
 		api.onUnauthorised = () => host.reauthenticate();
-		api.onForbidden = code => code === "phr_required" && host.reauthenticate("phr");
+		api.onForbidden = code => code === "phr_required" && host.reauthenticate("urn:lugh:acr:phr");
 		const events = new BearerEvents(token, () => host.reauthenticate());
 
 		const router = createBrowserRouter(screens(true), { basename: host.basePath });
