@@ -8,16 +8,29 @@ handed to its own session, "Tir Admin UI Library", on 2026-12-10; its tree is re
 
 Next, in order:
 
-1. Wait for the library's 0.1.0 tag. Its session has fixed the three faults it was told of, the
-   maintainer has approved the tag, and it waits only for the coordinator to read its `LLMS.yaml`.
-   It says when the tag exists; tell the coordinator then, since the services' move to the library
-   and their plugin builds wait on it.
-2. Use it here, pinned at that tag: the contract and the styles from the library in place of
-   `src/contract/contract.ts` and the copied values (`manifest.ts` stays), and the fixture's screens
-   in its embedded shell. How the tag is fetched is settled here; the proposal is as Lugh's dependants
-   do, the repository at a tag and a dependency by file path. Check that React is not bundled twice.
-   The contract is unchanged; `Api` takes a timer as its second argument, `BearerEvents` takes
-   `() => host.reauthenticate()` as its second, and a stream must send something every 60 s.
+1. Switch the console to the library (in progress). 0.1.0 is tagged at 60ac2e0 in `../tir-admin-ui`,
+   a local tag with no remote. State of the working tree: only `package.json` and the lock are changed,
+   uncommitted, depending on `file:build/vendor/tir-admin-ui-0.1.0.tgz`, made by
+   `npm pack "git+file:///<path>/tir-admin-ui#0.1.0" --pack-destination build/vendor`. `build/` is
+   ignored, so that must not be committed as it is: see the open question. Then:
+   - The contract: delete `src/contract/contract.ts`, whose text is the same as the library's, and
+     import from `tir-admin-ui/contract`. `manifest.ts` stays. What Node runs itself (`spike/`,
+     `scripts/`) cannot import TypeScript from `node_modules`, as Node strips no types there: the
+     stack writes the manifest's path and number itself, as a service does.
+   - The styles: `console.css` takes `reset.css` and `admin.css` from the library and keeps only the
+     console's own rules, in class names that do not meet the library's (`topbar`, `notice`,
+     `account`, `brand-name` do now). The reset sets a line height of 1 and unstyles links.
+   - The frame: the embedded shell is `height: 100%`, so a plugin needs a definite height: the page a
+     column of the window's height, the plugin the rest of it.
+   - The fixture: an `Api` from `ApiClient`, `AdminShell` (`embedded` in the plugin), `useLoad`, a
+     versioned change (PUT with `If-Match`) and a stream with `useEvents`; its step-up by a 403 with
+     the code `phr_required` through `onForbidden`, which is how Lugh's own UI does it. With
+     `AdminShell` the standalone page's first `h1` is the wordmark, so the browser test looks for the
+     screen's own heading.
+   - `docs/plugins.md`: the types' new home, the library's wiring, and the CORS list below.
+2. Tell three sessions what it found. The library's: one copy of React and of React Router when
+   installed as a package, with no `resolve.dedupe`; `onUnauthorised` is not told the `acr` a 401 asks
+   for. The coordinator: the tag exists, and CORS needs more than `Authorization` (below).
 3. A first real plugin against a real Lugh, then the first release, with `LLMS.yaml`.
 
 CORS on every API is the coordinator's (the Lir Development Cluster session): it is in its plan, it
@@ -26,8 +39,18 @@ gates. Until then the console cannot sign on to a real Lugh, and the spike's sta
 to Lugh, after Lugh's 0.8.0, how an API asks a token-bearing caller for a higher `acr` (RFC 9470
 proposed).
 
+Found, to be proved by the fixture: across origins the library's client needs the service to allow the
+headers `Authorization`, `Content-Type` and `If-Match`, the methods it uses beyond GET and POST, and to
+expose `ETag`, without which a versioned change cannot be made. `docs/plugins.md` names only the first.
+
+Open question, for the maintainer: how a clone of this public repository gets the library. Proposed:
+the library on GitHub too, and the dependency `github:tomdionysus/tir-admin-ui#0.1.0`, npm's own way
+to take a repository at a tag. A packed copy committed here would publish its source as well.
+
 The service-side work below was sent to the coordinator on 2026-12-10, which orders it around the
-services' releases. Suggested to it: Lugh all the way through first. Nothing waits on the maintainer.
+services' releases: Lugh first, all the way through, after its 0.8.0 tag, then the others once that
+plugin works here. CORS goes once into Dannan's HTTP core (0.16.0); it settles with Dannan and Lugh
+where bearer checking belongs.
 
 Code is looked up with `basemind -q code grep <pattern>` and read with Read; a hook blocks grep, sed
 and the like on code.
