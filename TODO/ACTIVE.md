@@ -16,6 +16,10 @@ Next, in order:
    whole against the release, run through its checker, and given `version` and `checked_against`. Its
    `status`, "no release" and "no real service" lines are the ones that will be out of date.
 
+The maintainer (2026-12-11): every project with a suitable admin UI adds the plugin split and
+refactoring to its plan. Handed to the coordinator, with the entry to adapt and the candidates found;
+it answers with a line for each project, to be listed here. Planning only: Lugh's plugin still comes first.
+
 Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` (read in its code, a test to
 come with its bearer work) and that `acr_values` makes a signed-in person step up (tested there). The
 first real plugin proves both from here. The console is not registered with Lugh's audience until
