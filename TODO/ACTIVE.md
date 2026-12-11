@@ -27,6 +27,7 @@ their current release. The coordinator collects the answers:
 | Claim board | In. After its 0.6.1 |
 | Lir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Louhi | In. Its dashboard is designed, not begun, and will be built on the library. Waits for Dannan 0.16.0 |
+| Manannan | In. Its planned dashboard will be a plugin from the start. Paused; waits for Dannan 0.16.0, which it takes after Dagda 0.10.0 |
 | Macha | Does not apply: its server has no admin UI and plans none. Its client repositories were not checked |
 | AthenaSIP and others | Missing: no session is running. The coordinator tells the maintainer |
 
