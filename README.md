@@ -27,7 +27,11 @@ Firefox or WebKit too, once installed the same way: `E2E_BROWSER=firefox npm run
 - answer every path that is not a file with `index.html`;
 - serve a `config.json` beside it that lists the clusters and services ([docs/architecture.md](docs/architecture.md#the-registry));
 - send the `Content-Security-Policy` that `npm run --silent content-policy -- config.json` prints,
-  made again whenever `config.json` changes.
+  made again whenever `config.json` changes;
+- send `Cache-Control: no-cache` with `index.html` and `config.json`. Files under `assets/` have names
+  that change with their content, and may be kept for ever;
+- when putting up a new release, put `assets/` up before `index.html`, and keep the old ones a while for
+  pages that are open.
 
 Each cluster's Lugh needs the console registered as an application, and each service must serve a
 plugin: [docs/plugins.md](docs/plugins.md).
