@@ -2,9 +2,16 @@
 
 ## Resume here
 
-The console is built on the library, `tir-admin-ui` 0.1.4, passes its gate, and is on `develop`, pushed
-to `origin` (GitHub, public) and `forge` (its backup, the same commits). Every push goes to both.
-Waiting on Lugh.
+The console is built on the library, `tir-admin-ui`, and is on `develop`, pushed to `origin` (GitHub,
+public) and `forge` (its backup, the same commits). Every push goes to both. The first real plugin
+waits on Lugh.
+
+In hand (2026-12-11): taking the library's 0.1.5, which changes nothing that was there (contract 1
+still). `package.json` and the lock file have it (906834b). To do: in `spike/service/screens.tsx`, a screen
+with a `DataTable` whose rows open in place (`expanded`), a `useConfirm` dialog, `useAct`'s `busy` and
+`SecretOnce`, which nobody has yet tried in a shadow root; a browser test of it, mounted and
+standalone, keys and focus included; the tag in `docs/plugins.md`; the gate on the three browsers; then
+a line in `COMPLETED.md`, commit and push. A fault found goes to the Tir Admin UI Library session.
 
 Next, in order:
 
@@ -102,6 +109,8 @@ non-Tir systems. It administers nothing itself.
 
 - **The repository is public on GitHub, and commits and pushes to `develop` need no further word**
   (the maintainer, 2026-12-10).
+- **Tracked files name only projects that are public** (mine, 2026-12-11). Reason: this repository is
+  public, so a project is looked up signed out before it is named here.
 - **The service-side work is ordered by the coordinator** (the maintainer, 2026-12-10), not told to
   each service from here.
 
