@@ -10,9 +10,18 @@ The library is taken at 0.1.6.
 
 In hand, the maintainer's order (2026-12-11): deploy the console on a live cluster, served by Aonbharr,
 with the admin UI of every service installed there as a plugin, a Lugh cluster to sign on with (installed
-if there is none) and example users of differing roles. Asked the same day and waiting: the coordinator
-(what runs there, who installs what, the rules) and Aonbharr (whether it can serve a single-page app with
-our headers yet). The cluster's details are in the session's own notes, not here.
+if there is none) and example users of differing roles. Answered the same day: it cannot be done yet.
+
+- Aonbharr cannot serve a browser: its listeners wait for Dannan 0.15.0, Dagda 0.9.0 and a Lugh release
+  on both, and a certificate browsers accept comes later still. Unplanned there: `index.html` for an
+  unknown path, our own headers, `Cache-Control` set by an upload, and switching a whole set of files.
+- No installed service serves a plugin. Lugh's, the first, needs its release on Dannan 0.16.0.
+- No Lugh is recorded on that cluster. Lugh's session would install it.
+
+The coordinator is putting the choices to the maintainer. Until it writes again, nobody changes anything on
+those machines. Ready here, in ignored `build/live/` with placeholder names: `config.json`, the
+application to register in Lugh, and the example users and groups. The cluster's details are in the
+session's own notes.
 
 Next, in order:
 
