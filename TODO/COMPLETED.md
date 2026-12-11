@@ -1,5 +1,13 @@
 # Tir Admin: completed work
 
+## 2026-12-11: tir-admin-ui 0.1.5
+
+Its new pieces work in a mounted plugin and standalone: a table row that opens in place by click and by
+Enter, a dialog whose shade covers the console's bar too and which Escape and the shade cancel, a button
+disabled while a change runs, and a secret shown once. The fixture has a Clients screen for them. Found:
+the dialog neither keeps the focus nor gives it back, in both forms; that is the library's. Gate: types
+clean, 69 unit tests, 12 browser tests on each of Chromium, Firefox and WebKit, production build 235 kB.
+
 ## 2026-12-10: LLMS.yaml
 
 The first one, on `develop` in one commit (14bd1bc) with the README's link to it. The format's checker

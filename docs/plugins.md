@@ -8,7 +8,7 @@ The components, the styles, the API client and the contract's types are in the l
 Its `docs/components.md` lists what there is.
 
 ```
-npm install --save-exact github:tomdionysus/tir-admin-ui#0.1.4
+npm install --save-exact github:tomdionysus/tir-admin-ui#0.1.5
 ```
 
 Move to a new tag with the same command. Editing the tag in `package.json` and running `npm install`
