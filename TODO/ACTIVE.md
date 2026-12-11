@@ -3,7 +3,9 @@
 ## Resume here
 
 The console is built on the library, `tir-admin-ui`, and is on `develop`, pushed to `origin` (GitHub,
-public) and `forge` (its backup, the same commits). Every push goes to both. The first real plugin
+public) and `forge` (its backup, the same commits). Every push goes to both, but pushes to `forge`
+are held since 2026-12-11 13:18Z: push to `origin` alone until the coordinator says so, then bring `forge`
+level. The first real plugin
 waits on Lugh.
 
 The library is taken at 0.1.6.
