@@ -28,8 +28,16 @@ The maintainer decided (2026-12-11, through the coordinator):
   whether they could make themselves administrators.
 
 Ready here, in ignored `build/live/` with placeholder names: `config.json`, the application to register in
-Lugh, and the example users and groups. Aonbharr has what the build needs of a server (the README's
-"Deploying it"). The coordinator writes when Lugh's plugin can be tried; nothing else waits on this
+Lugh, and the example users and groups. Aonbharr's design covers what the build needs of a server
+(the README's "Deploying it"); the maintainer approved it and it is not built yet. For our upload to it:
+
+- each file goes with its own `Content-Type` and `Cache-Control`: `max-age=31536000, immutable` for
+  `assets/`, without `public`, which it refuses; `no-cache` for `index.html` and `config.json`;
+- the content policy is not part of the upload: an operator sets it by a command as root on one node, so
+  for a new service that is done first, then `config.json`;
+- no 304 at first, and no switch of a whole set, so the README's order of upload matters.
+
+The coordinator writes when Lugh's plugin can be tried; nothing else waits on this
 session. The cluster's details are in the session's own notes.
 
 Next, in order:
