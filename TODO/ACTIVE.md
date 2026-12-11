@@ -29,6 +29,7 @@ their current release. The coordinator collects the answers:
 | Lir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Louhi | In. Its dashboard is designed, not begun, and will be built on the library. Waits for Dannan 0.16.0 |
 | Manannan | In. Its planned dashboard will be a plugin from the start. Paused; waits for Dannan 0.16.0, which it takes after Dagda 0.10.0 |
+| Kvasir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Macha | Does not apply: its server has no admin UI and plans none. Its client repositories were not checked |
 | T.O.M.S, AthenaSIP, Blackraven, Corvus HF, Corvus LoRa | Missing: no session is running. The coordinator tells the maintainer |
 
