@@ -18,7 +18,10 @@ Next, in order:
 
 The maintainer (2026-12-11): every project with a suitable admin UI adds the plugin split and
 refactoring to its plan. Handed to the coordinator, with the entry to adapt and the candidates found;
-it answers with a line for each project, to be listed here. Planning only: Lugh's plugin still comes first.
+it answers with a line for each project, to be listed here. Planning only: Lugh's plugin still comes first,
+and nobody starts ahead of their current release. The coordinator has passed it on (2026-12-11) to Lugh,
+Ilmarinen and tomcully.com, and plans the claim board's dashboard itself. T.O.M.S, AthenaSIP, Blackraven,
+Corvus HF and Corvus LoRa have no session running, so their entries are missing; it tells the maintainer.
 
 Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` (read in its code, a test to
 come with its bearer work) and that `acr_values` makes a signed-in person step up (tested there). The
