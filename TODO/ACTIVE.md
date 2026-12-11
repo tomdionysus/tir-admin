@@ -22,7 +22,7 @@ their current release. The coordinator collects the answers:
 
 | Project | Its plan |
 |---|---|
-| Lugh | Under way on a branch; asked to check its entry |
+| Lugh | In. Route table, two entries and the library done; every screen still to be tested in both forms. Serving the plugin, CORS and bearer tokens wait for Dannan 0.16.0 |
 | Ilmarinen | In. After its 0.1.1 is deployed; the administrator's screens only, the forge's pages stay standalone |
 | tomcully.com | In. After Lugh's plugin, and the maintainer's word on the library and on Lugh's tokens there. Its server is not on Dannan's HTTP core |
 | Claim board | In. After its 0.6.1 |
