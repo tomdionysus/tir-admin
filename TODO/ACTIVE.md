@@ -26,6 +26,9 @@ their current release. The coordinator collects the answers:
 | Ilmarinen | In. After its 0.1.1 is deployed; the administrator's screens only, the forge's pages stay standalone |
 | tomcully.com | In. After Lugh's plugin, and the maintainer's word on the library and on Lugh's tokens there. Its server is not on Dannan's HTTP core |
 | Claim board | In. After its 0.6.1 |
+| Lir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
+| Louhi | In. Its dashboard is designed, not begun, and will be built on the library. Waits for Dannan 0.16.0 |
+| Macha | Does not apply: its server has no admin UI and plans none. Its client repositories were not checked |
 | T.O.M.S, AthenaSIP, Blackraven, Corvus HF, Corvus LoRa | Missing: no session is running. The coordinator tells the maintainer |
 
 Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` (read in its code, a test to
