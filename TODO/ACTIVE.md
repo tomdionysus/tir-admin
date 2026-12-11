@@ -6,7 +6,13 @@ The console is built on the library, `tir-admin-ui`, and is on `develop`, pushed
 public) and `forge` (its backup, the same commits). Every push goes to both. The first real plugin
 waits on Lugh.
 
-The library is taken at 0.1.6; nothing is in hand.
+The library is taken at 0.1.6.
+
+In hand, the maintainer's order (2026-12-11): deploy the console on a live cluster, served by Aonbharr,
+with the admin UI of every service installed there as a plugin, a Lugh cluster to sign on with (installed
+if there is none) and example users of differing roles. Asked the same day and waiting: the coordinator
+(what runs there, who installs what, the rules) and Aonbharr (whether it can serve a single-page app with
+our headers yet). The cluster's details are in the session's own notes, not here.
 
 Next, in order:
 
