@@ -2,6 +2,11 @@
 
 ## Resume here
 
+**Stopped by the maintainer's order (2026-12-11, through the coordinator): start nothing, and push, tag,
+merge or deploy nothing, until the maintainer says so here or the coordinator passes it on.** Nothing was
+cut off. This commit is local only. When work resumes: push `origin`, and `forge` once its hold is
+lifted too.
+
 The console is built on the library, `tir-admin-ui`, and is on `develop`, pushed to `origin` (GitHub,
 public) and `forge` (its backup, the same commits). Every push goes to both, but pushes to `forge`
 are held since 2026-12-11 13:18Z: push to `origin` alone until the coordinator says so, then bring `forge`
@@ -15,19 +20,13 @@ with the admin UI of every service installed there as a plugin, a Lugh cluster t
 if there is none) and example users of differing roles. Answered the same day: it cannot be done yet.
 
 - Aonbharr cannot serve a browser: its listeners wait for Dannan 0.15.0, Dagda 0.9.0 and a Lugh release
-  on both, and a certificate browsers accept comes later still. Unplanned there: `index.html` for an
-  unknown path, our own headers, `Cache-Control` set by an upload, and switching a whole set of files.
+  on both, and a certificate browsers accept comes later still.
 - No installed service serves a plugin. Lugh's, the first, needs its release on Dannan 0.16.0.
 - No Lugh is recorded on that cluster. Lugh's session would install it.
 
-The maintainer decided (2026-12-11, through the coordinator):
-
-- A trial on a throwaway cluster first, once Lugh's plugin works; live when Aonbharr can serve browsers.
-  No other web server stands in for it there.
-- Lugh goes onto the live cluster with its 0.15.0-based release; its session asks the maintainer first.
-- Example users are live with limited roles, none a full administrator, their random passwords shown only
-  to the maintainer. The directory manager and the support user are for the trial only, until Lugh says
-  whether they could make themselves administrators.
+Lugh goes onto that cluster with its 0.15.0-based release; its session asks the maintainer first. The
+auditor and the ordinary member are for the live cluster; the directory manager and the support user are
+for the trial only, until Lugh says whether they could make themselves administrators.
 
 Ready here, in ignored `build/live/` with placeholder names: `config.json`, the application to register in
 Lugh, and the example users and groups. Aonbharr's design covers what the build needs of a server
@@ -140,6 +139,11 @@ non-Tir systems. It administers nothing itself.
   (the maintainer, 2026-12-10).
 - **Tracked files name only projects that are public** (mine, 2026-12-11). Reason: this repository is
   public, so a project is looked up signed out before it is named here.
+- **The live deployment: trial first, then live** (the maintainer, 2026-12-11). The trial waits for Lugh's
+  plugin, the live console for Aonbharr; no other web server stands in for it. Example users there hold
+  limited roles, since the sign-in faces the internet.
+- **A test runs once** (the maintainer, 2026-12-11); the rule is in `CONTRIBUTING.md`. Reason: repeated
+  runs are poor engineering; a fault is shown by a test that forces it.
 - **The service-side work is ordered by the coordinator** (the maintainer, 2026-12-10), not told to
   each service from here.
 

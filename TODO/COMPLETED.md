@@ -1,5 +1,12 @@
 # Tir Admin: completed work
 
+## 2026-12-11: how the console is to be served
+
+The README says what a server must do: `index.html` for unknown paths but 404 under `assets/`, three
+headers, caching, and the order of an upload. The test stack serves it so, except for the caching and the
+order, which are not tested. Gate: types clean, 69 unit tests, 12 browser tests on each of Chromium,
+Firefox and WebKit.
+
 ## 2026-12-11: tir-admin-ui 0.1.6
 
 It mends the dialog's focus, found here on 0.1.5. The browser test now has both: Tab never reaches what is
