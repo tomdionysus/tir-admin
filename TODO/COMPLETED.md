@@ -1,5 +1,12 @@
 # Tir Admin: completed work
 
+## 2026-12-11: tir-admin-ui 0.1.6
+
+It mends the dialog's focus, found here on 0.1.5. The browser test now has both: Tab never reaches what is
+behind the dialog, and closing it by Escape gives the focus back to the button that opened it, mounted and
+standalone. Gate: types clean, 69 unit tests, 12 browser tests on each of Chromium, Firefox and WebKit,
+production build 235 kB.
+
 ## 2026-12-11: tir-admin-ui 0.1.5
 
 Its new pieces work in a mounted plugin and standalone: a table row that opens in place by click and by

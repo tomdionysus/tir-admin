@@ -243,7 +243,7 @@ dependencies:
   - name: Tir Admin UI
     kind: library
     needed_for: [build]
-    version: "0.1.5"
+    version: "0.1.6"
     url: https://github.com/tomdionysus/tir-admin-ui
     manifest: https://raw.githubusercontent.com/tomdionysus/tir-admin-ui/HEAD/LLMS.yaml
     description: The plugin contract and the base styles. The console uses none of its components.

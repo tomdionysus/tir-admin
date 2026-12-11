@@ -139,6 +139,15 @@ it("hears a service's events, and changes what is versioned, across origins", as
 	expect(complaints).toEqual([]);
 });
 
+// Run in the page: where the focus is, looked for through shadow roots. Between its turns round the
+// dialog it may be on the body or the browser's own controls.
+function focusedPart() {
+	let at = document.activeElement;
+	while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+	if (!at || at === document.body || at === document.documentElement) return "nowhere";
+	return at.closest("dialog") ? "dialog" : "behind";
+}
+
 it.each([
 	["in the console", () => `${stack.console}/c/local/lir/clients`],
 	["standalone", () => `${stack.services[0]}/clients`],
@@ -164,6 +173,22 @@ it.each([
 	expect(shade).toEqual({ x: 0, y: 0, ...page.viewportSize() });
 	await page.keyboard.press("Escape");
 	await dialog.waitFor({ state: "detached" });
+
+	// By the keyboard alone: nothing behind the dialog is reached, and the focus comes back.
+	await button.focus();
+	await page.keyboard.press("Enter");
+	await page.locator("button:focus", { hasText: "Cancel" }).waitFor();
+	const reached: string[] = [];
+	for (let press = 0; press < 6; press++) {
+		await page.keyboard.press("Tab");
+		reached.push(await page.evaluate(focusedPart));
+	}
+	expect(reached).not.toContain("behind");
+	expect(reached).toContain("dialog");
+	await page.keyboard.press("Escape");
+	await dialog.waitFor({ state: "detached" });
+	await page.locator("button:focus", { hasText: "New secret" }).waitFor();
+
 	await button.click();
 	// On the shade, where the console's bar is under it.
 	await page.mouse.click(10, 10);

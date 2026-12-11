@@ -6,10 +6,7 @@ The console is built on the library, `tir-admin-ui`, and is on `develop`, pushed
 public) and `forge` (its backup, the same commits). Every push goes to both. The first real plugin
 waits on Lugh.
 
-The library is taken at 0.1.5. Its dialog does not hold the focus: Tab leaves it for the page behind,
-and closing it returns the focus to nowhere. Reported to the Tir Admin UI Library session (2026-12-11);
-nothing here waits on it. When a release mends it, take that and add both to the browser test of the
-Clients screen.
+The library is taken at 0.1.6; nothing is in hand.
 
 Next, in order:
 
