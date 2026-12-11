@@ -17,10 +17,15 @@ Next, in order:
    `status`, "no release" and "no real service" lines are the ones that will be out of date.
 
 The maintainer (2026-12-11): every project with a suitable admin UI adds the plugin split and
-refactoring to its plan. Handed to the coordinator, with the entry to adapt and the candidates found;
-it answers with a line for each project, to be listed here. Planning only: Lugh's plugin still comes first,
-and nobody starts ahead of their current release. The coordinator has passed it on (2026-12-11) to Lugh,
-Ilmarinen and others, and plans the claim board's dashboard itself. AthenaSIP and others have no session running, so their entries are missing; it tells the maintainer.
+refactoring to its plan. Planning only: Lugh's plugin still comes first, and nobody starts ahead of
+their current release. The coordinator collects the answers:
+
+| Project | Its plan |
+|---|---|
+| Lugh | Under way on a branch; asked to check its entry |
+| Ilmarinen | In. After its 0.1.1 is deployed; the administrator's screens only, the forge's pages stay standalone |
+| Claim board | In. After its 0.6.1 |
+| AthenaSIP and others | Missing: no session is running. The coordinator tells the maintainer |
 
 Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` (read in its code, a test to
 come with its bearer work) and that `acr_values` makes a signed-in person step up (tested there). The
