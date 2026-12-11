@@ -24,14 +24,15 @@ their current release. The coordinator collects the answers:
 |---|---|
 | Lugh | In. Route table, two entries and the library done; every screen still to be tested in both forms. Serving the plugin, CORS and bearer tokens wait for Dannan 0.16.0 |
 | Ilmarinen | In. After its 0.1.1 is deployed; the administrator's screens only, the forge's pages stay standalone |
-| tomcully.com | In. After Lugh's plugin. The maintainer has settled its questions: the library from GitHub at a tag, CORS for the console's origin only, and Lugh's tokens with its own scope beside its own sessions. It writes its own CORS, to `docs/plugins.md` |
-| Claim board | In. After its 0.6.1 |
 | Lir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Louhi | In. Its dashboard is designed, not begun, and will be built on the library. Waits for Dannan 0.16.0 |
 | Manannan | In. Its planned dashboard will be a plugin from the start. Paused; waits for Dannan 0.16.0, which it takes after Dagda 0.10.0 |
 | Kvasir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
+| Aonbharr | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Macha | Does not apply: its server has no admin UI and plans none. Its client repositories were not checked |
-| T.O.M.S, AthenaSIP, Blackraven, Corvus HF, Corvus LoRa | Missing: no session is running. The coordinator tells the maintainer |
+| AthenaSIP | Missing: no session is running |
+
+Only projects that are public are listed here; the others are in the session's own notes.
 
 Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` (read in its code, a test to
 come with its bearer work) and that `acr_values` makes a signed-in person step up (tested there). The
