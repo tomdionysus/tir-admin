@@ -24,10 +24,12 @@ Firefox or WebKit too, once installed the same way: `E2E_BROWSER=firefox npm run
 
 `build/dist` is static files. Whatever serves them must:
 
-- answer every path that is not a file with `index.html`;
+- answer every path that is not a file with `index.html` and status 200, but a missing file under
+  `assets/` with 404;
 - serve a `config.json` beside it that lists the clusters and services ([docs/architecture.md](docs/architecture.md#the-registry));
 - send the `Content-Security-Policy` that `npm run --silent content-policy -- config.json` prints,
-  made again whenever `config.json` changes;
+  made again whenever `config.json` changes, with `X-Content-Type-Options: nosniff` and
+  `Referrer-Policy: no-referrer`;
 - send `Cache-Control: no-cache` with `index.html` and `config.json`. Files under `assets/` have names
   that change with their content, and may be kept for ever;
 - when putting up a new release, put `assets/` up before `index.html`, and keep the old ones a while for

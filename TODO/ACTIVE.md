@@ -18,10 +18,19 @@ if there is none) and example users of differing roles. Answered the same day: i
 - No installed service serves a plugin. Lugh's, the first, needs its release on Dannan 0.16.0.
 - No Lugh is recorded on that cluster. Lugh's session would install it.
 
-The coordinator is putting the choices to the maintainer. Until it writes again, nobody changes anything on
-those machines. Ready here, in ignored `build/live/` with placeholder names: `config.json`, the
-application to register in Lugh, and the example users and groups. The cluster's details are in the
-session's own notes.
+The maintainer decided (2026-12-11, through the coordinator):
+
+- A trial on a throwaway cluster first, once Lugh's plugin works; live when Aonbharr can serve browsers.
+  No other web server stands in for it there.
+- Lugh goes onto the live cluster with its 0.15.0-based release; its session asks the maintainer first.
+- Example users are live with limited roles, none a full administrator, their random passwords shown only
+  to the maintainer. The directory manager and the support user are for the trial only, until Lugh says
+  whether they could make themselves administrators.
+
+Ready here, in ignored `build/live/` with placeholder names: `config.json`, the application to register in
+Lugh, and the example users and groups. Aonbharr has what the build needs of a server (the README's
+"Deploying it"). The coordinator writes when Lugh's plugin can be tried; nothing else waits on this
+session. The cluster's details are in the session's own notes.
 
 Next, in order:
 

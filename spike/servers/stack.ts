@@ -88,8 +88,11 @@ export async function startStack(port: number): Promise<Stack> {
 	let policy = "";
 	const front = await listen(port, (_, response, url) => {
 		response.setHeader("Content-Security-Policy", policy);
+		response.setHeader("X-Content-Type-Options", "nosniff");
+		response.setHeader("Referrer-Policy", "no-referrer");
 		if (url.pathname === "/config.json") return json(response, 200, config);
 		const path = join(CONSOLE_FILES, normalize(url.pathname));
+		if (url.pathname.startsWith("/assets/") && !existsSync(path)) return void response.writeHead(404).end();
 		file(response, extname(path) !== "" && existsSync(path) ? path : join(CONSOLE_FILES, "index.html"));
 	});
 
