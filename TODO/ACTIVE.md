@@ -22,7 +22,7 @@ their current release. The coordinator collects the answers:
 
 | Project | Its plan |
 |---|---|
-| Lugh | Under way on a branch; asked to check its entry |
+| Lugh | In. Route table, two entries and the library done; every screen still to be tested in both forms. Serving the plugin, CORS and bearer tokens wait for Dannan 0.16.0 |
 | Ilmarinen | In. After its 0.1.1 is deployed; the administrator's screens only, the forge's pages stay standalone |
 | Claim board | In. After its 0.6.1 |
 | AthenaSIP and others | Missing: no session is running. The coordinator tells the maintainer |
