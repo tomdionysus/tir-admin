@@ -139,6 +139,55 @@ it("hears a service's events, and changes what is versioned, across origins", as
 	expect(complaints).toEqual([]);
 });
 
+it.each([
+	["in the console", () => `${stack.console}/c/local/lir/clients`],
+	["standalone", () => `${stack.services[0]}/clients`],
+])("opens a row, asks before a change and shows its secret once, %s", async (_, address) => {
+	await page.goto(address());
+	const row = page.getByRole("row", { name: "Meter" });
+	const button = page.getByRole("button", { name: "New secret" });
+	const dialog = page.getByRole("dialog", { name: "Replace the secret" });
+
+	// By the keyboard, and by a click.
+	await row.focus();
+	await page.keyboard.press("Enter");
+	await button.waitFor();
+	expect(await row.getAttribute("aria-expanded")).toBe("true");
+	await row.click();
+	await button.waitFor({ state: "detached" });
+	await row.click();
+
+	await button.click();
+	await page.locator("button:focus", { hasText: "Cancel" }).waitFor();
+	// The dialog's shade covers the whole window, the console's bar included.
+	const shade = await page.locator(".dialog-backdrop").boundingBox();
+	expect(shade).toEqual({ x: 0, y: 0, ...page.viewportSize() });
+	await page.keyboard.press("Escape");
+	await dialog.waitFor({ state: "detached" });
+	await button.click();
+	// On the shade, where the console's bar is under it.
+	await page.mouse.click(10, 10);
+	await dialog.waitFor({ state: "detached" });
+	expect(requested.filter(url => url.endsWith("/secret"))).toEqual([]);
+
+	// Held, so that the button is seen disabled meanwhile.
+	const held = Promise.withResolvers<void>();
+	await page.route("**/secret", async route => {
+		await held.promise;
+		await route.continue();
+	});
+	await button.click();
+	await dialog.getByRole("button", { name: "Replace" }).click();
+	await page.locator("button:disabled", { hasText: "New secret" }).waitFor();
+	held.resolve();
+	await page.getByText("shown-once").waitFor();
+	await page.getByText("Replaced", { exact: true }).waitFor();
+	expect(await button.isEnabled()).toBe(true);
+	await page.getByRole("button", { name: "Done" }).click();
+	expect(await page.getByText("shown-once").count()).toBe(0);
+	expect(complaints).toEqual([]);
+});
+
 it("says so, and makes no second trip, when a service refuses the sign-on just made", async () => {
 	await page.goto(`${stack.console}/c/local/lir/refused`);
 	await page.getByText("The service does not accept the sign-on just made.").waitFor();

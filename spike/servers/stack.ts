@@ -159,6 +159,8 @@ export async function startStack(port: number): Promise<Stack> {
 					response.setHeader("ETag", `"${note.version}"`);
 					return json(response, 200, { text: note.text });
 				}
+				if (url.pathname === "/api/clients") return json(response, 200, [{ id: "a", name: "Pump" }, { id: "b", name: "Meter" }]);
+				if (url.pathname === "/api/clients/b/secret" && request.method === "POST") return json(response, 200, { secret: "shown-once" });
 				return json(response, 200, { by: standalone ? "cookie" : "bearer", scopes: access?.scopes ?? [], path: url.pathname });
 			}
 			const path = join(filesOf(fixture), normalize(url.pathname));

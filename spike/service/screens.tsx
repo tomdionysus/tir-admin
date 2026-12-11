@@ -11,10 +11,12 @@
 
 import { useState } from "react";
 import { Link, Outlet, type RouteObject, useParams, useSearchParams } from "react-router";
-import { AdminShell, ApiClient, errorOf, useApi, useEvents, useLoad } from "tir-admin-ui";
+import { AdminShell, ApiClient, DataTable, errorOf, Messages, SecretOnce, useAct, useApi, useConfirm, useEvents, useLoad } from "tir-admin-ui";
 
 declare const __FIXTURE__: { title: string; version: string; accent: string };
 export const FIXTURE = __FIXTURE__;
+
+type Client = { id: string; name: string };
 
 export class FixtureApi extends ApiClient {
 	ask = async (path: string) => (await this.send<unknown>("GET", path)).value;
@@ -22,6 +24,8 @@ export class FixtureApi extends ApiClient {
 	setNote = (text: string, etag: string) => this.change("PUT", "/api/note", { text }, etag);
 	addToNote = (more: string, etag: string) => this.change("PATCH", "/api/note", { more }, etag);
 	clearNote = (etag: string) => this.change("DELETE", "/api/note", undefined, etag);
+	clients = async () => (await this.send<Client[]>("GET", "/api/clients")).value;
+	newSecret = async (id: string) => (await this.send<{ secret: string }>("POST", `/api/clients/${id}/secret`)).value.secret;
 	events = () => `${this.base}/api/events`;
 }
 
@@ -29,6 +33,7 @@ const SECTIONS = [
 	{ to: "/", label: "Overview" },
 	{ to: "/items/7?sort=name", label: "Item 7" },
 	{ to: "/note", label: "Note" },
+	{ to: "/clients", label: "Clients" },
 	{ to: "/secrets", label: "Secrets" },
 ];
 
@@ -102,6 +107,38 @@ function Note() {
 	);
 }
 
+// A table whose rows open in place, and a change that is asked about first and answers a secret once.
+function Clients() {
+	const api = useApi<FixtureApi>();
+	const { value, error: loadError } = useLoad(() => api.clients(), [api]);
+	const [open, setOpen] = useState<string>();
+	const [secret, setSecret] = useState<string>();
+	const { act, error, message, busy } = useAct();
+	const { ask, dialog } = useConfirm();
+	const replace = async ({ id }: Client) => setSecret(await api.newSecret(id));
+	return (
+		<Page title="Clients">
+			<Messages {...(loadError && { loadError })} error={error} message={message} />
+			<SecretOnce label="The new secret" secret={secret} onDone={() => setSecret(undefined)} />
+			<DataTable
+				label="Clients"
+				columns={[{ key: "name", label: "Name", sortBy: client => client.name }]}
+				rows={value}
+				rowKey={client => client.id}
+				onRowClick={client => setOpen(open === client.id ? undefined : client.id)}
+				expanded={client =>
+					client.id === open && (
+						<button type="button" className="btn" disabled={busy} onClick={() => ask("Replace the secret", <p>The old one stops working.</p>, "Replace", () => void act(() => replace(client), "Replaced"))}>
+							New secret
+						</button>
+					)
+				}
+			/>
+			{dialog}
+		</Page>
+	);
+}
+
 export function screens(embedded: boolean): RouteObject[] {
 	return [
 		{
@@ -110,6 +147,7 @@ export function screens(embedded: boolean): RouteObject[] {
 				{ index: true, element: <Overview /> },
 				{ path: "items/:id", element: <Item /> },
 				{ path: "note", element: <Note /> },
+				{ path: "clients", element: <Clients /> },
 				{
 					path: "secrets",
 					element: (
