@@ -4,7 +4,7 @@
 
 Working again on the maintainer's word (2026-12-13). The console is built on the library, `tir-admin-ui`
 (taken at 0.1.6), and is on `develop`, pushed to `origin` (GitHub, public) and `forge` (its backup, the
-same commits); every push goes to both (the forge's hold ended 2026-12-13).
+same commits); every branch and tag goes to both, always.
 
 In hand, the maintainer's order: the console on a live cluster, with the admin UI of every service there
 as a plugin, a Lugh to sign on with and example users of differing roles. Where it stands (2026-12-13):
