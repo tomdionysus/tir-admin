@@ -94,15 +94,96 @@ it("names the scope a 403 lacks, and reads again after a failure", async () => {
 	await page.getByRole("row", { name: /node-3/ }).waitFor();
 });
 
-it("sorts a silent member first and shows how long it has been away", async () => {
+// The query of every read of Lir's `path` the page makes, in order.
+function asked(path: string): URLSearchParams[] {
+	const queries: URLSearchParams[] = [];
+	page.on("request", request => {
+		const url = new URL(request.url());
+		if (request.method() === "GET" && url.pathname === `/api/v1/${path}`) queries.push(url.searchParams);
+	});
+	return queries;
+}
+
+// The nodes a table shows, in order, below its header row.
+const shownIn = async (table: string) => (await page.getByRole("table", { name: table }).getByRole("row").allInnerTexts()).slice(1).map(text => /node-\d/.exec(text)?.[0] ?? text);
+
+it("asks Dannan for its own order, the silent first, and shows how long it has been away", async () => {
+	const queries = asked("dannan/members");
 	await page.goto(lir("dannan/members"));
 	const rows = page.getByRole("table", { name: "Members" }).getByRole("row");
 	await rows.filter({ hasText: "node-2" }).waitFor();
-	// The header row, then the members.
-	expect(await rows.nth(1).innerText()).toContain("node-2");
+	expect(queries.map(query => query.get("sort"))).toEqual(["state,id"]);
+	expect(await shownIn("Members")).toEqual(["node-2", "node-3", "node-1"]);
 	expect(await rows.nth(1).innerText()).toContain("42 s");
-	expect(await rows.nth(2).innerText()).toContain("node-3");
-	expect(await rows.nth(3).innerText()).toContain("node-1");
+});
+
+it("has the service order the whole list by the column picked, either way", async () => {
+	const queries = asked("dannan/members");
+	await page.goto(lir("dannan/members"));
+	const members = page.getByRole("table", { name: "Members" });
+	await members.getByRole("row", { name: /node-2/ }).waitFor();
+	await members.getByRole("button", { name: "Id", exact: true }).click();
+	await expect.poll(() => shownIn("Members")).toEqual(["node-1", "node-2", "node-3"]);
+	expect(queries.at(-1)?.get("sort")).toBe("id");
+	await members.getByRole("button", { name: "Id", exact: true }).click();
+	await expect.poll(() => shownIn("Members")).toEqual(["node-3", "node-2", "node-1"]);
+	expect(queries.at(-1)?.get("sort")).toBe("-id");
+	expect(await members.locator("th[aria-sort=descending]").textContent()).toBe("Id");
+});
+
+it("has the service find what is typed once typing pauses, and keep one state", async () => {
+	const queries = asked("dannan/members");
+	await page.goto(lir("dannan/members"));
+	await page.getByRole("row", { name: /node-2/ }).waitFor();
+	await page.getByLabel("Find in Members").pressSequentially("node-3");
+	await expect.poll(() => shownIn("Members")).toEqual(["node-3"]);
+	expect(queries.filter(query => query.has("q")).map(query => query.get("q"))).toEqual(["node-3"]);
+	expect(queries.at(-1)?.get("sort")).toBe("state,id");
+
+	await page.getByLabel("Find in Members").fill("");
+	await expect.poll(() => shownIn("Members")).toEqual(["node-2", "node-3", "node-1"]);
+	await page.getByLabel("State", { exact: true }).selectOption("silent");
+	await expect.poll(() => shownIn("Members")).toEqual(["node-2"]);
+	expect(queries.at(-1)?.get("filter[state]")).toBe("silent");
+});
+
+it("keeps the rows in view while another search is read, and ends a read a later one replaces", async () => {
+	const held: { release: () => Promise<void> }[] = [];
+	const ended: string[] = [];
+	page.on("requestfailed", request => request.method() === "GET" && ended.push(new URL(request.url()).searchParams.get("q") ?? ""));
+	await page.route(url => url.pathname === "/api/v1/dannan/members" && url.searchParams.get("q") === "node-1", route => {
+		if (route.request().method() === "OPTIONS") return route.continue();
+		held.push({ release: () => route.continue().catch(() => undefined) });
+	});
+	await page.goto(lir("dannan/members"));
+	const members = page.getByRole("table", { name: "Members" });
+	await members.getByRole("row", { name: /node-2/ }).waitFor();
+
+	await page.getByLabel("Find in Members").fill("node-1");
+	await expect.poll(() => held.length).toBe(1);
+	await members.and(page.locator("[aria-busy=true]")).waitFor();
+	expect(await shownIn("Members")).toEqual(["node-2", "node-3", "node-1"]);
+
+	await page.getByLabel("Find in Members").fill("node-3");
+	await expect.poll(() => shownIn("Members")).toEqual(["node-3"]);
+	await expect.poll(() => ended).toEqual(["node-1"]);
+	await held[0]?.release();
+	expect(await shownIn("Members")).toEqual(["node-3"]);
+	expect(await members.getAttribute("aria-busy")).not.toBe("true");
+});
+
+it("has the service order and search the peers", async () => {
+	const queries = asked("dannan/peers");
+	await page.goto(lir("dannan/peers"));
+	const peers = page.getByRole("table", { name: "Peers" });
+	await peers.getByRole("row", { name: /node-2/ }).waitFor();
+	await peers.getByRole("button", { name: "Round trip", exact: true }).click();
+	await expect.poll(() => queries.at(-1)?.get("sort")).toBe("rtt_ms");
+	await expect.poll(() => shownIn("Peers")).toEqual(["node-3", "node-2"]);
+	await page.getByLabel("Find in Peers").fill("node-2");
+	await expect.poll(() => shownIn("Peers")).toEqual(["node-2"]);
+	expect(queries.at(-1)?.get("q")).toBe("node-2");
+	expect(queries.at(-1)?.get("sort")).toBe("rtt_ms");
 });
 
 it("says no route for a lane that has none", async () => {

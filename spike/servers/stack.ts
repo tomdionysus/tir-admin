@@ -17,6 +17,7 @@ import { contentPolicy } from "../../src/domain/contentPolicy.ts";
 import { parseRegistry } from "../../src/domain/registry.ts";
 import { FakeLugh } from "../../src/test/fakes/fakeLugh.ts";
 import { CONSOLE_FILES, type Fixture, filesOf, STANDALONE_PAGE } from "./build.ts";
+import { carried, type Field, listed } from "./lists.ts";
 
 // As a service writes them, from docs/plugins.md and not from the types.
 const MANIFEST_PATH = "/.well-known/tir-admin.json";
@@ -64,6 +65,29 @@ function refuse(response: ServerResponse, status: number, code: string) {
 // The most a request body may be, and a page of a list may hold.
 const BODY_LIMIT = 64 * 1024;
 const PAGE_CEILING = 1000;
+
+// What each list sorts and filters by, as its OpenAPI would name them, with the values docs/admin-api.md
+// lists in their order.
+const MEMBER_FIELDS: Record<string, Field> = {
+	id: { kind: "string" },
+	failure_domain: { kind: "string" },
+	incarnation: { kind: "string" },
+	path_class: { kind: "string", listed: ["public", "punchable", "relay_only"] },
+	vote: { kind: "string", listed: ["voting", "leaving", "stood_down"] },
+	reachable: { kind: "boolean" },
+	state: { kind: "string", listed: ["silent", "draining", "departed", "present"] },
+	absent_for_ms: { kind: "number" },
+};
+const PEER_FIELDS: Record<string, Field> = { id: { kind: "string" }, direct: { kind: "boolean" }, inbound_capable: { kind: "boolean" }, rtt_ms: { kind: "number" } };
+const CLIENT_FIELDS: Record<string, Field> = { id: { kind: "string" }, name: { kind: "string" } };
+
+// A list bounded by its design, answered whole in the order and under the filters asked for, with the
+// other fields of its answer.
+function answerList(response: ServerResponse, params: URLSearchParams, fields: Record<string, Field>, items: Record<string, unknown>[], also: Record<string, unknown> = {}) {
+	const shown = listed(items, fields, params);
+	if (!Array.isArray(shown)) return refuse(response, 400, "invalid");
+	json(response, 200, { ...also, items: shown, next: null });
+}
 
 // A request's body, or undefined when it is larger than BODY_LIMIT.
 async function readBody(request: IncomingMessage): Promise<string | undefined> {
@@ -204,24 +228,26 @@ export async function startStack(port: number, asks = (id: string) => [`${id}:ad
 				case "GET /api/v1/node":
 					return json(response, 200, { id: "node-1", version: fixture.version, uptime_s: Math.floor((Date.now() - started) / 1000), checks: [{ name: "store", ok: true, detail: null }] });
 				// Dannan's readings, as the node that answered sees a cluster of three with one silent and one draining.
-				case "GET /api/v1/dannan/members":
-					return json(response, 200, {
-						items: [
-							{ id: "node-1", failure_domain: "rack-a", capabilities: ["inbound", "relay"], incarnation: "a1", path_class: "public", vote: "voting", reachable: true, state: "present", absent_for_ms: null },
-							{ id: "node-2", failure_domain: "rack-b", capabilities: ["inbound"], incarnation: "b7", path_class: "punchable", vote: "voting", reachable: false, state: "silent", absent_for_ms: 42000 },
-							{ id: "node-3", failure_domain: null, capabilities: [], incarnation: null, path_class: null, vote: "leaving", reachable: true, state: "draining", absent_for_ms: null },
-						],
-						next: null,
-					});
+				case "GET /api/v1/dannan/members": {
+					const asked = new URLSearchParams(url.searchParams);
+					if (!asked.has("sort")) asked.set("sort", "state,id");
+					return answerList(response, asked, MEMBER_FIELDS, [
+						{ id: "node-1", failure_domain: "rack-a", capabilities: ["inbound", "relay"], incarnation: "a1", path_class: "public", vote: "voting", reachable: true, state: "present", absent_for_ms: null },
+						{ id: "node-2", failure_domain: "rack-b", capabilities: ["inbound"], incarnation: "b7", path_class: "punchable", vote: "voting", reachable: false, state: "silent", absent_for_ms: 42000 },
+						{ id: "node-3", failure_domain: null, capabilities: [], incarnation: null, path_class: null, vote: "leaving", reachable: true, state: "draining", absent_for_ms: null },
+					]);
+				}
 				case "GET /api/v1/dannan/peers":
-					return json(response, 200, {
-						path_class: "public",
-						items: [
+					return answerList(
+						response,
+						url.searchParams,
+						PEER_FIELDS,
+						[
 							{ id: "node-2", direct: false, inbound_capable: true, lanes: { control: null, data: null }, rtt_ms: null },
 							{ id: "node-3", direct: true, inbound_capable: false, lanes: { control: "punched", data: "relayed" }, rtt_ms: 18 },
 						],
-						next: null,
-					});
+						{ path_class: "public" },
+					);
 				case "GET /api/v1/dannan/partition":
 					return json(response, 200, { reading: "majority", majority: true, members: 3, voting: 2, reachable: 1, unreachable: ["node-2"], departed: [], draining: ["node-3"], read_unix_ms: Date.now() });
 				case "GET /api/v1/dannan/clock":
@@ -245,12 +271,16 @@ export async function startStack(port: number, asks = (id: string) => [`${id}:ad
 					response.writeHead(200, { "Content-Type": "text/event-stream" });
 					return void response.write('data: {"count":1}\n\ndata: {"count":2}\n\n');
 				case "GET /api/v1/clients": {
+					// A cursor is where the next page starts, with the query it was given for.
 					const limit = url.searchParams.get("limit") ?? "50";
-					const cursor = url.searchParams.get("cursor") ?? "0";
-					if (!/^[1-9][0-9]*$/.test(limit) || !/^[0-9]+$/.test(cursor)) return refuse(response, 400, "invalid");
-					const from = Number(cursor);
+					const query = Buffer.from(carried(url.searchParams)).toString("base64url");
+					const cursor = /^([0-9]+)\.(.*)$/.exec(url.searchParams.get("cursor") ?? `0.${query}`);
+					if (!/^[1-9][0-9]*$/.test(limit) || !cursor || cursor[2] !== query) return refuse(response, 400, "invalid");
+					const all = listed(clients, CLIENT_FIELDS, url.searchParams);
+					if (!Array.isArray(all)) return refuse(response, 400, "invalid");
+					const from = Number(cursor[1]);
 					const to = from + Math.min(Number(limit), PAGE_CEILING);
-					return json(response, 200, { items: clients.slice(from, to), next: to < clients.length ? String(to) : null });
+					return json(response, 200, { items: all.slice(from, to), next: to < all.length ? `${to}.${query}` : null });
 				}
 				case "POST /api/v1/clients/b/secret":
 					return json(response, 200, { secret: "shown-once" });

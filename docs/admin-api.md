@@ -86,7 +86,8 @@ order and filter are true of every item:
 
 - `sort=<field>[,<field>...]`, each `-<field>` for descending. The last tie is broken by the item's id,
   so the order is total and stable across pages. A field whose values this contract lists (a state)
-  sorts in the order they are listed. With no `sort` the list is in its documented default order.
+  sorts in the order they are listed. A `null` sorts after every value, ascending or descending, and
+  passes no filter on its field. With no `sort` the list is in its documented default order.
 - `filter[<field>]=<value>` keeps items whose field equals the value; values joined by `,` keep any of
   them. `filter[<field>][gt|gte|lt|lte]=<value>` keeps a range of a number or a time. `q=<text>` keeps
   items whose text fields contain it, case ignored. Several filters keep the items that pass them all.

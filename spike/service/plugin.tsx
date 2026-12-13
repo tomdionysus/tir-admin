@@ -9,7 +9,7 @@
 
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
-import { ApiContext, BearerEvents, browserFetch, browserTimer, copyText, EventsContext } from "tir-admin-ui";
+import { ApiContext, BearerEvents, browserFetch, browserTimer, copyText, EventsContext, TimerContext } from "tir-admin-ui";
 import type { Plugin } from "tir-admin-ui/contract";
 import library from "tir-admin-ui/styles/all.css?inline";
 import { FIXTURE, FixtureApi, screens } from "./screens.tsx";
@@ -32,7 +32,9 @@ const plugin: Plugin = {
 		react.render(
 			<ApiContext value={api}>
 				<EventsContext value={events}>
-					<RouterProvider router={router} />
+					<TimerContext value={browserTimer}>
+						<RouterProvider router={router} />
+					</TimerContext>
 				</EventsContext>
 			</ApiContext>,
 		);

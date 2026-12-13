@@ -32,7 +32,9 @@ const plugin: Plugin = {
 		react.render(
 			<ApiContext value={api}>
 				<EventsContext value={events}>
-					<RouterProvider router={router} />
+					<TimerContext value={browserTimer}>
+						<RouterProvider router={router} />
+					</TimerContext>
 				</EventsContext>
 			</ApiContext>,
 		);
@@ -47,7 +49,8 @@ export default plugin;
 
 `Api` is the service's own subclass of the library's `ApiClient`. The standalone page renders the same
 tree with `new Api(browserFetch, browserTimer)` and `cookieEvents`. The screens take both from the
-contexts and do not know which they have.
+contexts and do not know which they have. `TimerContext` gives the screens the root's timer, by which a
+table's find box waits for a pause in typing before it asks the service; without it each key asks.
 
 - Draw only inside `root`. Return a function that undoes everything, listeners and streams included.
 - Put every route under `host.basePath`.

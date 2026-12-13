@@ -187,7 +187,54 @@ describe("a stand-in service, by docs/admin-api.md", () => {
 		}
 	});
 
-	it("allows the console's origin on answers and errors alike, and answers the preflight with no credential", async () => {
+	it("sorts, filters and searches a list whole, a listed field in its listed order and a null last", async () => {
+		const token = tokenFor(["lir:read"]);
+		const ids = async (path: string) => {
+			const response = await ask(path, { token });
+			expect(response.status).toBe(200);
+			return ((await response.json()) as { items: { id: string }[] }).items.map(item => item.id);
+		};
+		expect(await ids("/api/v1/dannan/members")).toEqual(["node-2", "node-3", "node-1"]);
+		expect(await ids("/api/v1/dannan/members?sort=state,id")).toEqual(["node-2", "node-3", "node-1"]);
+		expect(await ids("/api/v1/dannan/members?sort=-state")).toEqual(["node-1", "node-3", "node-2"]);
+		expect(await ids("/api/v1/dannan/members?sort=-id")).toEqual(["node-3", "node-2", "node-1"]);
+		expect(await ids("/api/v1/dannan/members?sort=vote,-id")).toEqual(["node-2", "node-1", "node-3"]);
+		expect(await ids("/api/v1/dannan/members?sort=failure_domain")).toEqual(["node-1", "node-2", "node-3"]);
+		expect(await ids("/api/v1/dannan/members?sort=-failure_domain")).toEqual(["node-2", "node-1", "node-3"]);
+		expect(await ids("/api/v1/dannan/members?sort=id&filter%5Bstate%5D=silent,draining")).toEqual(["node-2", "node-3"]);
+		expect(await ids("/api/v1/dannan/members?filter%5Breachable%5D=true&filter%5Bvote%5D=voting")).toEqual(["node-1"]);
+		expect(await ids("/api/v1/dannan/members?filter%5Babsent_for_ms%5D%5Bgte%5D=1000")).toEqual(["node-2"]);
+		expect(await ids("/api/v1/dannan/members?q=RACK-B")).toEqual(["node-2"]);
+		expect(await ids("/api/v1/dannan/members?q=node&filter%5Bstate%5D=present")).toEqual(["node-1"]);
+		expect(await ids("/api/v1/dannan/peers?sort=-direct")).toEqual(["node-3", "node-2"]);
+		expect(await ids("/api/v1/dannan/peers?sort=-rtt_ms")).toEqual(["node-3", "node-2"]);
+		expect(await ids("/api/v1/dannan/peers?sort=rtt_ms")).toEqual(["node-3", "node-2"]);
+		expect(await ids("/api/v1/dannan/peers?q=3")).toEqual(["node-3"]);
+	});
+
+	it("refuses a sort or filter on a field the list does not sort by, or a malformed one", async () => {
+		const token = tokenFor(["lir:read"]);
+		for (const query of ["sort=colour", "sort=capabilities", "sort=id,", "filter%5Bcolour%5D=red", "filter%5Babsent_for_ms%5D%5Bgte%5D=soon", "filter%5Bid%5D%5Bnear%5D=x", "filter=x"]) {
+			const response = await ask(`/api/v1/dannan/members?${query}`, { token });
+			expect(response.status, query).toBe(400);
+			expect(await refusal(response)).toBe("invalid");
+		}
+	});
+
+	it("carries a list's sort and filter in its cursor, and refuses the cursor sent with others", async () => {
+		const token = tokenFor(["lir:admin"]);
+		const read = async (path: string) => (await (await ask(path, { token })).json()) as { items: { name: string }[]; next: string | null };
+		const first = await read("/api/v1/clients?limit=1&sort=-name");
+		expect(first.items.map(each => each.name)).toEqual(["Pump"]);
+		const next = encodeURIComponent(first.next ?? "");
+		expect((await read(`/api/v1/clients?limit=1&sort=-name&cursor=${next}`)).items.map(each => each.name)).toEqual(["Meter"]);
+		const changed = await ask(`/api/v1/clients?limit=1&sort=name&cursor=${next}`, { token });
+		expect(changed.status).toBe(400);
+		expect(await refusal(changed)).toBe("invalid");
+		expect((await read("/api/v1/clients?q=met")).items.map(each => each.name)).toEqual(["Meter"]);
+	});
+
+	it("allows the console's origin on answers and errors alike,and answers the preflight with no credential", async () => {
 		for (const response of [await ask("/api/v1/whoami", { token: tokenFor(["lir:admin"]) }), await ask("/api/v1/whoami")]) {
 			expect(response.headers.get("access-control-allow-origin")).toBe(stack.console);
 			expect(response.headers.get("vary")).toBe("Origin");

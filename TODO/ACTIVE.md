@@ -72,12 +72,14 @@ COMPLETED). Waiting on others:
   the library's Confirm, DataTable and the stand-in Clients screen show no race. Next time a gate keeps
   its whole output, and the failing step is read from it before anything else. It stays recorded,
   never counted green.
-- The library's whole-list sort, filter and search (its develop at aa2e907, the find boxes and the
-  State filter uncommitted until the maintainer agrees): rows kept while a read runs, `q` after a
-  pause timed by an optional `TimerContext`, an `AbortSignal` passed to `load` and `ApiClient.read`.
-  When it gives a SHA: wire `TimerContext` in the stand-in plugin's root, make the stand-in's members
-  and peers honour `sort`, `filter[state]` and `q`, and test the order state,id, a search, the filter
-  and an aborted stale read, red first; add the signal to `components.md`.
+- The whole-list sort, filter and search, on this branch with the library at 9710dd7 (its develop;
+  install it with `npm install --no-save github:tomdionysus/tir-admin-ui#9710dd7`, never committed).
+  The stand-in's members, peers and clients answer `sort`, `filter[...]` and `q` by the contract
+  (`spike/servers/lists.ts`), the clients cursor carrying its query; both stand-in roots give
+  `TimerContext` the browser timer. Eight tests red first (three of the contract, five of the
+  screens: the order asked for, a column either way, a search once typing pauses, the State filter,
+  a replaced search ended with its rows kept busy, the peers). Gate once: `npm run check` 85 unit and
+  41 e2e; Firefox 41, WebKit 41. The signal and the timer are in `components.md` and `plugins.md`.
 - `LLMS.yaml` (the coordinator, from the maintainer): bring it current with today's changes (the list
   query, the bounds as settings, `reaches`, `standalone`, no pasted tokens, `max_age`), to the format
   of the LLMS.yaml session's specification. Other repositories' `LLMS.yaml` may be read, never edited.
@@ -252,6 +254,9 @@ configurable, and set so that no legitimate use meets them.
   console's tests** (agreed by the coordinator, 2026-12-13). Reason: no sibling edits.
 - **The service-side work is ordered by the coordinator** (the maintainer, 2026-12-10), not told to
   each service from here.
+- **In a list's sort a `null` comes after every value, either way, and passes no filter on its
+  field** (mine, 2026-12-13, in `admin-api.md`). Reason: the contract left it unsaid while Dannan's
+  `rtt_ms`, `absent_for_ms` and record fields can be null, and an unknown value is least useful first.
 
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 

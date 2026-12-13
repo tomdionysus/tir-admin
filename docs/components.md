@@ -47,6 +47,12 @@ holds neither. A service that is not on Dannan uses neither.
 
 Nothing polls. Each screen has "Read again" in its heading, and reads afresh when it is opened.
 
+A list screen asks the service for another order, search or filter, never reorders or filters a page
+itself. While it reads, the rows shown stay in view, marked `aria-busy`. A read another has replaced is
+ended (`load(cursor, query, signal)` passes the signal to `ApiClient.read(path, signal)`), and only
+the last answer is drawn. The find box waits for a pause in typing by the timer the plugin's root puts
+in `TimerContext` (300 ms); without one each key asks.
+
 ## Overview
 
 Over `GET /api/v1/whoami`, `GET /api/v1/node` and `GET /api/v1/cluster`, read at once, each drawn as
@@ -73,15 +79,18 @@ id, state, vote, reachable, absent for, path class, failure domain, capabilities
 - `state`: `present` good, `draining` warn, `silent` bad, `departed` unknown.
 - `absent_for_ms` as a duration ("4 m 12 s"), blank while reachable; `null` record fields blank.
 - `capabilities` as tags; a `bit:N` is shown as it came.
-- In the service's order, `sort=state,id` by default (silent first, then draining, departed, present).
-  A column header asks the service for that order, and the table's filter asks it for that filter, so
-  both hold across every page, not only the one shown.
+- In the service's order, asked for as `sort=state,id` (silent first, then draining, departed, present).
+  A column header asks the service for its field's order, and again for the reverse; the find box asks
+  for `q` once typing pauses; a State choice asks for `filter[state]`. So each holds across every page,
+  not only the one shown. Every column sorts but capabilities.
 
 **Peers** (`dannan/peers`, `GET /api/v1/dannan/peers`, paged): this node's `path_class` in the
 heading, then a `DataTable` of id, direct, inbound capable, control lane, data lane and round trip.
 
 - A lane `null` is "no route" in `bad`; `relayed` is `warn`; `ordinary` and `punched` are `good`.
 - `rtt_ms` as "18 ms"; `null` blank.
+- A column header (id, direct, inbound capable, round trip) and the find box ask the service, as on
+  Members.
 
 **Partition** (`dannan/partition`, `GET /api/v1/dannan/partition`): the reading, large, as a
 `StatusPill`: `whole` good, `majority` warn, `minority` bad, `leaving` unknown. Beneath: "This node
@@ -98,14 +107,18 @@ bound in `bad`; and the three counters, plainly, under "Counters".
 ## The tests that hold them to this
 
 The console's tests serve these routes from the stand-in services (`spike/servers/stack.ts`), from the
-shapes in admin-api.md, and check them there (`spike/e2e/apiShape.test.ts`). The stand-in plugin draws
+shapes in admin-api.md, and check them there (`spike/e2e/apiShape.test.ts`), the Lists rules of sort, filter, search and cursor included. The
+stand-in plugin draws
 the Overview at `status` and the Dannan screens at their paths, its sections passed through `visible()`
 with the scopes `whoami` answers, and `spike/e2e/shared.test.ts` reads each screen's states in all three
 browsers, making a reading other than the stand-in's own in the browser from the service's real answer:
 
 1. Overview: you, this node and the cluster are shown; a failing cluster leaves the other two drawn.
 2. A 403 names the scope; a 500 shows its message and "Try again" reads again.
-3. Members: a silent member sorts first and its absence is shown.
+3. Members: asked for `sort=state,id`, a silent member is first and its absence is shown; a column
+   asks the service for its order either way, the find box asks once typing pauses, a State keeps
+   one state, and a search another replaces is ended with its rows kept in view meanwhile. Peers
+   sorts and finds by the service alike.
 4. Peers: a member with no route on a lane shows "no route".
 5. Partition: a minority says the node acts for nobody and lists the unreachable.
 6. Clock: a node that does not issue says why, with the bound.
