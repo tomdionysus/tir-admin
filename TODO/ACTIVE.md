@@ -64,7 +64,7 @@ their current release. The coordinator collects the answers:
 | Manannan | In. Its planned dashboard will be a plugin from the start. Paused; waits for Dannan 0.16.0, which it takes after Dagda 0.10.0. Asked by the maintainer to integrate (2026-12-13); told to move its admin API to Lugh tokens with scopes and CORS, starting with its key-roll routes |
 | Kvasir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Aonbharr | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
-| Mimir | Asked by the maintainer to integrate (2026-12-13); told it needs an HTTP admin API with Lugh tokens, scopes and CORS, and its own plugin. After its 0.2.3; new features from 0.2.4 |
+| Mimir | In, as its 0.4.0, after 0.3.0 (the maintainer's ruling, 2026-12-13): an HTTPS JSON admin API on Dannan's HTTP server with CORS, Lugh tokens on every route, RFC 9470 step-up. Scopes proposed: `mimir:read`, `mimir:admin` |
 | Macha | Does not apply: its server has no admin UI and plans none. Its client repositories were not checked |
 | AthenaSIP | Missing: no session is running |
 
