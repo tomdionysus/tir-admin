@@ -23,8 +23,12 @@ as a plugin, a Lugh to sign on with and example users of differing roles. Where 
 - With Aonbharr serving: the host name is put to the maintainer, Manannan's session makes the record, and
   this session adds a host route and backends to that node's HAProxy on the maintainer's yes, with an
   armed revert and `haproxy -c` before a reload, and checks the forge still answers afterwards.
-- Aonbharr builds its own plugin now, alongside its listeners (the maintainer, 2026-12-13); told the contract,
-  the library and the rules, and asked for its scopes. This session tries it in the console once it builds.
+- Aonbharr's plugin builds (its `dashboard/`, branch `feature/single-page-app`, on the library at 0.1.6).
+  Tried here 2026-12-13 from a copy in ignored `build/aonbharr-dashboard/` (script `build/try-aonbharr.ts`):
+  it mounts in the built console under a token cluster and the real content policy, and asks `node`,
+  `cluster` and `whoami` with the pasted token. Aonbharr was told to alias react-router to its production
+  build (react-router 7.18's exports name only the development one) and to take the library's
+  `Overview` once tagged. Next: its real manifest once its listeners are packaged.
 - The example users: Lugh's rule that nobody reaches past what they hold means a directory manager cannot
   join the administrators' group, so all four may go live.
 
