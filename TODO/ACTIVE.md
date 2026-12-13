@@ -10,7 +10,8 @@ In hand, the maintainer's order: the console on a live cluster, with the admin U
 as a plugin, a Lugh to sign on with and example users of differing roles. Where it stands (2026-12-13):
 
 - The maintainer asked for it the same day, then chose to wait for Aonbharr to serve it. Aonbharr has no
-  listener or package until after Dannan 0.15.0 (days); it tells us when both exist. The maintainer allowed
+  listener or package yet; Dannan 0.15.0, which they wait on, was signed and served 2026-12-13, and its
+  admin API waits on Dannan 0.16.0's kit, which Dannan designs next. Aonbharr tells us when both exist. The maintainer allowed
   it a plain-HTTP listener on loopback behind the node's HAProxy, which holds 443 with an ECDSA certificate.
   Nothing else serves the console there: not a Node server, and not HAProxy itself, whose `return file`
   answers only within one buffer (16 kB by default).
