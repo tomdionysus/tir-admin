@@ -64,11 +64,14 @@ COMPLETED). Waiting on others:
   and the coordinator's yes), move `package.json` to that tag, and merge the branch to `develop`.
 - A step-up's `max_age` (RFC 9470), on this branch with the library at ac0babe: the console sends it to
   Lugh with `acr_values`, and a refusal asking for a sign-on more recent than one just made gets no
-  second trip. Three unit tests red first, then 94 unit passing. The full gate once: 34 of 35 e2e. "Opens
-  a row, asks before a change" timed out once on the keyboard path (Cancel not focused after Enter)
-  and passed in a single run of its file. An intermittent fault, cause not yet found, log in
-  `build/maxage-check.txt`; to be found and forced deterministically, not rerun away.
-  Next in hand: force it deterministically, then fix it. It did not appear in the gates of 417703a.
+  second trip. Three unit tests red first, then 94 unit passing; the full gate once, 34 of 35 e2e.
+- One intermittent browser fault: the dialog's keyboard path in `spike/e2e/console.test.ts` ("opens a
+  row, asks before a change", Cancel not focused after Enter), seen once in `build/maxage-check.txt`.
+  Not yet forced: absent from the gates of 417703a, from 12 runs of the e2e project and from 6 of its
+  file under full CPU load. That log kept only the test's name, so which wait timed out is not known;
+  the library's Confirm, DataTable and the stand-in Clients screen show no race. Next time a gate keeps
+  its whole output, and the failing step is read from it before anything else. It stays recorded,
+  never counted green.
 - The library's whole-list sort, filter and search (its develop at aa2e907, the find boxes and the
   State filter uncommitted until the maintainer agrees): rows kept while a read runs, `q` after a
   pause timed by an optional `TimerContext`, an `AbortSignal` passed to `load` and `ApiClient.read`.
