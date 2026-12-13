@@ -55,9 +55,10 @@ the coordinator's own tree): steps (a) `admin-api.md`, (b) sign-in kinds
 and (c) the Dannan routes and the shared screens' contract (`components.md`) are done and accepted (see
 COMPLETED). Waiting on others:
 
-- The library's session (the coordinator asked the maintainer to start it, from its brief): builds and
-  tags `Overview` and the Dannan screens to `docs/components.md`, bringing disagreements here. Then this
-  session moves the console and the stand-in plugin to that tag and writes the seven console tests in
+- The library's session (live again on the maintainer's word, 2026-12-13, and asked for the work the
+  same day): builds `Overview` and the Dannan screens to `docs/components.md`, bringing disagreements
+  here, and hands over a commit to try. Its tag waits on the maintainer's and the coordinator's yes. Then
+  this session moves the console and the stand-in plugin to it and writes the seven console tests in
   `components.md`, red first.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
