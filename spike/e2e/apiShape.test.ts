@@ -8,7 +8,6 @@
 // The stand-in services against docs/admin-api.md, read from the document and not from their code, so
 // that the console's other tests run against a service shaped as every real one must be.
 
-import { createHash } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Stack, startStack } from "../servers/stack.ts";
 
@@ -16,25 +15,7 @@ const PHR = "urn:lugh:acr:phr";
 let stack: Stack;
 let service: string;
 
-// A token as Lugh gives one, for `scopes`, at `acr` when given.
-function tokenFor(scopes: string[], acr?: string): string {
-	const { lugh } = stack;
-	const verifier = "v".repeat(43);
-	const query = new URLSearchParams({
-		response_type: "code",
-		client_id: lugh.settings.clientId,
-		redirect_uri: lugh.settings.redirectUri,
-		scope: scopes.join(" "),
-		state: "s",
-		nonce: "n",
-		code_challenge: createHash("sha256").update(verifier).digest("base64url"),
-		code_challenge_method: "S256",
-		...(acr === undefined ? {} : { acr_values: acr }),
-	});
-	const code = new URL(lugh.authorize(query)).searchParams.get("code") ?? "";
-	const answer = lugh.token({ grant_type: "authorization_code", client_id: lugh.settings.clientId, code, redirect_uri: lugh.settings.redirectUri, code_verifier: verifier });
-	return (answer.body as { access_token: string }).access_token;
-}
+const tokenFor = (scopes: string[], acr?: string) => stack.mint(scopes, acr);
 
 const ask = (path: string, init: RequestInit & { token?: string } = {}) =>
 	fetch(service + path, {

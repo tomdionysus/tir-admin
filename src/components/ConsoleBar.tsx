@@ -13,11 +13,12 @@ import { clusterPath, HOME, servicePath } from "../domain/place.ts";
 import type { Cluster, Service } from "../domain/registry.ts";
 import type { Navigation } from "../ports/ports.ts";
 import type { LughSignOn } from "../signon/lughSignOn.ts";
+import type { TokenSignIn } from "../signon/tokenSignIn.ts";
 import { Link } from "./Link.tsx";
 
-type Props = { navigation: Navigation; cluster?: Cluster; service?: Service; signOn?: LughSignOn };
+type Props = { navigation: Navigation; cluster?: Cluster; service?: Service; signOn?: LughSignOn; tokens?: TokenSignIn };
 
-export function ConsoleBar({ navigation, cluster, service, signOn }: Props) {
+export function ConsoleBar({ navigation, cluster, service, signOn, tokens }: Props) {
 	return (
 		<header className="console-bar">
 			<Link navigation={navigation} to={HOME} className="console-name">
@@ -36,6 +37,13 @@ export function ConsoleBar({ navigation, cluster, service, signOn }: Props) {
 				</nav>
 			)}
 			{signOn && <Account signOn={signOn} />}
+			{tokens && (
+				<div className="console-account">
+					<button type="button" className="btn" onClick={() => tokens.forget()}>
+						Forget tokens
+					</button>
+				</div>
+			)}
 		</header>
 	);
 }

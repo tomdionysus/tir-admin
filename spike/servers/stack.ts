@@ -8,6 +8,7 @@
 // A whole small stack on this machine: the built console, a Lugh that behaves as Lugh does, and two
 // fixture services of different releases, each on an origin of its own.
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -104,10 +105,19 @@ function allowConsole(request: IncomingMessage, response: ServerResponse, origin
 	return true;
 }
 
-export type Stack = { console: string; lugh: FakeLugh; services: [string, string]; stop(): Promise<void> };
+export type Stack = {
+	console: string;
+	lugh: FakeLugh;
+	services: [string, string];
+	// A token as Lugh gives one, for `scopes`, at `acr` when given: what a person would paste.
+	mint(scopes: string[], acr?: string): string;
+	stop(): Promise<void>;
+};
 
-// `port` is the console's; 0 takes any. The others always take any.
-export async function startStack(port: number): Promise<Stack> {
+// `port` is the console's; 0 takes any. The others always take any. `signIn` is the kind the
+// cluster's config names: under "token" the same Lugh still makes the tokens, but the console is
+// not told of it, and a person pastes them.
+export async function startStack(port: number, signIn: "lugh" | "token" = "lugh"): Promise<Stack> {
 	let config: unknown;
 	let policy = "";
 	const front = await listen(port, (_, response, url) => {
@@ -253,7 +263,7 @@ export async function startStack(port: number): Promise<Stack> {
 			{
 				id: "local",
 				title: "This machine",
-				lugh: { issuer: signOn.origin, clientId: "tir-admin" },
+				signIn: signIn === "lugh" ? { kind: "lugh", issuer: signOn.origin, clientId: "tir-admin" } : { kind: "token" },
 				services: [first, second].map(({ origin }, index) => {
 					const { id, title } = FIXTURES[index] as Fixture;
 					return { id, title, origin, scopes: [`${id}:admin`] };
@@ -267,6 +277,24 @@ export async function startStack(port: number): Promise<Stack> {
 		console: front.origin,
 		lugh: known,
 		services: [first.origin, second.origin],
+		mint(scopes, acr) {
+			const { clientId, redirectUri } = known.settings;
+			const verifier = "v".repeat(43);
+			const query = new URLSearchParams({
+				response_type: "code",
+				client_id: clientId,
+				redirect_uri: redirectUri,
+				scope: scopes.join(" "),
+				state: "s",
+				nonce: "n",
+				code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+				code_challenge_method: "S256",
+				...(acr === undefined ? {} : { acr_values: acr }),
+			});
+			const code = new URL(known.authorize(query)).searchParams.get("code") ?? "";
+			const answer = known.token({ grant_type: "authorization_code", client_id: clientId, code, redirect_uri: redirectUri, code_verifier: verifier });
+			return (answer.body as { access_token: string }).access_token;
+		},
 		async stop() {
 			for (const { server } of [second, first, signOn, front]) {
 				server.closeAllConnections();

@@ -12,6 +12,7 @@ import type { Plugin, PluginHost } from "tir-admin-ui/contract";
 import { parseRegistry } from "./domain/registry.ts";
 import { PluginLoader } from "./plugins/pluginLoader.ts";
 import type { Arrival } from "./signon/arrival.ts";
+import { TokenSignIn } from "./signon/tokenSignIn.ts";
 import { FakeHttp, FakeLog } from "./test/fakes/fakes.ts";
 import { ISSUER, signOnRig } from "./test/signOnRig.ts";
 
@@ -20,11 +21,17 @@ const registry = parseRegistry({
 		{
 			id: "west",
 			title: "West",
-			lugh: { issuer: ISSUER, clientId: "console" },
+			signIn: { kind: "lugh", issuer: ISSUER, clientId: "console" },
 			services: [
 				{ id: "lir", title: "Lir", origin: "https://lir.test", scopes: ["lir:admin"] },
 				{ id: "router", title: "Router", origin: "https://router.test" },
 			],
+		},
+		{
+			id: "east",
+			title: "East",
+			signIn: { kind: "token" },
+			services: [{ id: "lir", title: "Lir", origin: "https://lir-east.test", scopes: ["lir:admin"] }],
 		},
 	],
 });
@@ -45,10 +52,22 @@ function consoleAt(path: string, arrival?: Arrival) {
 	};
 	const manifests = new FakeHttp(() => ({ status: 200, body: { contract: 1, version: "1.0.0", entry: "/plugin.js" } }));
 	const loader = new PluginLoader(manifests, async () => ({ default: plugin }));
+	const tokens = new TokenSignIn();
 	const show = () =>
-		render(<App registry={registry} navigation={rig.navigation} loader={loader} signOns={rig.signOns} log={log} version="9.9.9" arrival={arrival} />);
+		render(
+			<App
+				registry={registry}
+				navigation={rig.navigation}
+				loader={loader}
+				signOns={rig.signOns}
+				tokens={new Map([["east", tokens]])}
+				log={log}
+				version="9.9.9"
+				arrival={arrival}
+			/>,
+		);
 	const drawn = () => [...document.querySelectorAll(".plugin > div")].map(each => each.shadowRoot?.textContent);
-	return { ...rig, log, hosts, unmounted, plugin, manifests, show, drawn };
+	return { ...rig, log, hosts, unmounted, plugin, manifests, tokens, show, drawn };
 }
 
 describe("the console", () => {
@@ -61,7 +80,7 @@ describe("the console", () => {
 	});
 
 	it("says so when an address names nothing", () => {
-		consoleAt("/c/east/lir").show();
+		consoleAt("/c/north/lir").show();
 		expect(screen.getByRole("alert").textContent).toContain("nothing at this address");
 	});
 
@@ -141,5 +160,63 @@ describe("a plugin", () => {
 		rig.plugin.mount = mount;
 		fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 		await waitFor(() => expect(rig.drawn()).toEqual(["screens at /c/west/router"]));
+	});
+});
+
+describe("a cluster given tokens by hand", () => {
+	const paste = (token: string) => {
+		fireEvent.change(screen.getByLabelText("Token for Lir"), { target: { value: token } });
+		fireEvent.click(screen.getByRole("button", { name: "Use this token" }));
+	};
+
+	it("asks for a service's token before its plugin, and goes nowhere for it", async () => {
+		const rig = consoleAt("/c/east/lir");
+		rig.show();
+		expect(screen.getByText("lir:admin", { exact: false })).toBeTruthy();
+		expect(rig.manifests.asked).toEqual([]);
+		paste("Bearer not-a-good-token");
+		await waitFor(() => expect(rig.hosts).toHaveLength(1));
+		expect(rig.hosts[0]).toMatchObject({ apiBase: "https://lir-east.test", cluster: { id: "east", title: "East" } });
+		expect(rig.hosts[0]?.account).toBeUndefined();
+		expect(await rig.hosts[0]?.accessToken()).toBe("not-a-good-token");
+		expect(rig.navigation.left).toEqual([]);
+		expect(rig.trips.read()).toBeUndefined();
+	});
+
+	it("says what is wrong with what was pasted, and keeps asking", () => {
+		const rig = consoleAt("/c/east/lir");
+		rig.show();
+		paste("two words");
+		expect(screen.getByRole("alert").textContent).toContain("A bearer token is letters, digits and");
+		expect(rig.hosts).toEqual([]);
+	});
+
+	it("drops a token the service refuses and asks again, keeping the plugin's screen until it is given", async () => {
+		const rig = consoleAt("/c/east/lir");
+		rig.show();
+		paste("first");
+		await waitFor(() => expect(rig.hosts).toHaveLength(1));
+		await act(async () => rig.hosts[0]?.reauthenticate("urn:lugh:acr:phr"));
+		expect(screen.getByRole("alert").textContent).toContain("Lir refused its token");
+		expect(screen.getByRole("alert").textContent).toContain("urn:lugh:acr:phr");
+		await expect(rig.hosts[0]?.accessToken()).rejects.toThrow("No token has been given");
+		expect(rig.drawn()).toEqual(["screens at /c/east/lir"]);
+		// Shown again with it, at the same address, as after a trip to Lugh.
+		paste("second");
+		await waitFor(() => expect(rig.hosts).toHaveLength(2));
+		expect(await rig.hosts[1]?.accessToken()).toBe("second");
+		expect(rig.drawn()).toEqual(["screens at /c/east/lir"]);
+		expect(screen.queryByRole("alert")).toBeNull();
+	});
+
+	it("forgets every token from the bar, and the plugin goes with them", async () => {
+		const rig = consoleAt("/c/east/lir");
+		rig.show();
+		paste("first");
+		await waitFor(() => expect(rig.drawn()).toEqual(["screens at /c/east/lir"]));
+		fireEvent.click(screen.getByRole("button", { name: "Forget tokens" }));
+		expect(rig.unmounted).toEqual(["/c/east/lir"]);
+		expect(screen.getByLabelText("Token for Lir")).toBeTruthy();
+		expect(rig.navigation.left).toEqual([]);
 	});
 });

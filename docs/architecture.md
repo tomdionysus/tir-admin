@@ -55,7 +55,7 @@ the place named. It is also the list of origins trusted to run code in the page.
 		{
 			"id": "west",
 			"title": "West",
-			"lugh": { "issuer": "https://lugh.example.com", "clientId": "tir-admin" },
+			"signIn": { "kind": "lugh", "issuer": "https://lugh.example.com", "clientId": "tir-admin" },
 			"services": [
 				{ "id": "lir", "title": "Lir", "origin": "https://lir.example.com", "scopes": ["lir:admin"] },
 				{ "id": "router", "title": "Router", "origin": "https://router.example.com" }
@@ -65,9 +65,12 @@ the place named. It is also the list of origins trusted to run code in the page.
 }
 ```
 
-`scopes` are the Lugh scopes the service's token is cut to. A service without them signs people on
-itself, and a cluster without any needs no `lugh`. Origins and issuers are https, or http on the
-local machine.
+`signIn` says how the console gets the cluster's tokens: `{"kind": "lugh", ...}` signs on at the
+cluster's Lugh, and `{"kind": "token"}` asks the person to paste a token for each service. The kinds are
+built into the console and only chosen here, never loaded from another origin: whatever signs people on
+sees every token. `scopes` are those the service's token is cut to by Lugh, or should hold when it is
+pasted. A service without them signs people on itself, and a cluster without any needs no `signIn`.
+Origins and issuers are https, or http on the local machine.
 
 ## Addresses
 
@@ -90,6 +93,22 @@ its own session, so a reload costs one redirect and asks nothing.
 - A service can ask for more assurance (`acr`), which goes to Lugh unchanged. One that refuses a
   sign-on made in the last thirty seconds, and asks for nothing that one did not ask for, is
   reported, not sent round again.
+
+### By pasted tokens
+
+A cluster whose `signIn` is `token` has no Lugh: its services take tokens of their own, such as those
+Dannan's minimal verifier holds (see [admin-api.md](admin-api.md)). Opening a service asks for its token
+first, and nothing is fetched until one is given.
+
+- A token is held in memory for that service alone, so a reload forgets it, and nothing is written to
+  any storage. A pasted `Authorization` header is taken as the token in it; anything that is not a
+  bearer token as RFC 6750 writes it is refused.
+- A token the service refuses (`reauthenticate`) is dropped. The plugin stays on the screen beneath a
+  banner that asks for another, naming the `acr` the service asked for, and is shown afresh at the same
+  address once one is given.
+- "Forget tokens" in the bar drops them all.
+- Tokens are best short-lived and carry the fewest scopes the work needs: the form says so, with the
+  service's `scopes`.
 
 ## Styles
 

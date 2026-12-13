@@ -14,7 +14,7 @@ const service = (more: object = {}) => ({ id: "lir", title: "Lir", origin: "http
 const cluster = (more: object = {}) => ({
 	id: "west",
 	title: "West",
-	lugh: { issuer: "https://lugh.test", clientId: "console" },
+	signIn: { kind: "lugh", issuer: "https://lugh.test", clientId: "console" },
 	services: [service()],
 	...more,
 });
@@ -24,7 +24,13 @@ describe("the registry", () => {
 		expect(parseRegistry({ clusters: [cluster()] }).clusters[0]).toEqual(cluster());
 	});
 
-	it("takes a service that signs people on itself, in a cluster with no Lugh", () => {
+	it("takes a cluster whose services are given tokens by hand", () => {
+		const registry = parseRegistry({ clusters: [cluster({ signIn: { kind: "token" } })] });
+		expect(registry.clusters[0]?.signIn).toEqual({ kind: "token" });
+		expect(registry.clusters[0]?.services[0]?.scopes).toEqual(["lir:admin"]);
+	});
+
+	it("takes a service that signs people on itself, in a cluster with no sign-in", () => {
 		const { scopes: _, ...plain } = service();
 		const registry = parseRegistry({ clusters: [{ id: "other", title: "Other", services: [plain] }] });
 		expect(registry.clusters[0]?.services[0]?.scopes).toEqual([]);
@@ -37,8 +43,11 @@ describe("the registry", () => {
 		["an origin with a path", { clusters: [cluster({ services: [service({ origin: "https://lir.test/x" })] })] }, "must be an origin"],
 		["an identifier that is no path segment", { clusters: [cluster({ id: "a/b" })] }, "clusters[0].id must be"],
 		["one service twice", { clusters: [cluster({ services: [service(), service()] })] }, 'names "lir" twice'],
-		["scopes without a Lugh", { clusters: [cluster({ lugh: undefined })] }, 'needs "lugh"'],
-		["an issuer with a trailing slash", { clusters: [cluster({ lugh: { issuer: "https://lugh.test/", clientId: "c" } })] }, 'must not end in "/"'],
+		["scopes without a sign-in", { clusters: [cluster({ signIn: undefined })] }, 'needs "signIn"'],
+		["the old place of Lugh's settings", { clusters: [cluster({ signIn: undefined, lugh: { issuer: "https://lugh.test", clientId: "c" } })] }, 'unknown field "lugh"'],
+		["a sign-in of no known kind", { clusters: [cluster({ signIn: { kind: "remote", entry: "https://x.test/signin.js" } })] }, 'clusters[0].signIn.kind must be "lugh" or "token"'],
+		["a token sign-in with settings", { clusters: [cluster({ signIn: { kind: "token", issuer: "https://lugh.test" } })] }, 'clusters[0].signIn has an unknown field "issuer"'],
+		["an issuer with a trailing slash", { clusters: [cluster({ signIn: { kind: "lugh", issuer: "https://lugh.test/", clientId: "c" } })] }, 'must not end in "/"'],
 	])("refuses %s, saying where", (_, value, message) => {
 		expect(() => parseRegistry(value)).toThrow(message);
 	});
@@ -66,4 +75,9 @@ it("lets the registry's origins and no others run code or be spoken to", () => {
 	expect(policy).toContain("script-src 'self' https://lir.test;");
 	expect(policy).toContain("connect-src 'self' https://lugh.test https://lir.test;");
 	expect(policy).toContain("default-src 'none';");
+});
+
+it("speaks to no issuer for a cluster given tokens by hand", () => {
+	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ signIn: { kind: "token" } })] }));
+	expect(policy).toContain("connect-src 'self' https://lir.test;");
 });

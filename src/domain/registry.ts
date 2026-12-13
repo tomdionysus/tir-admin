@@ -15,15 +15,22 @@ export type Service = {
 	id: string;
 	title: string;
 	origin: string;
-	// The Lugh scopes its token is cut to. None: the service signs people on itself.
+	// The scopes its token is cut to by Lugh, or should hold when it is pasted. None: the service
+	// signs people on itself.
 	scopes: string[];
 };
+
+// How the console gets a cluster's tokens. The kinds are built into the console and chosen here,
+// never loaded from elsewhere: whatever signs people on sees every token.
+// - lugh: signed on at the cluster's Lugh, which knows the console as `clientId`.
+// - token: pasted by the person, one for each service, and held in memory alone.
+export type SignIn = { kind: "lugh"; issuer: string; clientId: string } | { kind: "token" };
 
 export type Cluster = {
 	id: string;
 	title: string;
-	// How the cluster's Lugh knows the console; absent when no service here uses Lugh.
-	lugh?: { issuer: string; clientId: string };
+	// Absent when every service here signs people on itself.
+	signIn?: SignIn;
 	services: Service[];
 };
 
@@ -95,22 +102,31 @@ function parseService(value: unknown, where: string): Service {
 }
 
 function parseCluster(value: unknown, where: string): Cluster {
-	const from = fields(value, where, ["id", "title", "lugh", "services"]);
+	const from = fields(value, where, ["id", "title", "signIn", "services"]);
 	const services = list(from.services, `${where}.services`).map((service, index) => parseService(service, `${where}.services[${index}]`));
 	distinct(services.map(service => service.id), `${where}.services`);
 
 	const cluster: Cluster = { id: identifier(from.id, `${where}.id`), title: text(from.title, `${where}.title`), services };
-	if (from.lugh !== undefined) {
-		const lugh = fields(from.lugh, `${where}.lugh`, ["issuer", "clientId"]);
-		// Kept as it is written: the issuer is compared letter for letter with what Lugh says of itself.
-		address(lugh.issuer, `${where}.lugh.issuer`);
-		const issuer = text(lugh.issuer, `${where}.lugh.issuer`);
-		if (issuer.endsWith("/")) throw new RegistryError(`${where}.lugh.issuer must not end in "/"`);
-		cluster.lugh = { issuer, clientId: text(lugh.clientId, `${where}.lugh.clientId`) };
-	}
+	if (from.signIn !== undefined) cluster.signIn = parseSignIn(from.signIn, `${where}.signIn`);
 	const needy = services.find(service => service.scopes.length > 0);
-	if (needy && !cluster.lugh) throw new RegistryError(`${where} needs "lugh", since "${needy.id}" has scopes`);
+	if (needy && !cluster.signIn) throw new RegistryError(`${where} needs "signIn", since "${needy.id}" has scopes`);
 	return cluster;
+}
+
+function parseSignIn(value: unknown, where: string): SignIn {
+	// The kind first: what else may be written depends on it.
+	const kind = fields(value, where, Object.keys(value ?? {})).kind;
+	if (kind === "token") {
+		fields(value, where, ["kind"]);
+		return { kind };
+	}
+	if (kind !== "lugh") throw new RegistryError(`${where}.kind must be "lugh" or "token"`);
+	const lugh = fields(value, where, ["kind", "issuer", "clientId"]);
+	// Kept as it is written: the issuer is compared letter for letter with what Lugh says of itself.
+	address(lugh.issuer, `${where}.issuer`);
+	const issuer = text(lugh.issuer, `${where}.issuer`);
+	if (issuer.endsWith("/")) throw new RegistryError(`${where}.issuer must not end in "/"`);
+	return { kind, issuer, clientId: text(lugh.clientId, `${where}.clientId`) };
 }
 
 export function parseRegistry(value: unknown): Registry {

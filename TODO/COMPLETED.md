@@ -1,5 +1,16 @@
 # Tir Admin: completed work
 
+## 2026-12-13: pluggable sign-in
+
+Each cluster's `signIn` in `config.json` has a kind built into the console: `lugh` (issuer, clientId:
+the old `lugh` field moved, which is now refused) or `token`. Under `token`, `src/signon/tokenSignIn.ts`
+holds a token per service in memory only. It is given through a form before the plugin, dropped when
+the service refuses it, and asked for again in a banner naming the `acr`, with the plugin shown afresh
+once one is given. "Forget tokens" in the bar drops them all. `PluginFrame` takes the credentials of
+either kind, and `PluginHost` is unchanged. The stand-in stack takes `startStack(port, "token")` and
+`stack.mint()`. Red first: 3 unit files, then every e2e file at setup (the registry refused `signIn`).
+Gate: 88 unit, 24 e2e on each of Chromium, Firefox and WebKit.
+
 ## 2026-12-13: the common shape of the admin APIs
 
 `docs/admin-api.md` is the normative contract of every service's admin API, and `docs/plugins.md`

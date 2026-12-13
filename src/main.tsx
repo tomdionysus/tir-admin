@@ -16,6 +16,7 @@ import { parseRegistry } from "./domain/registry.ts";
 import { PluginLoader } from "./plugins/pluginLoader.ts";
 import { arrive } from "./signon/arrival.ts";
 import { LughSignOn } from "./signon/lughSignOn.ts";
+import { TokenSignIn } from "./signon/tokenSignIn.ts";
 import "tir-admin-ui/styles/reset.css";
 import "tir-admin-ui/styles/admin.css";
 import "./styles/console.css";
@@ -33,10 +34,13 @@ async function start() {
 	const registry = parseRegistry(config.body);
 
 	const signOns = new Map<string, LughSignOn>();
-	for (const { id, lugh, services } of registry.clusters) {
-		if (!lugh) continue;
+	const tokens = new Map<string, TokenSignIn>();
+	for (const { id, signIn, services } of registry.clusters) {
+		if (signIn?.kind === "token") tokens.set(id, new TokenSignIn());
+		if (signIn?.kind !== "lugh") continue;
 		const scopes = [...new Set(services.flatMap(service => service.scopes))];
-		signOns.set(id, new LughSignOn({ cluster: id, ...lugh, scopes }, http, navigation, trips, webEntropy, systemClock));
+		const { issuer, clientId } = signIn;
+		signOns.set(id, new LughSignOn({ cluster: id, issuer, clientId, scopes }, http, navigation, trips, webEntropy, systemClock));
 	}
 
 	const arrival = await arrive(navigation, trips, signOns);
@@ -46,6 +50,7 @@ async function start() {
 			navigation={navigation}
 			loader={new PluginLoader(http, importModule)}
 			signOns={signOns}
+			tokens={tokens}
 			log={consoleLog}
 			version={__TIR_ADMIN_VERSION__}
 			arrival={arrival}

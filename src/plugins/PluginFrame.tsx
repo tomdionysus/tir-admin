@@ -14,7 +14,6 @@ import type { PluginHost } from "tir-admin-ui/contract";
 import { servicePath } from "../domain/place.ts";
 import type { Cluster, Service } from "../domain/registry.ts";
 import type { Log, Navigation } from "../ports/ports.ts";
-import type { LughSignOn } from "../signon/lughSignOn.ts";
 import type { PluginLoader } from "./pluginLoader.ts";
 
 type Props = {
@@ -24,12 +23,21 @@ type Props = {
 	cluster: Cluster;
 	service: Service;
 	// Absent for a service that signs people on itself.
-	signOn?: LughSignOn;
+	credentials?: Credentials;
+};
+
+// How a plugin's service is signed on to, whatever the cluster's kind of sign-in.
+export type Credentials = {
+	// Who is signed on, when the sign-in knows.
+	account: () => { name: string } | undefined;
+	accessToken: () => Promise<string>;
+	// The service refused its token, asking for `acr` when it gave one.
+	reauthenticate: (acr?: string) => Promise<void>;
 };
 
 const messageOf = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
 
-export function PluginFrame({ navigation, loader, log, cluster, service, signOn }: Props) {
+export function PluginFrame({ navigation, loader, log, cluster, service, credentials }: Props) {
 	const slot = useRef<HTMLDivElement>(null);
 	const [phase, setPhase] = useState<"loading" | "shown" | { failure: string }>("loading");
 	const [attempt, setAttempt] = useState(0);
@@ -47,19 +55,18 @@ export function PluginFrame({ navigation, loader, log, cluster, service, signOn 
 			setPhase({ failure: messageOf(cause) });
 		};
 
-		const state = signOn?.state();
+		const account = credentials?.account();
 		const host: PluginHost = {
 			basePath: servicePath(cluster, service),
 			apiBase: service.origin,
 			cluster: { id: cluster.id, title: cluster.title },
-			...(state && state.phase !== "out" ? { account: { name: state.name } } : {}),
-			accessToken: () => (signOn ? signOn.accessToken(service.scopes) : Promise.reject(new Error("This service signs people on itself."))),
+			...(account ? { account } : {}),
+			accessToken: () => (credentials ? credentials.accessToken() : Promise.reject(new Error("This service signs people on itself."))),
 			reauthenticate: acr => {
 				// A refusal that arrives late must not take the person from where they went next.
 				if (!live) return;
-				if (!signOn) return fail(new Error("This service signs people on itself."));
-				const { pathname, search } = navigation.current();
-				signOn.renew(pathname + search, acr).catch(fail);
+				if (!credentials) return fail(new Error("This service signs people on itself."));
+				credentials.reauthenticate(acr).catch(fail);
 			},
 			log: {
 				info: message => log.info(`${cluster.id}/${service.id}: ${message}`),
@@ -87,7 +94,7 @@ export function PluginFrame({ navigation, loader, log, cluster, service, signOn 
 			}
 			element.remove();
 		};
-	}, [navigation, loader, log, cluster, service, signOn, attempt]);
+	}, [navigation, loader, log, cluster, service, credentials, attempt]);
 
 	const failed = typeof phase === "object";
 	return (

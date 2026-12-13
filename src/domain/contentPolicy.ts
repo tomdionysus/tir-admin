@@ -12,7 +12,7 @@ import type { Registry } from "./registry.ts";
 
 export function contentPolicy(registry: Registry): string {
 	const services = [...new Set(registry.clusters.flatMap(cluster => cluster.services.map(service => service.origin)))].sort();
-	const lughs = [...new Set(registry.clusters.flatMap(cluster => (cluster.lugh ? [new URL(cluster.lugh.issuer).origin] : [])))].sort();
+	const lughs = [...new Set(registry.clusters.flatMap(cluster => (cluster.signIn?.kind === "lugh" ? [new URL(cluster.signIn.issuer).origin] : [])))].sort();
 	const directives: [string, string[]][] = [
 		["default-src", ["'none'"]],
 		["script-src", ["'self'", ...services]],
