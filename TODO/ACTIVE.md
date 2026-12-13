@@ -50,11 +50,11 @@ the contract and seen red once, with an input read of the readers:
    coordinator, who has the red run and the green one. Accepted by the coordinator 2026-12-13.
 2. (b) Done, 2026-12-13: sign-in kinds `lugh` and `token` in `config.json` (see COMPLETED). Accepted by
    the coordinator 2026-12-13.
-3. (c) Done, 2026-12-13, waiting on the coordinator: the Dannan route shapes, agreed with Dannan and
+3. (c) Done, 2026-12-13, accepted by the coordinator the same day: the Dannan route shapes, agreed with Dannan and
    accepted by the coordinator (`agreement` stays reserved: the coordinator meant the partition reading,
    and a view of Dannan's `agree` is a new question to it), and the contract of `Overview` and the
-   Dannan screens in `docs/components.md`. The stand-ins serve the four readings. Next: the coordinator
-   asks the maintainer to start the library's session, which builds and tags the screens; then the
+   Dannan screens in `docs/components.md`. The stand-ins serve the four readings. Next: the coordinator has
+   written the library session's brief and asked the maintainer to start it; disagreements come here. That session builds and tags the screens; then the
    stand-in plugin draws them and the seven console tests in `components.md` are written, red first.
 
 Next, after that:
