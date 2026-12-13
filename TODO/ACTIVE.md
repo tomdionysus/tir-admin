@@ -50,7 +50,9 @@ the contract and seen red once, with an input read of the readers:
    coordinator, who has the red run and the green one. Accepted by the coordinator 2026-12-13.
 2. (b) Done, 2026-12-13: sign-in kinds `lugh` and `token` in `config.json` (see COMPLETED). Accepted by
    the coordinator 2026-12-13.
-3. (c) In progress: the Dannan route shapes under `/api/v1/dannan/` (membership, peers and transport,
+3. (c) In progress. The Dannan route shapes are agreed with Dannan and in `admin-api.md` (2026-12-13):
+   `members`, `peers`, `partition`, `clock`; `agreement` is reserved until the coordinator says whether it
+   meant Dannan's `agree`. Next: the contract of `Overview` and the Dannan components. Was: the Dannan route shapes under `/api/v1/dannan/` (membership, peers and transport,
    agreement, clock), agreed with Dannan's session (ListAgents name "Dannan") directly and written into
    `admin-api.md` and Dannan's 0.16.0 design note, which goes to the coordinator. Limits set by the
    coordinator: Dannan's 0.15.0 comes first and it answers between its steps; read-only routes alone,

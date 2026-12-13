@@ -127,6 +127,97 @@ Each needs `<service>:read`.
 { "id": "node-1", "version": "1.0.0", "uptime_s": 3600, "checks": [{ "name": "store", "ok": true, "detail": null }] }
 ```
 
-A member's `state` is one of `up`, `down`, `joining` and `leaving` until the Dannan routes below fix
-Dannan's own names. Dannan's own state is served under `/api/v1/dannan/` (membership, peers and
-transport, agreement, the clock); its shapes are agreed with Dannan and written here when they are.
+A member's `state` is one of `up`, `down`, `joining` and `leaving`. A service on Dannan derives it from
+the member's state below: `present` is `up`, `draining` is `leaving`, and `silent` and `departed` are
+`down`. Dannan never says `joining`: a node is in the agreed roster the moment it is seen. The value is
+kept for a service that has a joining phase of its own.
+
+## What Dannan answers
+
+Every service on Dannan serves these from its kit, under `/api/v1/dannan/`, agreed with Dannan for its
+0.16.0. Each is read-only, needs `<service>:read`, and gives the reading of the node that answered,
+not the cluster's. Durations are in milliseconds, with `_ms`; wall times are Unix milliseconds, with
+`_unix_ms`. A field Dannan has no value for is `null`. `/api/v1/dannan/agreement` is reserved: Dannan's
+`agree` (its registers and transactions) is not yet described here.
+
+`GET /api/v1/dannan/members`: the agreed roster, every node seen to join that no operator has retired,
+paged as any list is.
+
+```json
+{
+	"items": [
+		{
+			"id": "node-2", "failure_domain": "rack-b", "capabilities": ["inbound", "relay"],
+			"incarnation": "7f3a", "path_class": "public", "vote": "voting", "reachable": false,
+			"state": "silent", "absent_for_ms": 42000
+		}
+	],
+	"next": null
+}
+```
+
+- `failure_domain`, `capabilities`, `incarnation` and `path_class` come from the member's record, and
+  are `null` when none is known.
+- `capabilities` holds `inbound` and `relay`, and `bit:N` for a bit this release does not know.
+- `incarnation` is opaque: a change says the node's process is another, never which is newer.
+- `path_class` is `public`, `punchable` or `relay_only`.
+- `vote` is `voting`, `leaving` (the member's own word) or `stood_down` (an operator's, while the
+  member was silent).
+- `reachable` is heard of within Dannan's `dead_after`, directly or by gossip.
+- `state` is what the partition reading counts: `present` (voting, reachable), `draining` (reachable,
+  not voting), `departed` (neither) or `silent` (voting, not reachable).
+- `absent_for_ms` is `null` while the member is reachable; it is kept across a restart.
+
+The member's adverts are its hosted system's, and are not served here.
+
+`GET /api/v1/dannan/peers`: how this node reaches each peer it knows, paged.
+
+```json
+{
+	"path_class": "punchable",
+	"items": [{ "id": "node-2", "direct": true, "inbound_capable": true, "lanes": { "control": "punched", "data": "relayed" }, "rtt_ms": 18 }],
+	"next": null
+}
+```
+
+- `path_class` is this node's own.
+- `direct` is authenticated directly within `dead_after`; gossip does not count.
+- Each lane, `control` and `data`, is `ordinary` (dialled either way), `punched`, `relayed` or `null`
+  when there is no route.
+- `rtt_ms` is the smoothed round trip on the control lane, from health pings alone; `null` before one.
+
+`GET /api/v1/dannan/partition`: whether this node is on the side that may act.
+
+```json
+{
+	"reading": "majority", "majority": true, "members": 3, "voting": 3, "reachable": 2,
+	"unreachable": ["node-2"], "departed": [], "draining": [], "read_unix_ms": 1797148800000
+}
+```
+
+- `reading` is `whole` (every voting member reachable), `majority` (some silent, this node with more
+  than half the voters), `minority` (half or fewer: an even split is a minority on both sides) or
+  `leaving` (this node has given up its vote).
+- `majority` is true for `whole` and `majority`.
+- `members` counts the agreed roster, `voting` its voters, and `reachable` the reachable voters, this
+  node among them if it votes.
+- `unreachable` names the silent members; `departed` and `draining` name theirs.
+
+`GET /api/v1/dannan/clock`: whether this node issues timestamps, and how far its peers' clocks are from
+its own. Reading it never issues one.
+
+```json
+{
+	"issuing": true, "out_of_bounds": false, "why": null, "wall_unix_ms": 1797148800000,
+	"offset_bound_ms": 2000, "max_ahead_ms": 5000, "offsets": [{ "id": "node-2", "offset_ms": -3 }],
+	"not_merged": 0, "overflows": 0, "raises_off_loop": 0
+}
+```
+
+- `out_of_bounds` is true when this node's clock is past `offset_bound_ms` from more than half of the
+  agreed roster.
+- `why` is `null` while issuing, `out_of_bounds` for that, and `ahead` when the node is in bounds but
+  its last timestamp is past `max_ahead_ms` beyond its wall clock.
+- `offset_bound_ms` and `max_ahead_ms` are the node's settings.
+- `offsets` holds each member measured so far; a positive offset is a peer ahead of this node.
+- `not_merged`, `overflows` and `raises_off_loop` are Dannan's clock counters.
