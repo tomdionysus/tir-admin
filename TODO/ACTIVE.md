@@ -48,10 +48,13 @@ the contract and seen red once, with an input read of the readers:
 
 1. (a) Done, 2026-12-13: `docs/admin-api.md`, with the stand-ins on it (see COMPLETED). Waiting on the
    coordinator, who has the red run and the green one. Accepted by the coordinator 2026-12-13.
-2. (b) Done, 2026-12-13: sign-in kinds `lugh` and `token` in `config.json` (see COMPLETED). Reported
-   to the coordinator.
-3. (c) The Dannan route shapes under `/api/v1/dannan/` (membership, peers, transport, agreement, clock),
-   agreed with Dannan's session directly and written into `admin-api.md`. Then the contract of a shared
+2. (b) Done, 2026-12-13: sign-in kinds `lugh` and `token` in `config.json` (see COMPLETED). Accepted by
+   the coordinator 2026-12-13.
+3. (c) In progress: the Dannan route shapes under `/api/v1/dannan/` (membership, peers and transport,
+   agreement, clock), agreed with Dannan's session (ListAgents name "Dannan") directly and written into
+   `admin-api.md` and Dannan's 0.16.0 design note, which goes to the coordinator. Limits set by the
+   coordinator: Dannan's 0.15.0 comes first and it answers between its steps; read-only routes alone,
+   under `<service>:read`; any route that changes something is a question to the coordinator first. Then the contract of a shared
    `Overview` (over `whoami`, `cluster`, `node`) and of the Dannan components (props, routes, states), with
    the console's tests. The library's own session builds and tags them; the coordinator asks the
    maintainer to start that session when this is ready. No sibling edits.
