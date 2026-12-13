@@ -115,6 +115,11 @@ The unified admin console of the Tir stack: one static single-page app that load
 own admin screens as plugins, from that service's own origin, across several clusters and
 non-Tir systems. It administers nothing itself.
 
+Its promise, under the maintainer's capability principle (2026-12-13): a plugin in the console does
+everything the same screens do standalone, for any number of services, clusters and origins, Tir or
+not, behind one sign-on. No limit may come from how the console is built; the only bounds are
+configurable, and set so that no legitimate use meets them.
+
 ## Decisions (the maintainer, 2026-12-10)
 
 - **Plugins are self-contained ES modules**, loaded by dynamic `import()`, each with its own React

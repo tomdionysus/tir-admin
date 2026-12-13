@@ -6,6 +6,10 @@ every service, in every cluster, behind one sign-on.
 It administers nothing itself. Each service serves its own admin screens as a plugin, and the
 console loads them from there. The same screens still run standalone at the service's own address.
 
+What it promises: in the console, a service's admin screens do everything they do standalone, for any
+number of services, clusters and origins, Tir or not, as one console fronts many services in a cloud
+provider's. Nothing in how the console is built may become a limit on what a plugin can do.
+
 ## Running it
 
 Node 24.
