@@ -18,7 +18,8 @@ const wanted = process.env.E2E_BROWSER ?? "chromium";
 const engine = [chromium, firefox, webkit].find(each => each.name() === wanted);
 
 let signedOn: Stack;
-let pasted: Stack;
+// Its services ask for their read scope as well, so a person holding either is let in.
+let either: Stack;
 let browser: Browser;
 let context: BrowserContext;
 let page: Page;
@@ -27,13 +28,13 @@ let complaints: string[];
 beforeAll(async () => {
 	if (!engine) throw new Error(`E2E_BROWSER is ${wanted}, which is not one of them`);
 	signedOn = await startStack(0);
-	pasted = await startStack(0, "token");
+	either = await startStack(0, id => [`${id}:read`, `${id}:admin`]);
 	browser = await engine.launch();
 }, 60_000);
 
 afterAll(async () => {
 	await browser?.close();
-	await pasted?.stop();
+	await either?.stop();
 	await signedOn?.stop();
 });
 
@@ -132,17 +133,18 @@ it.each([
 	[["lir:read"], true],
 	[["lir:admin"], true],
 	[["mimir:read"], false],
-])("with %j, shows Dannan's sections in the plugin's bar: %s", async (scopes, shown) => {
+])("signed on with %j, shows Dannan's sections in the plugin's bar: %s", async (scopes, shown) => {
 	// The bar and the Overview each ask who the person is, in either order; the bar is drawn from its own
 	// answer, so both answers are waited for.
+	// Holding no scope of Lir's, the person is given no token for it, and the plugin is told so.
 	let answered = 0;
 	page.on("response", response => void (new URL(response.url()).pathname === "/api/v1/whoami" && response.request().method() === "GET" && answered++));
-	await page.goto(`${pasted.console}/c/local/lir/status`);
-	await page.getByLabel("Token for Lir").fill(pasted.mint(scopes));
-	await page.getByRole("button", { name: "Use this token" }).click();
+	either.lugh.settings.permitted = ["openid", "profile", "offline_access", ...scopes];
+	await page.goto(`${either.console}/c/local/lir/status`);
 	const nav = page.locator(".plugin nav");
 	await nav.getByRole("link", { name: "Status" }).waitFor();
-	await expect.poll(() => answered).toBe(2);
+	if (shown) await expect.poll(() => answered).toBe(2);
+	else await page.getByText("This account has no access to this service.").first().waitFor();
 	if (shown) await nav.getByRole("link", { name: "Members", exact: true }).waitFor();
 	expect(await nav.getByRole("link", { name: "Members", exact: true }).count()).toBe(shown ? 1 : 0);
 	expect(await nav.getByRole("link", { name: "Clock", exact: true }).count()).toBe(shown ? 1 : 0);

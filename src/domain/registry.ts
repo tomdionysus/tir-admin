@@ -10,24 +10,33 @@
 // origins trusted to run code in the console's page, so it is read strictly: anything unexpected is
 // refused, with the place in the file.
 
-export type Service = {
+// A service whose admin screens are a plugin, loaded into the console.
+export type PluginService = {
 	// The service's part of the address, and its name to people.
 	id: string;
 	title: string;
 	origin: string;
-	// The scopes its token is cut to by Lugh, or should hold when it is pasted. None: the service
-	// signs people on itself.
+	// The scopes its token is cut to by Lugh. None: the service signs people on itself.
 	scopes: string[];
 	// Further origins its plugin speaks to and draws from, beyond its own: another API of the same
 	// service, or a system that is not Tir's. Code is still run only from `origin`.
 	reaches: string[];
 };
 
-// How the console gets a cluster's tokens. The kinds are built into the console and chosen here,
-// never loaded from elsewhere: whatever signs people on sees every token.
-// - lugh: signed on at the cluster's Lugh, which knows the console as `clientId`.
-// - token: pasted by the person, one for each service, and held in memory alone.
-export type SignIn = { kind: "lugh"; issuer: string; clientId: string } | { kind: "token" };
+// A service not yet on Lugh: shown as a link to its own admin page, which signs people on in its own
+// way. Nobody gives the console a token by pasting it, so the console loads nothing of it.
+export type LinkedService = { id: string; title: string; standalone: string };
+
+export type Service = PluginService | LinkedService;
+
+export const isLinked = (service: Service): service is LinkedService => "standalone" in service;
+
+export const pluginServices = (cluster: Cluster) => cluster.services.filter((service): service is PluginService => !isLinked(service));
+
+// How the console gets a cluster's tokens: signed on at the cluster's Lugh, which knows the console as
+// `clientId`. Built into the console and chosen here, never loaded from elsewhere, since whatever signs
+// people on sees every token. There is no other kind: nobody signs in by pasting a token.
+export type SignIn = { kind: "lugh"; issuer: string; clientId: string };
 
 export type Cluster = {
 	id: string;
@@ -90,6 +99,11 @@ function distinct(ids: string[], where: string) {
 }
 
 function parseService(value: unknown, where: string): Service {
+	if (typeof value === "object" && value !== null && "standalone" in value) {
+		const from = fields(value, where, ["id", "title", "standalone"]);
+		const standalone = address(from.standalone, `${where}.standalone`).href;
+		return { id: identifier(from.id, `${where}.id`), title: text(from.title, `${where}.title`), standalone };
+	}
 	const from = fields(value, where, ["id", "title", "origin", "scopes", "reaches"]);
 	const scopes = list(from.scopes ?? [], `${where}.scopes`).map((scope, index) => {
 		const name = text(scope, `${where}.scopes[${index}]`);
@@ -112,7 +126,7 @@ function parseCluster(value: unknown, where: string): Cluster {
 
 	const cluster: Cluster = { id: identifier(from.id, `${where}.id`), title: text(from.title, `${where}.title`), services };
 	if (from.signIn !== undefined) cluster.signIn = parseSignIn(from.signIn, `${where}.signIn`);
-	const needy = services.find(service => service.scopes.length > 0);
+	const needy = pluginServices(cluster).find(service => service.scopes.length > 0);
 	if (needy && !cluster.signIn) throw new RegistryError(`${where} needs "signIn", since "${needy.id}" has scopes`);
 	return cluster;
 }
@@ -120,11 +134,8 @@ function parseCluster(value: unknown, where: string): Cluster {
 function parseSignIn(value: unknown, where: string): SignIn {
 	// The kind first: what else may be written depends on it.
 	const kind = fields(value, where, Object.keys(value ?? {})).kind;
-	if (kind === "token") {
-		fields(value, where, ["kind"]);
-		return { kind };
-	}
-	if (kind !== "lugh") throw new RegistryError(`${where}.kind must be "lugh" or "token"`);
+	if (kind === "token") throw new RegistryError(`${where}.kind must be "lugh"; nobody signs in by pasting a token`);
+	if (kind !== "lugh") throw new RegistryError(`${where}.kind must be "lugh"`);
 	const lugh = fields(value, where, ["kind", "issuer", "clientId"]);
 	// Kept as it is written: the issuer is compared letter for letter with what Lugh says of itself.
 	address(lugh.issuer, `${where}.issuer`);

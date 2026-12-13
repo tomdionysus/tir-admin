@@ -30,8 +30,9 @@ as a plugin, a Lugh to sign on with and example users of differing roles. Where 
   `X25519MLKEM768`; both go in the record. Other frontends' curves are not this session's.
 - Aonbharr's plugin builds (its `dashboard/`, branch `feature/single-page-app`, on the library at 0.1.6).
   Tried here 2026-12-13 from a copy in ignored `build/aonbharr-dashboard/` (script `build/try-aonbharr.ts`):
-  it mounts in the built console under a token cluster and the real content policy, and asks `node`,
-  `cluster` and `whoami` with the pasted token. Aonbharr was told to alias react-router to its production
+  it mounts in the built console under the real content policy, and asks `node`, `cluster` and
+  `whoami` (then with a pasted token; the script now mounts it with no sign-on, and a real token will
+  come from the stand-in Lugh). Aonbharr was told to alias react-router to its production
   build (react-router 7.18's exports name only the development one) and to take the library's
   `Overview` once tagged. Next: its real manifest once its listeners are packaged.
 - The example users: Lugh's rule that nobody reaches past what they hold means a directory manager cannot
@@ -61,15 +62,14 @@ COMPLETED). Waiting on others:
   first; one test fault fixed since, it waited for the Overview's answer, not the bar's). Next: when the
   console's own release needs the library, ask the library's session for its version (the maintainer's
   and the coordinator's yes), move `package.json` to that tag, and merge the branch to `develop`.
-- Waiting on the coordinator's word: removing the token sign-in (Decisions), then red first for the
-  registry refusing `"token"` and a service shown as a link to its standalone page, the removal, and
-  the gate in three browsers.
+- The token sign-in is removed on `develop` (Decisions) and merged here; the shared-screens tests
+  that used the token stack moved to the stand-in Lugh.
 - A step-up's `max_age` (RFC 9470), on this branch with the library at ac0babe: the console sends it to
   Lugh with `acr_values`, and a refusal asking for a sign-on more recent than one just made gets no
   second trip. Three unit tests red first, then 94 unit passing. The full gate once: 34 of 35 e2e. "Opens
   a row, asks before a change" timed out once on the keyboard path (Cancel not focused after Enter)
   and passed in a single run of its file. An intermittent fault, cause not yet found, log in
-  `build/maxage-check.txt`; to be found, not rerun away.
+  `build/maxage-check.txt`; to be found and forced deterministically, not rerun away.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
@@ -228,19 +228,15 @@ configurable, and set so that no legitimate use meets them.
   They are spoken to and drawn from, and run no code: a plugin is built whole from its own origin.
 - **No sign-in by pasting a token, anywhere** (the maintainer, 2026-12-13, relayed by the coordinator):
   "You never sign in by pasting a token in a webpage - this is a hard rule everywhere for everything."
-  The console's token sign-in goes completely; it signs in through Lugh only. What it touches, and a
-  link to the standalone page for a service not yet on Lugh, went to the coordinator; nothing is
-  changed before its word.
+  The console's token sign-in is gone; it signs in through Lugh only, and `{"kind": "token"}` is refused.
+  A service not yet on Lugh is a link to its own admin page (`standalone`), from the list and the bar,
+  and nothing of it is loaded (the coordinator accepted this route, 2026-12-13). Dannan's minimal token
+  verifier stays, for programs.
 - **All planned work is in the version in work, 0.1.0** (the maintainer, 2026-12-13, relayed and
   corrected by the coordinator): only one minor is planned ahead; leaving something out is a descope,
   proposed to the coordinator with its reason. None is proposed.
 - **Sign-in kinds are built into the console** (mine, agreed by the coordinator, 2026-12-13). Reason:
   sign-in sees every token, so it is never loaded from another origin.
-- **Under `token`, a re-given token remounts the plugin at the same address** (mine, 2026-12-13).
-  Reason: the request that was refused has failed on the plugin's screen, and a trip to Lugh reloads
-  the page too. The plugin stays drawn under the banner until then, so what is typed can be copied.
-- **A service with no scopes signs people on itself under either kind** (mine, 2026-12-13). Under
-  `token`, its scopes are what the pasted token should hold, and are shown as advice.
 - **The library's session writes the library's components; this one writes their contract and the
   console's tests** (agreed by the coordinator, 2026-12-13). Reason: no sibling edits.
 - **The service-side work is ordered by the coordinator** (the maintainer, 2026-12-10), not told to

@@ -12,28 +12,26 @@ import { ConsoleBar } from "./components/ConsoleBar.tsx";
 import { Link } from "./components/Link.tsx";
 import { Notice } from "./components/Notice.tsx";
 import { HOME, type Place, placeOf } from "./domain/place.ts";
-import type { Registry } from "./domain/registry.ts";
+import { isLinked, type Registry } from "./domain/registry.ts";
 import type { PluginLoader } from "./plugins/pluginLoader.ts";
 import type { Log, Navigation } from "./ports/ports.ts";
 import { Home } from "./screens/Home.tsx";
 import { ServiceScreen } from "./screens/ServiceScreen.tsx";
 import type { Arrival } from "./signon/arrival.ts";
 import type { LughSignOn } from "./signon/lughSignOn.ts";
-import type { TokenSignIn } from "./signon/tokenSignIn.ts";
 
 type Props = {
 	registry: Registry;
 	navigation: Navigation;
 	loader: PluginLoader;
 	signOns: ReadonlyMap<string, LughSignOn>;
-	tokens: ReadonlyMap<string, TokenSignIn>;
 	log: Log;
 	version: string;
 	arrival: Arrival;
 };
 
 export function App(props: Props) {
-	const { registry, navigation, signOns, tokens } = props;
+	const { registry, navigation, signOns } = props;
 	const pathname = useSyncExternalStore(
 		listener => navigation.subscribe(listener),
 		() => navigation.current().pathname,
@@ -45,13 +43,13 @@ export function App(props: Props) {
 	return (
 		<>
 			<title>{title}</title>
-			<ConsoleBar navigation={navigation} cluster={cluster} service={service} signOn={cluster && signOns.get(cluster.id)} tokens={cluster && tokens.get(cluster.id)} />
+			<ConsoleBar navigation={navigation} cluster={cluster} service={service} signOn={cluster && signOns.get(cluster.id)} />
 			<Screen {...props} place={place} />
 		</>
 	);
 }
 
-function Screen({ registry, navigation, loader, signOns, tokens, log, version, arrival, place }: Props & { place: Place }) {
+function Screen({ registry, navigation, loader, signOns, log, version, arrival, place }: Props & { place: Place }) {
 	switch (place.kind) {
 		case "home":
 			return <Home navigation={navigation} clusters={registry.clusters} version={version} />;
@@ -59,9 +57,15 @@ function Screen({ registry, navigation, loader, signOns, tokens, log, version, a
 			return <Home navigation={navigation} clusters={[place.cluster]} version={version} />;
 		case "service": {
 			const { cluster, service } = place;
+			if (isLinked(service))
+				return (
+					<Notice title={service.title} message={`${service.title} is administered on its own page until it signs people on through Lugh.`}>
+						<a href={service.standalone}>Open {service.title}'s admin page</a>
+					</Notice>
+				);
 			// Keyed, so that nothing of one service's screen is carried into the next.
 			const key = `${cluster.id}/${service.id}`;
-			return <ServiceScreen key={key} navigation={navigation} loader={loader} log={log} cluster={cluster} service={service} signOn={signOns.get(cluster.id)} tokens={tokens.get(cluster.id)} />;
+			return <ServiceScreen key={key} navigation={navigation} loader={loader} log={log} cluster={cluster} service={service} signOn={signOns.get(cluster.id)} />;
 		}
 		case "signed-on":
 			return (

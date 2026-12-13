@@ -9,7 +9,7 @@
 
 import { Link } from "../components/Link.tsx";
 import { clusterPath, servicePath } from "../domain/place.ts";
-import type { Cluster } from "../domain/registry.ts";
+import { type Cluster, isLinked } from "../domain/registry.ts";
 import type { Navigation } from "../ports/ports.ts";
 
 type Props = { navigation: Navigation; clusters: Cluster[]; version: string };
@@ -28,10 +28,16 @@ export function Home({ navigation, clusters, version }: Props) {
 					<ul>
 						{cluster.services.map(service => (
 							<li key={service.id}>
-								<Link navigation={navigation} to={servicePath(cluster, service)}>
-									<strong>{service.title}</strong>{" "}
-									<span>{new URL(service.origin).host}</span>
-								</Link>
+								{isLinked(service) ? (
+									// Not yet on Lugh: its own admin page, which signs people on in its own way.
+									<a href={service.standalone}>
+										<strong>{service.title}</strong> <span>{new URL(service.standalone).host}</span>
+									</a>
+								) : (
+									<Link navigation={navigation} to={servicePath(cluster, service)}>
+										<strong>{service.title}</strong> <span>{new URL(service.origin).host}</span>
+									</Link>
+								)}
 							</li>
 						))}
 					</ul>

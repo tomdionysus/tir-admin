@@ -7,14 +7,16 @@
 
 // The Content-Security-Policy whatever serves the console must send. Only the registry's origins
 // may run code here or be spoken to, so it is made from the registry and changes with it. Code runs
-// only from a service's own origin; the further origins it reaches are spoken to and drawn from.
+// only from a service's own origin; the further origins it reaches are spoken to and drawn from. A
+// service the console only links to is not spoken to at all.
 
-import type { Registry } from "./registry.ts";
+import { pluginServices, type Registry } from "./registry.ts";
 
 export function contentPolicy(registry: Registry): string {
-	const services = [...new Set(registry.clusters.flatMap(cluster => cluster.services.map(service => service.origin)))].sort();
-	const reached = [...new Set(registry.clusters.flatMap(cluster => cluster.services.flatMap(service => service.reaches)))].sort();
-	const lughs = [...new Set(registry.clusters.flatMap(cluster => (cluster.signIn?.kind === "lugh" ? [new URL(cluster.signIn.issuer).origin] : [])))].sort();
+	const plugged = registry.clusters.flatMap(pluginServices);
+	const services = [...new Set(plugged.map(service => service.origin))].sort();
+	const reached = [...new Set(plugged.flatMap(service => service.reaches))].sort();
+	const lughs = [...new Set(registry.clusters.flatMap(cluster => (cluster.signIn ? [new URL(cluster.signIn.issuer).origin] : [])))].sort();
 	const directives: [string, string[]][] = [
 		["default-src", ["'none'"]],
 		["script-src", ["'self'", ...services]],
