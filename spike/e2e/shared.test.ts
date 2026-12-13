@@ -82,7 +82,7 @@ it("shows who you are, this node and the cluster, and a failing cluster leaves t
 it("names the scope a 403 lacks, and reads again after a failure", async () => {
 	await answer("dannan/members", { status: 403, message: "forbidden" });
 	await page.goto(lir("dannan/members"));
-	await page.getByText("Your scopes do not include lir:read").waitFor();
+	await page.getByText("Your scopes include neither lir:read nor lir:admin, one of which reading the members needs.").waitFor();
 
 	await page.unrouteAll();
 	await answer("dannan/peers", { status: 500, message: "Peers are being counted" });
@@ -133,13 +133,17 @@ it.each([
 	[["lir:admin"], true],
 	[["mimir:read"], false],
 ])("with %j, shows Dannan's sections in the plugin's bar: %s", async (scopes, shown) => {
+	// The bar and the Overview each ask who the person is, in either order; the bar is drawn from its own
+	// answer, so both answers are waited for.
+	let answered = 0;
+	page.on("response", response => void (new URL(response.url()).pathname === "/api/v1/whoami" && response.request().method() === "GET" && answered++));
 	await page.goto(`${pasted.console}/c/local/lir/status`);
 	await page.getByLabel("Token for Lir").fill(pasted.mint(scopes));
 	await page.getByRole("button", { name: "Use this token" }).click();
 	const nav = page.locator(".plugin nav");
 	await nav.getByRole("link", { name: "Status" }).waitFor();
-	// Who the person is is read before the bar is drawn; wait for the answer either way.
-	await region("You").getByText(/Ada|Your scopes/).waitFor();
+	await expect.poll(() => answered).toBe(2);
+	if (shown) await nav.getByRole("link", { name: "Members", exact: true }).waitFor();
 	expect(await nav.getByRole("link", { name: "Members", exact: true }).count()).toBe(shown ? 1 : 0);
 	expect(await nav.getByRole("link", { name: "Clock", exact: true }).count()).toBe(shown ? 1 : 0);
 });

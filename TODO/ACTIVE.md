@@ -60,10 +60,12 @@ COMPLETED). Waiting on others:
   here, and hands over a commit to try. Its tag waits on the maintainer's and the coordinator's yes.
   Tried 2026-12-13 from its pack (installed with `--no-save`, never committed) on branch
   `feature/shared-screens` (ac67ca1, both remotes): the stand-in draws the screens, and
-  `spike/e2e/shared.test.ts` went 9 red, then 8 of 9 green in Chromium. Waiting on the library for two
-  fixes: a section reachable by read or admin (the one red case, `lir:admin`), and `format.ts`, which
-  fails the console's `noUncheckedIndexedAccess`. Then the full gate in three browsers, and on the tag,
-  `package.json` moves to it and the branch merges to `develop`.
+  `spike/e2e/shared.test.ts` went 9 red, then 8 of 9 green in Chromium; the library then took a list of
+  scopes in a `Section` and fixed a line the console's stricter typecheck refused (b6a70db, untagged).
+  On b6a70db, installed `--no-save`: `npm run check` 88 unit and 35 e2e, Firefox 35 and WebKit 35 after
+  one test fault was fixed (it waited for the Overview's answer, not the bar's). The library's version
+  waits until the console's own release needs it (the coordinator); then `package.json` moves to the
+  tag and the branch merges to `develop`.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 

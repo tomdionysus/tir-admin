@@ -25,14 +25,17 @@ const routes = [
 const sections = [{ to: "", label: "Overview" }, ...dannanSections("lir"), /* its own */];
 ```
 
-`dannanSections(service)` gives the four screens' `Section`s, each with `scope: "<service>:read"`, so
-`visible()` hides them from a person who cannot read them. A service that is not on Dannan uses neither.
+`dannanSections(service)` gives the four screens' `Section`s, each with
+`scope: ["<service>:read", "<service>:admin"]`: a `Section`'s scope is one scope or a list of which any
+one will do, as the service takes either for a reading. So `visible()` hides them from a person who
+holds neither. A service that is not on Dannan uses neither.
 
 ## States, the same in each
 
 - **Reading**: nothing is drawn but a quiet line saying what is being read; no empty table, no zero.
 - **Read**: the answer, as below.
-- **Refused**: a 403 says, in the screen's place, that the person's scopes do not include `<service>:read`, naming it.
+- **Refused**: a 403 says, in the screen's place, "Your scopes include neither `<service>:read` nor
+  `<service>:admin`, one of which reading {what it reads} needs."
 - **Failed**: any other error, a 401 included (the `ApiClient` has already asked the host to sign on
   again), by its `message` from the body, with "Try again", which reads again.
   The screen keeps nothing from a reading before.
@@ -105,6 +108,7 @@ browsers, making a reading other than the stand-in's own in the browser from the
 4. Peers: a member with no route on a lane shows "no route".
 5. Partition: a minority says the node acts for nobody and lists the unreachable.
 6. Clock: a node that does not issue says why, with the bound.
-7. A person without `<service>:read` sees no Dannan section in the plugin's bar.
+7. Dannan's sections are in the plugin's bar for a person holding `<service>:read` or
+   `<service>:admin`, and for nobody else.
 
 The library's own tests cover each component alone, with a fake `ApiClient`, for every state above.
