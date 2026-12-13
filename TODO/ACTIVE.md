@@ -47,8 +47,17 @@ full). This repository owns the contract. Agreed with the coordinator, in this o
 the contract and seen red once, with an input read of the readers:
 
 1. (a) Done, 2026-12-13: `docs/admin-api.md`, with the stand-ins on it (see COMPLETED). Waiting on the
-   coordinator, who has the red run and the green one.
-2. (b) Pluggable sign-in. Each cluster in `config.json` has a `signIn` of kind `lugh` (issuer, clientId:
+   coordinator, who has the red run and the green one. Accepted by the coordinator 2026-12-13.
+2. (b) In progress. Tests are written, and the unit run went red (3 files: the token module was missing
+   and the registry refused `signIn`): `src/domain/registry.test.ts`, `src/signon/tokenSignIn.test.ts`,
+   the "given tokens by hand" block of `src/App.test.tsx`, and `spike/e2e/tokens.test.ts`. The e2e red
+   run is still to do. The stand-in stack takes `startStack(port, "token")` and `stack.mint(scopes, acr)`.
+   Still to write: the `signIn` field in `registry.ts`; `src/signon/tokenSignIn.ts`, a class holding
+   tokens per service with states none, held and dropped (with acr), `give` (RFC 6750 characters, an
+   optional `Bearer ` taken off), `drop`, `forget`, `accessToken`; a `tokens` map in `App`; the token form
+   and banner in `ServiceScreen`, with the plugin remounted after a re-give; "Forget tokens" in
+   `ConsoleBar`; `main.tsx`, `contentPolicy.ts`, and the docs (architecture, plugins, README config).
+   Pluggable sign-in, as agreed: Each cluster in `config.json` has a `signIn` of kind `lugh` (issuer, clientId:
    today's flow, moved) or kind `token`. The kinds are built into the console's bundle and never loaded
    from another origin, since sign-in sees every token. Under `token`, a token is asked for per service the
    first time its plugin needs one, held in memory only, dropped on a 401, and asked for again by
@@ -169,6 +178,11 @@ non-Tir systems. It administers nothing itself.
   and Dagda alone. Dagda gets no admin module; Dannan's state is shown by components in the library.
 - **Sign-in kinds are built into the console** (mine, agreed by the coordinator, 2026-12-13). Reason:
   sign-in sees every token, so it is never loaded from another origin.
+- **Under `token`, a re-given token remounts the plugin at the same address** (mine, 2026-12-13).
+  Reason: the request that was refused has failed on the plugin's screen, and a trip to Lugh reloads
+  the page too. The plugin stays drawn under the banner until then, so what is typed can be copied.
+- **A service with no scopes signs people on itself under either kind** (mine, 2026-12-13). Under
+  `token`, its scopes are what the pasted token should hold, and are shown as advice.
 - **The library's session writes the library's components; this one writes their contract and the
   console's tests** (agreed by the coordinator, 2026-12-13). Reason: no sibling edits.
 - **The service-side work is ordered by the coordinator** (the maintainer, 2026-12-10), not told to
