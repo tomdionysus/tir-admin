@@ -41,7 +41,36 @@ Lugh, and the example users and groups. Aonbharr's design covers what the build 
 Aonbharr writes when it can serve; nothing else waits on this session. The cluster's details are in the
 session's own notes.
 
-Next, in order:
+**In progress: the common shape of every admin API and plugin** (the coordinator's plan, under the
+maintainer's rulings of 2026-12-13: the coordinator's own tree, read in
+full). This repository owns the contract. Agreed with the coordinator, in this order, each step tested from
+the contract and seen red once, with an input read of the readers:
+
+1. (a) `docs/admin-api.md`, normative, with `docs/plugins.md` pointing to it. It covers `/api/v1`, then
+   `/health` (`{"status":"ok"}`) and `/ready` (`{"ready":bool,"why":string|null}`), both needing no
+   credential. Then the nested errors on Lugh's code table (`invalid`, `unauthorized`, `forbidden`,
+   `step_up_required`, `not_found`, `duplicate`, `changed` 412, `if_match_required` 428, `rate_limited`,
+   `busy`, `unavailable`, `timed_out`; a service's own as `<service>.<code>`), with `step_up_required` in
+   the body beside RFC 9470's challenge, which stays the signal. Then a strong ETag with `If-Match` required
+   on every change, `{items,next}` from `?cursor=&limit=` with a ceiling, CORS as now, `no-store`, bounded
+   bodies, `/api/v1/openapi.json`, and `whoami`, `cluster` and `node` with exact JSON. Scopes are named
+   `<service>:read`, `<service>:<area>.write` and `<service>:admin`, with 401 and `Bearer realm` for no
+   credential and 403 for a missing scope. The spike's stand-ins (`spike/servers/stack.ts`, whose paths
+   are `/api/...` today with codes `unauthorised`, `phr_required` and `changed_since`) move to this shape,
+   with `spike/service/screens.tsx` and `spike/e2e/console.test.ts` following. A test of the stand-ins
+   against the doc runs red on the old ones first. Send it to the coordinator green, with that red run.
+2. (b) Pluggable sign-in. Each cluster in `config.json` has a `signIn` of kind `lugh` (issuer, clientId:
+   today's flow, moved) or kind `token`. The kinds are built into the console's bundle and never loaded
+   from another origin, since sign-in sees every token. Under `token`, a token is asked for per service the
+   first time its plugin needs one, held in memory only, dropped on a 401, and asked for again by
+   `reauthenticate`. `PluginHost` is unchanged.
+3. (c) The Dannan route shapes under `/api/v1/dannan/` (membership, peers, transport, agreement, clock),
+   agreed with Dannan's session directly and written into `admin-api.md`. Then the contract of a shared
+   `Overview` (over `whoami`, `cluster`, `node`) and of the Dannan components (props, routes, states), with
+   the console's tests. The library's own session builds and tags them; the coordinator asks the
+   maintainer to start that session when this is ready. No sibling edits.
+
+Next, after that:
 
 1. A first real plugin against a real Lugh. The coordinator (the Lir Development Cluster session) says
    when there is one: after Lugh's 0.8.0 tag come its UI on the library and its plugin build, then
@@ -146,6 +175,13 @@ non-Tir systems. It administers nothing itself.
   by Lugh's sign-on alone, since that is what the integration is for. Example users hold limited roles.
 - **A test runs once** (the maintainer, 2026-12-11); the rule is in `CONTRIBUTING.md`. Reason: repeated
   runs are poor engineering; a fault is shown by a test that forces it.
+- **The common shape of admin APIs is this repository's contract** (the maintainer's rulings, 2026-12-13,
+  through the coordinator). Auth is always by plugin, and Lugh is one of them: any project runs on Dannan
+  and Dagda alone. Dagda gets no admin module; Dannan's state is shown by components in the library.
+- **Sign-in kinds are built into the console** (mine, agreed by the coordinator, 2026-12-13). Reason:
+  sign-in sees every token, so it is never loaded from another origin.
+- **The library's session writes the library's components; this one writes their contract and the
+  console's tests** (agreed by the coordinator, 2026-12-13). Reason: no sibling edits.
 - **The service-side work is ordered by the coordinator** (the maintainer, 2026-12-10), not told to
   each service from here.
 
