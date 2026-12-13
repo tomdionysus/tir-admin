@@ -22,7 +22,11 @@ as a plugin, a Lugh to sign on with and example users of differing roles. Where 
   `build/lugh-plugin/`: one module, 598 kB (142 kB gzipped), with its manifest.
 - With Aonbharr serving: the host name is put to the maintainer, Manannan's session makes the record, and
   this session adds a host route and backends to that node's HAProxy on the maintainer's yes, with an
-  armed revert and `haproxy -c` before a reload, and checks the forge still answers afterwards.
+  armed revert and `haproxy -c` before a reload, and checks the forge still answers afterwards. The
+  frontend is hybrid-only from its first day (`X25519MLKEM768` alone, TLS 1.3, `admin-api.md`'s TLS rule):
+  the node is reported to run HAProxy 3.0.11 on OpenSSL 3.5, so first, read-only, check that the binary
+  links OpenSSL 3.5's `libssl.so.3`, and after the reload that a hybrid-capable client negotiates
+  `X25519MLKEM768`; both go in the record. Other frontends' curves are not this session's.
 - Aonbharr's plugin builds (its `dashboard/`, branch `feature/single-page-app`, on the library at 0.1.6).
   Tried here 2026-12-13 from a copy in ignored `build/aonbharr-dashboard/` (script `build/try-aonbharr.ts`):
   it mounts in the built console under a token cluster and the real content policy, and asks `node`,
