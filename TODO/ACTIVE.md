@@ -245,6 +245,13 @@ configurable, and set so that no legitimate use meets them.
   until it is done; what that means is under "Before every release" in the same document.
 - Every commit on GitHub (`origin`) is backed up on the forge (`forge`), and branches merged and done
   with are removed from both. Part of every merge; the steps are the coordinator's.
+- Work continuously (the maintainer, 2026-12-13): while waiting for cluster cores, queue with
+  `claim-board wait` in the background, never poll, and take the next item that needs no cluster
+  (tests written ahead, docs, `LLMS.yaml`, reading for a cause, plan upkeep). No local builds or test
+  runs on the Mac: they go on a claimed cluster machine, released when the step ends. Waiting on a
+  session or the maintainer is the same: ask, then carry on. This project's gate (`npm run check`,
+  Playwright in three browsers) has so far run on the Mac; where it runs from now on is asked of
+  the coordinator.
 - Useful additions to its schema are suggested by message to the LLMS.yaml session, with a real
   example; until reviewed, a field of our own begins with `x-`.
 
