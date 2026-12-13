@@ -23,6 +23,8 @@ as a plugin, a Lugh to sign on with and example users of differing roles. Where 
 - With Aonbharr serving: the host name is put to the maintainer, Manannan's session makes the record, and
   this session adds a host route and backends to that node's HAProxy on the maintainer's yes, with an
   armed revert and `haproxy -c` before a reload, and checks the forge still answers afterwards.
+- Aonbharr builds its own plugin now, alongside its listeners (the maintainer, 2026-12-13); told the contract,
+  the library and the rules, and asked for its scopes. This session tries it in the console once it builds.
 - The example users: Lugh's rule that nobody reaches past what they hold means a directory manager cannot
   join the administrators' group, so all four may go live.
 
