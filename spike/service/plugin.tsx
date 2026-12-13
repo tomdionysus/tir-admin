@@ -24,8 +24,8 @@ const plugin: Plugin = {
 
 		const token = () => host.accessToken();
 		const api = new FixtureApi(browserFetch, browserTimer, host.apiBase, token);
-		api.onUnauthorised = acr => host.reauthenticate(acr);
-		const events = new BearerEvents(token, acr => host.reauthenticate(acr));
+		api.onUnauthorised = (acr, maxAge) => host.reauthenticate(acr, maxAge);
+		const events = new BearerEvents(token, (acr, maxAge) => host.reauthenticate(acr, maxAge));
 
 		const router = createBrowserRouter(screens(true, copyText), { basename: host.basePath });
 		const react = createRoot(root);

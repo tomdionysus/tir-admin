@@ -140,8 +140,9 @@ describe("a plugin", () => {
 		rig.show();
 		await waitFor(() => expect(rig.hosts).toHaveLength(1));
 		rig.clock.advance(30_000);
-		await act(async () => rig.hosts[0]?.reauthenticate());
+		await act(async () => rig.hosts[0]?.reauthenticate(undefined, 10));
 		expect(rig.navigation.left).toHaveLength(2);
+		expect(new URL(rig.navigation.left[1] ?? "").searchParams.get("max_age")).toBe("10");
 
 		act(() => rig.navigation.go("/"));
 		await act(async () => rig.hosts[0]?.reauthenticate());

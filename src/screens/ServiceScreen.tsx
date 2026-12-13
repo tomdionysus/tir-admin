@@ -38,9 +38,9 @@ function SignedOnService({ signOn, ...rest }: Common & { signOn: LughSignOn }) {
 				return state.phase === "out" ? undefined : { name: state.name };
 			},
 			accessToken: () => signOn.accessToken(service.scopes),
-			reauthenticate: acr => {
+			reauthenticate: (acr, maxAge) => {
 				const { pathname, search } = navigation.current();
-				return signOn.renew(pathname + search, acr);
+				return signOn.renew(pathname + search, acr, maxAge);
 			},
 		}),
 		[signOn, service, navigation],

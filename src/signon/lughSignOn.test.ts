@@ -35,6 +35,14 @@ describe("signing on", () => {
 		expect(url.searchParams.get("acr_values")).toBe(PHR);
 	});
 
+	it("asks Lugh for a sign-on as recent as it was told to, with or without an assurance", async () => {
+		const rig = signOnRig(PLACE);
+		await rig.signOn.begin(PLACE, undefined, 300);
+		const url = new URL(rig.navigation.left[0] ?? "");
+		expect(url.searchParams.get("max_age")).toBe("300");
+		expect(url.searchParams.has("acr_values")).toBe(false);
+	});
+
 	it.each([
 		["another state", (url: URL) => url.searchParams.set("state", "x"), "not the one this tab began"],
 		["another issuer", (url: URL) => url.searchParams.set("iss", "https://evil.test"), "another issuer"],
@@ -128,6 +136,15 @@ describe("a service that refuses its token", () => {
 		await expect(signOn.renew(PLACE, PHR)).rejects.toThrow("asks for a stronger sign-on");
 		await expect(signOn.renew(PLACE)).rejects.toThrow("does not accept the sign-on just made");
 		expect(navigation.left).toHaveLength(2);
+	});
+
+	it("for a more recent sign-on gets a trip only when the last one is older than asked", async () => {
+		const { clock, navigation, signOn } = await signedOn();
+		clock.advance(5_000);
+		await expect(signOn.renew(PLACE, undefined, 60)).rejects.toThrow("asks for a more recent sign-on");
+		expect(navigation.left).toHaveLength(1);
+		await signOn.renew(PLACE, undefined, 2);
+		expect(new URL(navigation.left.at(-1) ?? "").searchParams.get("max_age")).toBe("2");
 	});
 
 	it("refusing several at once still gets a sign-on that is accepted", async () => {

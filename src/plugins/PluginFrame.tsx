@@ -31,8 +31,9 @@ export type Credentials = {
 	// Who is signed on, when the sign-in knows.
 	account: () => { name: string } | undefined;
 	accessToken: () => Promise<string>;
-	// The service refused its token, asking for `acr` when it gave one.
-	reauthenticate: (acr?: string) => Promise<void>;
+	// The service refused its token, asking for `acr`, and a sign-on within `maxAge` seconds, when it
+	// gave them.
+	reauthenticate: (acr?: string, maxAge?: number) => Promise<void>;
 };
 
 const messageOf = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
@@ -62,11 +63,11 @@ export function PluginFrame({ navigation, loader, log, cluster, service, credent
 			cluster: { id: cluster.id, title: cluster.title },
 			...(account ? { account } : {}),
 			accessToken: () => (credentials ? credentials.accessToken() : Promise.reject(new Error("This service signs people on itself."))),
-			reauthenticate: acr => {
+			reauthenticate: (acr, maxAge) => {
 				// A refusal that arrives late must not take the person from where they went next.
 				if (!live) return;
 				if (!credentials) return fail(new Error("This service signs people on itself."));
-				credentials.reauthenticate(acr).catch(fail);
+				credentials.reauthenticate(acr, maxAge).catch(fail);
 			},
 			log: {
 				info: message => log.info(`${cluster.id}/${service.id}: ${message}`),

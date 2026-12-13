@@ -61,6 +61,12 @@ COMPLETED). Waiting on others:
   first; one test fault fixed since, it waited for the Overview's answer, not the bar's). Next: when the
   console's own release needs the library, ask the library's session for its version (the maintainer's
   and the coordinator's yes), move `package.json` to that tag, and merge the branch to `develop`.
+- A step-up's `max_age` (RFC 9470), on this branch with the library at ac0babe: the console sends it to
+  Lugh with `acr_values`, and a refusal asking for a sign-on more recent than one just made gets no
+  second trip. Three unit tests red first, then 94 unit passing. The full gate once: 34 of 35 e2e. "Opens
+  a row, asks before a change" timed out once on the keyboard path (Cancel not focused after Enter)
+  and passed in a single run of its file. An intermittent fault, cause not yet found, log in
+  `build/maxage-check.txt`; to be found, not rerun away.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 

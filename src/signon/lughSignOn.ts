@@ -91,8 +91,9 @@ export class LughSignOn {
 		return () => this.#listeners.delete(listener);
 	};
 
-	// Leaves for Lugh, to come back to `returnTo`.
-	async begin(returnTo: string, acr?: string): Promise<void> {
+	// Leaves for Lugh, to come back to `returnTo`, signed on at `acr` and within `maxAge` seconds when
+	// they are given (RFC 9470's `acr_values` and `max_age`).
+	async begin(returnTo: string, acr?: string, maxAge?: number): Promise<void> {
 		const { cluster, issuer, clientId, scopes } = this.#settings;
 		const random = (count: number) => base64url(this.#entropy.bytes(count));
 		const trip: Trip = { cluster, state: random(16), nonce: random(16), verifier: random(32), returnTo, ...(acr === undefined ? {} : { acr }) };
@@ -107,6 +108,7 @@ export class LughSignOn {
 			code_challenge_method: "S256",
 		});
 		if (acr !== undefined) query.set("acr_values", acr);
+		if (maxAge !== undefined) query.set("max_age", String(maxAge));
 		// Together, so that if two begin at once the trip remembered is the one that is made.
 		this.#trips.write(JSON.stringify(trip));
 		this.#navigation.leave(`${issuer}/oauth2/authorize?${query}`);
@@ -114,17 +116,21 @@ export class LughSignOn {
 
 	// As `begin`, for a service that refused its token. One that refuses a sign-on just made, and asks
 	// for no assurance but what that one asked for, would send the browser round for ever: that is an
-	// error, not another trip.
-	async renew(returnTo: string, acr?: string): Promise<void> {
+	// error, not another trip. Nor is one that asks for a sign-on more recent than one just made.
+	async renew(returnTo: string, acr?: string, maxAge?: number): Promise<void> {
 		const made = this.#made;
-		if (this.#state.phase === "on" && made && (acr === undefined || acr === made.acr) && this.#clock.now() - made.at < FUTILE_MS) {
+		const age = made ? this.#clock.now() - made.at : Infinity;
+		const recent = maxAge === undefined || age <= maxAge * 1000;
+		if (this.#state.phase === "on" && made && (acr === undefined || acr === made.acr) && recent && age < FUTILE_MS) {
 			throw new SignOnError(
-				acr === undefined
-					? "The service does not accept the sign-on just made."
-					: "The service asks for a stronger sign-on, and the one just made for it did not satisfy it.",
+				acr !== undefined
+					? "The service asks for a stronger sign-on, and the one just made for it did not satisfy it."
+					: maxAge !== undefined
+						? "The service asks for a more recent sign-on, and the one just made for it did not satisfy it."
+						: "The service does not accept the sign-on just made.",
 			);
 		}
-		await this.begin(returnTo, acr);
+		await this.begin(returnTo, acr, maxAge);
 	}
 
 	// Back from Lugh, with what it put in the address.

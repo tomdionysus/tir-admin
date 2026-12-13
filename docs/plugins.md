@@ -25,8 +25,8 @@ const plugin: Plugin = {
 		root.adoptedStyleSheets = [sheet];
 		const token = () => host.accessToken();
 		const api = new Api(browserFetch, browserTimer, host.apiBase, token);
-		api.onUnauthorised = acr => host.reauthenticate(acr);
-		const events = new BearerEvents(token, acr => host.reauthenticate(acr));
+		api.onUnauthorised = (acr, maxAge) => host.reauthenticate(acr, maxAge);
+		const events = new BearerEvents(token, (acr, maxAge) => host.reauthenticate(acr, maxAge));
 		const router = createBrowserRouter(screens(true), { basename: host.basePath });
 		const react = createRoot(root);
 		react.render(
@@ -58,13 +58,14 @@ contexts and do not know which they have.
   sign on to any other system as the standalone page does, the plugin holding that credential itself.
   An origin not listed is refused by the console's content policy, so a service tells the operator
   every origin its screens need.
-- On a 401, call `host.reauthenticate()`. Where the 401 asks for more assurance, call it with the
-  challenge's `acr_values` as they stand, which the library's client reads and hands to
-  `onUnauthorised`: the console passes them to Lugh unchanged. The page leaves and
+- On a 401, call `host.reauthenticate()`. Where the 401 asks for more assurance, or a more recent
+  sign-on, call it with the challenge's `acr_values` and `max_age` as they stand, which the library's
+  client reads and hands to `onUnauthorised`: the console passes them to Lugh unchanged. The page leaves and
   comes back to the same address, so what was typed is lost: where a change can be refused for want of
   assurance, offer a button that makes the call rather than making it at once. Several requests refused at once may each
   call it. Called again straight after a sign-on, for nothing that one did not ask for, it makes no
-  second trip: the console says so in place of the plugin. After the plugin is unmounted it does
+  second trip, nor when it asks for a sign-on more recent than one just made: the console says so in
+place of the plugin. After the plugin is unmounted it does
   nothing.
 - Draw the service's own sections, but not who is signed on or a way to sign out: the console's bar
   has those. The library's `AdminShell` does so when `embedded`, and fills the height it is given.
