@@ -61,6 +61,11 @@ COMPLETED). Waiting on others:
   first; one test fault fixed since, it waited for the Overview's answer, not the bar's). Next: when the
   console's own release needs the library, ask the library's session for its version (the maintainer's
   and the coordinator's yes), move `package.json` to that tag, and merge the branch to `develop`.
+- Waiting on the coordinator's word: removing the token sign-in (Decisions), then red first for the
+  registry refusing `"token"` and a service shown as a link to its standalone page, the removal, and
+  the gate in three browsers.
+- The branch also carries a step-up's `max_age` (with the library at ac0babe; see the branch's plan)
+  and one intermittent browser fault, still to be found.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
@@ -217,9 +222,11 @@ configurable, and set so that no legitimate use meets them.
 - **A service may name further origins its plugin reaches** (same; the registry's `reaches`). Reason:
   a plugin must do what its standalone page does, another domain's API or a non-Tir system included.
   They are spoken to and drawn from, and run no code: a plugin is built whole from its own origin.
-- **A pasted token is forgotten on reload** (kept, 2026-12-13): plugins share the console's origin, so
-  any storage would be every plugin's. A security choice, not a lower layer's limit; the coordinator
-  puts it to the maintainer, and it stays until he answers.
+- **No sign-in by pasting a token, anywhere** (the maintainer, 2026-12-13, relayed by the coordinator):
+  "You never sign in by pasting a token in a webpage - this is a hard rule everywhere for everything."
+  The console's token sign-in goes completely; it signs in through Lugh only. What it touches, and a
+  link to the standalone page for a service not yet on Lugh, went to the coordinator; nothing is
+  changed before its word.
 - **All planned work is in the version in work, 0.1.0** (the maintainer, 2026-12-13, relayed and
   corrected by the coordinator): only one minor is planned ahead; leaving something out is a descope,
   proposed to the coordinator with its reason. None is proposed.
