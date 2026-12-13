@@ -64,9 +64,12 @@ COMPLETED). Waiting on others:
   and the coordinator's yes), move `package.json` to that tag, and merge the branch to `develop`.
 - The branch also carries a step-up's `max_age` (with the library at ac0babe; see the branch's plan)
   and one intermittent browser fault: the dialog's keyboard path in `spike/e2e/console.test.ts`
-  ("opens a row, asks before a change", Cancel not focused after Enter). Next in hand: find its cause
-  and force it deterministically, then fix it; never rerun it to green. It did not appear in the
-  gates of 417703a.
+  ("opens a row, asks before a change", Cancel not focused after Enter). Not yet forced: absent from the
+  gates of 417703a, from 12 runs of the e2e project and from 6 of its file under full CPU load. The
+  log of the one failure kept only the test's name, so which wait timed out is not known; the
+  library's Confirm, DataTable and the stand-in Clients screen show no race. Next time a gate keeps
+  its whole output, and the failing step is read from it before anything else. It stays recorded,
+  never counted green.
 - The library's whole-list sort, filter and search (its develop at aa2e907, the find boxes and the
   State filter uncommitted until the maintainer agrees): rows kept while a read runs, `q` after a
   pause timed by an optional `TimerContext`, an `AbortSignal` passed to `load` and `ApiClient.read`.
