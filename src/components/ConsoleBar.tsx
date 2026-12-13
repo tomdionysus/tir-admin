@@ -10,15 +10,14 @@
 
 import { useSyncExternalStore } from "react";
 import { clusterPath, HOME, servicePath } from "../domain/place.ts";
-import type { Cluster, Service } from "../domain/registry.ts";
+import { type Cluster, isLinked, type Service } from "../domain/registry.ts";
 import type { Navigation } from "../ports/ports.ts";
 import type { LughSignOn } from "../signon/lughSignOn.ts";
-import type { TokenSignIn } from "../signon/tokenSignIn.ts";
 import { Link } from "./Link.tsx";
 
-type Props = { navigation: Navigation; cluster?: Cluster; service?: Service; signOn?: LughSignOn; tokens?: TokenSignIn };
+type Props = { navigation: Navigation; cluster?: Cluster; service?: Service; signOn?: LughSignOn };
 
-export function ConsoleBar({ navigation, cluster, service, signOn, tokens }: Props) {
+export function ConsoleBar({ navigation, cluster, service, signOn }: Props) {
 	return (
 		<header className="console-bar">
 			<Link navigation={navigation} to={HOME} className="console-name">
@@ -29,21 +28,20 @@ export function ConsoleBar({ navigation, cluster, service, signOn, tokens }: Pro
 					<Link navigation={navigation} to={clusterPath(cluster)} current={!service} className="console-cluster">
 						{cluster.title}
 					</Link>
-					{cluster.services.map(each => (
-						<Link key={each.id} navigation={navigation} to={servicePath(cluster, each)} current={each === service}>
-							{each.title}
-						</Link>
-					))}
+					{cluster.services.map(each =>
+						isLinked(each) ? (
+							<a key={each.id} href={each.standalone}>
+								{each.title}
+							</a>
+						) : (
+							<Link key={each.id} navigation={navigation} to={servicePath(cluster, each)} current={each === service}>
+								{each.title}
+							</Link>
+						),
+					)}
 				</nav>
 			)}
 			{signOn && <Account signOn={signOn} />}
-			{tokens && (
-				<div className="console-account">
-					<button type="button" className="btn" onClick={() => tokens.forget()}>
-						Forget tokens
-					</button>
-				</div>
-			)}
 		</header>
 	);
 }

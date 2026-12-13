@@ -12,11 +12,10 @@ import "@fontsource-variable/roboto";
 import { BrowserNavigation, consoleLog, FetchHttp, importModule, SessionTripStore, systemClock, webEntropy } from "./adapters/browser.ts";
 import { App } from "./App.tsx";
 import { Notice } from "./components/Notice.tsx";
-import { parseRegistry } from "./domain/registry.ts";
+import { parseRegistry, pluginServices } from "./domain/registry.ts";
 import { PluginLoader } from "./plugins/pluginLoader.ts";
 import { arrive } from "./signon/arrival.ts";
 import { LughSignOn } from "./signon/lughSignOn.ts";
-import { TokenSignIn } from "./signon/tokenSignIn.ts";
 import "tir-admin-ui/styles/reset.css";
 import "tir-admin-ui/styles/admin.css";
 import "./styles/console.css";
@@ -34,11 +33,10 @@ async function start() {
 	const registry = parseRegistry(config.body);
 
 	const signOns = new Map<string, LughSignOn>();
-	const tokens = new Map<string, TokenSignIn>();
-	for (const { id, signIn, services } of registry.clusters) {
-		if (signIn?.kind === "token") tokens.set(id, new TokenSignIn());
-		if (signIn?.kind !== "lugh") continue;
-		const scopes = [...new Set(services.flatMap(service => service.scopes))];
+	for (const cluster of registry.clusters) {
+		const { id, signIn } = cluster;
+		if (!signIn) continue;
+		const scopes = [...new Set(pluginServices(cluster).flatMap(service => service.scopes))];
 		const { issuer, clientId } = signIn;
 		signOns.set(id, new LughSignOn({ cluster: id, issuer, clientId, scopes }, http, navigation, trips, webEntropy, systemClock));
 	}
@@ -50,7 +48,6 @@ async function start() {
 			navigation={navigation}
 			loader={new PluginLoader(http, importModule)}
 			signOns={signOns}
-			tokens={tokens}
 			log={consoleLog}
 			version={__TIR_ADMIN_VERSION__}
 			arrival={arrival}

@@ -24,22 +24,22 @@ describe("the registry", () => {
 		expect(parseRegistry({ clusters: [cluster()] }).clusters[0]).toEqual(cluster());
 	});
 
-	it("takes a cluster whose services are given tokens by hand", () => {
-		const registry = parseRegistry({ clusters: [cluster({ signIn: { kind: "token" } })] });
-		expect(registry.clusters[0]?.signIn).toEqual({ kind: "token" });
-		expect(registry.clusters[0]?.services[0]?.scopes).toEqual(["lir:admin"]);
+	it("takes a service not yet on Lugh as a link to its own admin page", () => {
+		const linked = { id: "router", title: "Router", standalone: "https://router.test/admin" };
+		const registry = parseRegistry({ clusters: [{ id: "other", title: "Other", services: [linked] }] });
+		expect(registry.clusters[0]?.services[0]).toEqual(linked);
 	});
 
 	it("takes the further origins a service's plugin speaks to, and none when they are not written", () => {
 		const { reaches: _, ...plain } = service();
 		const registry = parseRegistry({ clusters: [cluster({ services: [plain, service({ id: "router", reaches: ["https://tenants.other.test"] })] })] });
-		expect(registry.clusters[0]?.services.map(each => each.reaches)).toEqual([[], ["https://tenants.other.test"]]);
+		expect(registry.clusters[0]?.services.map(each => ("reaches" in each ? each.reaches : undefined))).toEqual([[], ["https://tenants.other.test"]]);
 	});
 
 	it("takes a service that signs people on itself, in a cluster with no sign-in", () => {
 		const { scopes: _, ...plain } = service();
 		const registry = parseRegistry({ clusters: [{ id: "other", title: "Other", services: [plain] }] });
-		expect(registry.clusters[0]?.services[0]?.scopes).toEqual([]);
+		expect(registry.clusters[0]?.services[0]).toMatchObject({ scopes: [] });
 	});
 
 	it.each([
@@ -51,8 +51,11 @@ describe("the registry", () => {
 		["one service twice", { clusters: [cluster({ services: [service(), service()] })] }, 'names "lir" twice'],
 		["scopes without a sign-in", { clusters: [cluster({ signIn: undefined })] }, 'needs "signIn"'],
 		["the old place of Lugh's settings", { clusters: [cluster({ signIn: undefined, lugh: { issuer: "https://lugh.test", clientId: "c" } })] }, 'unknown field "lugh"'],
-		["a sign-in of no known kind", { clusters: [cluster({ signIn: { kind: "remote", entry: "https://x.test/signin.js" } })] }, 'clusters[0].signIn.kind must be "lugh" or "token"'],
-		["a token sign-in with settings", { clusters: [cluster({ signIn: { kind: "token", issuer: "https://lugh.test" } })] }, 'clusters[0].signIn has an unknown field "issuer"'],
+		["a sign-in of no known kind", { clusters: [cluster({ signIn: { kind: "remote", entry: "https://x.test/signin.js" } })] }, 'clusters[0].signIn.kind must be "lugh"'],
+		["a sign-in by pasted tokens", { clusters: [cluster({ signIn: { kind: "token" } })] }, 'clusters[0].signIn.kind must be "lugh"; nobody signs in by pasting a token'],
+		["a linked service that also has an origin", { clusters: [cluster({ services: [{ id: "r", title: "R", origin: "https://r.test", standalone: "https://r.test/admin" }] })] }, 'clusters[0].services[0] has an unknown field "origin"'],
+		["a linked service with scopes", { clusters: [cluster({ services: [{ id: "r", title: "R", standalone: "https://r.test/admin", scopes: ["r:read"] }] })] }, 'clusters[0].services[0] has an unknown field "scopes"'],
+		["a linked service over plain http", { clusters: [cluster({ services: [{ id: "r", title: "R", standalone: "http://r.test/admin" }] })] }, "services[0].standalone must be https"],
 		["a further origin with a path", { clusters: [cluster({ services: [service({ reaches: ["https://api.other.test/v1"] })] })] }, "services[0].reaches[0] must be an origin"],
 		["a further origin over plain http", { clusters: [cluster({ services: [service({ reaches: ["http://api.other.test"] })] })] }, "services[0].reaches[0] must be https"],
 		["an issuer with a trailing slash", { clusters: [cluster({ signIn: { kind: "lugh", issuer: "https://lugh.test/", clientId: "c" } })] }, 'must not end in "/"'],
@@ -85,9 +88,12 @@ it("lets the registry's origins and no others run code or be spoken to", () => {
 	expect(policy).toContain("default-src 'none';");
 });
 
-it("speaks to no issuer for a cluster given tokens by hand", () => {
-	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ signIn: { kind: "token" } })] }));
+it("speaks to no issuer for a cluster with no sign-on, and to no service it only links to", () => {
+	const { scopes: _, ...plain } = service();
+	const linked = { id: "router", title: "Router", standalone: "https://router.test/admin" };
+	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ signIn: undefined, services: [plain, linked] })] }));
 	expect(policy).toContain("connect-src 'self' https://lir.test;");
+	expect(policy).not.toContain("router.test");
 });
 
 it("lets a plugin speak to its service's further origins and draw from them, but run code only from its service", () => {

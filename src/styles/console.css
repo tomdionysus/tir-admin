@@ -19,8 +19,7 @@
 .home,
 .console-notice,
 .waiting,
-.ended,
-.token-ask {
+.ended {
 	font-size: 14px;
 	line-height: 1.45;
 }
@@ -160,31 +159,4 @@ strong {
 	padding: 8px var(--gap);
 	border-bottom: 1px solid var(--warn);
 	background: var(--surface-raised);
-}
-
-/* A token asked for by hand: before the plugin, or in the banner above it. */
-.token-ask {
-	padding: 24px;
-}
-
-.token-form {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: end;
-	gap: 8px 12px;
-	max-width: 48rem;
-}
-
-.token-form label {
-	display: flex;
-	flex: 1 1 20rem;
-	flex-direction: column;
-	gap: 4px;
-}
-
-.token-form .hint,
-.token-form [role="alert"] {
-	flex-basis: 100%;
-	margin: 0;
-	color: var(--text-muted);
 }

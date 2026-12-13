@@ -109,15 +109,14 @@ export type Stack = {
 	console: string;
 	lugh: FakeLugh;
 	services: [string, string];
-	// A token as Lugh gives one, for `scopes`, at `acr` when given: what a person would paste.
+	// A token as Lugh gives one, for `scopes`, at `acr` when given: what a program holds when it asks a
+	// service's API itself. Never pasted into the console, which signs on through Lugh alone.
 	mint(scopes: string[], acr?: string): string;
 	stop(): Promise<void>;
 };
 
-// `port` is the console's; 0 takes any. The others always take any. `signIn` is the kind the
-// cluster's config names: under "token" the same Lugh still makes the tokens, but the console is
-// not told of it, and a person pastes them.
-export async function startStack(port: number, signIn: "lugh" | "token" = "lugh"): Promise<Stack> {
+// `port` is the console's; 0 takes any. The others always take any.
+export async function startStack(port: number): Promise<Stack> {
 	let config: unknown;
 	let policy = "";
 	const front = await listen(port, (_, response, url) => {
@@ -292,7 +291,7 @@ export async function startStack(port: number, signIn: "lugh" | "token" = "lugh"
 			{
 				id: "local",
 				title: "This machine",
-				signIn: signIn === "lugh" ? { kind: "lugh", issuer: signOn.origin, clientId: "tir-admin" } : { kind: "token" },
+				signIn: { kind: "lugh", issuer: signOn.origin, clientId: "tir-admin" },
 				services: [first, second].map(({ origin }, index) => {
 					const { id, title } = FIXTURES[index] as Fixture;
 					return { id, title, origin, scopes: [`${id}:admin`] };

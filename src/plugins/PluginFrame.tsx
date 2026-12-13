@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { Notice } from "../components/Notice.tsx";
 import type { PluginHost } from "tir-admin-ui/contract";
 import { servicePath } from "../domain/place.ts";
-import type { Cluster, Service } from "../domain/registry.ts";
+import type { Cluster, PluginService } from "../domain/registry.ts";
 import type { Log, Navigation } from "../ports/ports.ts";
 import type { PluginLoader } from "./pluginLoader.ts";
 
@@ -21,7 +21,7 @@ type Props = {
 	loader: PluginLoader;
 	log: Log;
 	cluster: Cluster;
-	service: Service;
+	service: PluginService;
 	// Absent for a service that signs people on itself.
 	credentials?: Credentials;
 };
