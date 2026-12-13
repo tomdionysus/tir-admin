@@ -65,15 +65,13 @@ COMPLETED). Waiting on others:
 - A step-up's `max_age` (RFC 9470), on this branch with the library at ac0babe: the console sends it to
   Lugh with `acr_values`, and a refusal asking for a sign-on more recent than one just made gets no
   second trip. Three unit tests red first, then 94 unit passing; the full gate once, 34 of 35 e2e.
-- One intermittent browser fault: the dialog's keyboard path in `spike/e2e/console.test.ts` ("opens a
-  row, asks before a change", Cancel not focused after Enter), seen once in `build/maxage-check.txt`.
-  Not yet forced: absent from the gates of 417703a, from 12 runs of the e2e project and from 6 of its
-  file under full CPU load. That log kept only the test's name, so which wait timed out is not known;
-  the library's Confirm, DataTable and the stand-in Clients screen show no race. The coordinator's
-  correction (2026-12-13): repeated runs prove nothing and are not to be made. Next: read the
-  keyboard path (focus on open, the keydown handlers, any timer or animation between open and the
-  first key), work out which ordering would lose the key, and force it in a test, red first; if no
-  ordering can fail, report what was read. It stays recorded, never counted green.
+- The dialog keyboard fault, found by reading and forced (the test "opens a confirmation asked for
+  again before the last one's close was told", red once, kept as `it.fails`): Escape shuts a dialog
+  at once and queues its `close` event; `getByRole` leaves out the closed dialog still mounted, so the
+  test's wait for it to go can end before that event, and the next Enter asks again in between. The
+  library's `useConfirm` keeps the same `Confirm` for the new ask (not shown again) and the late close
+  cancels it. The fix is the library's (a fresh `Confirm` for each ask); told to it. When it gives a
+  SHA: install it, make the test a plain `it`, gate once.
 - The whole-list sort, filter and search, on this branch with the library at 9710dd7 (its develop;
   install it with `npm install --no-save github:tomdionysus/tir-admin-ui#9710dd7`, never committed).
   The stand-in's members, peers and clients answer `sort`, `filter[...]` and `q` by the contract

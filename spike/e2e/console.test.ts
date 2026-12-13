@@ -148,6 +148,36 @@ function focusedPart() {
 	return at.closest("dialog") ? "dialog" : "behind";
 }
 
+// A dialog closed by Escape is shut at once, and told of it ("close") by a task the browser queues.
+// Asked again before that task, the confirmation must still open, and stay open after it. The cause of
+// the keyboard fault once seen below: getByRole leaves out the closed dialog still in the page, so a
+// wait for it to go ends before that task, and the next Enter asks again in between. The library's
+// useConfirm keeps the same Confirm for the new ask, which is not shown again, and the late close
+// cancels it. Expected to fail until the library's fix; then this becomes a plain it.
+it.fails("opens a confirmation asked for again before the last one's close was told", async () => {
+	await page.goto(`${stack.console}/c/local/lir/clients`);
+	await page.getByRole("row", { name: "Meter" }).click();
+	const button = page.getByRole("button", { name: "New secret" });
+	await button.click();
+	await page.locator("button:focus", { hasText: "Cancel" }).waitFor();
+
+	await page.evaluate(async () => {
+		const all = (root: Document | ShadowRoot): Element[] => [...root.querySelectorAll("*")].flatMap(each => [each, ...(each.shadowRoot ? all(each.shadowRoot) : [])]);
+		const dialog = all(document).find(each => each instanceof HTMLDialogElement) as HTMLDialogElement;
+		const again = all(document).find(each => each.textContent === "New secret" && each instanceof HTMLButtonElement) as HTMLButtonElement;
+		const told = new Promise<void>(resolve => dialog.addEventListener("close", () => resolve(), { once: true }));
+		// As Escape does: shut now, told later; and the person asks again in between.
+		dialog.close();
+		again.click();
+		await told;
+		// What the close set going in React has been drawn.
+		await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve)));
+	});
+
+	expect(await page.getByRole("dialog", { name: "Replace the secret" }).isVisible()).toBe(true);
+	await page.locator("button:focus", { hasText: "Cancel" }).waitFor();
+});
+
 it.each([
 	["in the console", () => `${stack.console}/c/local/lir/clients`],
 	["standalone", () => `${stack.services[0]}/clients`],
