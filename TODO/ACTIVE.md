@@ -57,9 +57,13 @@ COMPLETED). Waiting on others:
 
 - The library's session (live again on the maintainer's word, 2026-12-13, and asked for the work the
   same day): builds `Overview` and the Dannan screens to `docs/components.md`, bringing disagreements
-  here, and hands over a commit to try. Its tag waits on the maintainer's and the coordinator's yes. Then
-  this session moves the console and the stand-in plugin to it and writes the seven console tests in
-  `components.md`, red first.
+  here, and hands over a commit to try. Its tag waits on the maintainer's and the coordinator's yes.
+  Tried 2026-12-13 from its pack (installed with `--no-save`, never committed) on branch
+  `feature/shared-screens` (ac67ca1, both remotes): the stand-in draws the screens, and
+  `spike/e2e/shared.test.ts` went 9 red, then 8 of 9 green in Chromium. Waiting on the library for two
+  fixes: a section reachable by read or admin (the one red case, `lir:admin`), and `format.ts`, which
+  fails the console's `noUncheckedIndexedAccess`. Then the full gate in three browsers, and on the tag,
+  `package.json` moves to it and the branch merges to `develop`.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
