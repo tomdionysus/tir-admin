@@ -61,7 +61,7 @@ their current release. The coordinator collects the answers:
 | Ilmarinen | In. After its 0.1.1 is deployed; the administrator's screens only, the forge's pages stay standalone |
 | Lir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Louhi | In. Its dashboard is designed, not begun, and will be built on the library. Waits for Dannan 0.16.0 |
-| Manannan | In. Its planned dashboard will be a plugin from the start. Paused; waits for Dannan 0.16.0, which it takes after Dagda 0.10.0 |
+| Manannan | In. Its planned dashboard will be a plugin from the start. Paused; waits for Dannan 0.16.0, which it takes after Dagda 0.10.0. Asked by the maintainer to integrate (2026-12-13); told to move its admin API to Lugh tokens with scopes and CORS, starting with its key-roll routes |
 | Kvasir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Aonbharr | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Mimir | Asked by the maintainer to integrate (2026-12-13); told it needs an HTTP admin API with Lugh tokens, scopes and CORS, and its own plugin. After its 0.2.3; new features from 0.2.4 |
