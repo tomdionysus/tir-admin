@@ -62,10 +62,20 @@ COMPLETED). Waiting on others:
   first; one test fault fixed since, it waited for the Overview's answer, not the bar's). Next: when the
   console's own release needs the library, ask the library's session for its version (the maintainer's
   and the coordinator's yes), move `package.json` to that tag, and merge the branch to `develop`.
-- The token sign-in is removed on `develop` (Decisions), and merged into the branch, where the
-  shared-screens tests move to the stand-in Lugh.
 - The branch also carries a step-up's `max_age` (with the library at ac0babe; see the branch's plan)
-  and one intermittent browser fault, still to be found.
+  and one intermittent browser fault: the dialog's keyboard path in `spike/e2e/console.test.ts`
+  ("opens a row, asks before a change", Cancel not focused after Enter). Next in hand: find its cause
+  and force it deterministically, then fix it; never rerun it to green. It did not appear in the
+  gates of 417703a.
+- The library's whole-list sort, filter and search (its develop at aa2e907, the find boxes and the
+  State filter uncommitted until the maintainer agrees): rows kept while a read runs, `q` after a
+  pause timed by an optional `TimerContext`, an `AbortSignal` passed to `load` and `ApiClient.read`.
+  When it gives a SHA: wire `TimerContext` in the stand-in plugin's root, make the stand-in's members
+  and peers honour `sort`, `filter[state]` and `q`, and test the order state,id, a search, the filter
+  and an aborted stale read, red first; add the signal to `components.md`.
+- `LLMS.yaml` (the coordinator, from the maintainer): bring it current with today's changes (the list
+  query, the bounds as settings, `reaches`, `standalone`, no pasted tokens, `max_age`), to the format
+  of the LLMS.yaml session's specification. Other repositories' `LLMS.yaml` may be read, never edited.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
