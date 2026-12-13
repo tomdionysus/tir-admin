@@ -26,7 +26,7 @@ export async function buildConsole() {
 }
 
 export async function buildFixture(fixture: Fixture) {
-	const { title, version, accent } = fixture;
+	const { id, title, version, accent } = fixture;
 	for (const entry of ["plugin", "main"]) {
 		await build({
 			configFile: false,
@@ -34,7 +34,7 @@ export async function buildFixture(fixture: Fixture) {
 			logLevel: "warn",
 			plugins: [react()],
 			define: {
-				__FIXTURE__: JSON.stringify({ title, version, accent }),
+				__FIXTURE__: JSON.stringify({ id, title, version, accent }),
 				// A library build leaves this for an importer to settle, and here there is none.
 				"process.env.NODE_ENV": JSON.stringify("production"),
 			},

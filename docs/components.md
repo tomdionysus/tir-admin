@@ -37,7 +37,8 @@ const sections = [{ to: "", label: "Overview" }, ...dannanSections("lir"), /* it
   again), by its `message` from the body, with "Try again", which reads again.
   The screen keeps nothing from a reading before.
 - An answer that is not the shape below is a failure, saying which field: the screens read the JSON
-  strictly, an unknown field excepted (a newer service may add one).
+  strictly, an unknown field excepted (a newer service may add one). A known field holding a value of
+  the right type that this page does not list (a new state, say) is drawn plain, not refused.
 - Every value from the service is text in the page, never markup; an address or id has a copy button
   when `copy` is given.
 
@@ -93,9 +94,10 @@ bound in `bad`; and the three counters, plainly, under "Counters".
 ## The tests that hold them to this
 
 The console's tests serve these routes from the stand-in services (`spike/servers/stack.ts`), from the
-shapes in admin-api.md, and check them there (`spike/e2e/apiShape.test.ts`). Once the library is tagged
-with these screens, the stand-in plugin draws them, and the console's end-to-end tests read each
-screen's states in all three browsers:
+shapes in admin-api.md, and check them there (`spike/e2e/apiShape.test.ts`). The stand-in plugin draws
+the Overview at `status` and the Dannan screens at their paths, its sections passed through `visible()`
+with the scopes `whoami` answers, and `spike/e2e/shared.test.ts` reads each screen's states in all three
+browsers, making a reading other than the stand-in's own in the browser from the service's real answer:
 
 1. Overview: you, this node and the cluster are shown; a failing cluster leaves the other two drawn.
 2. A 403 names the scope; a 500 shows its message and "Try again" reads again.

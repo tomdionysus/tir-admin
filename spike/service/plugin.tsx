@@ -9,7 +9,7 @@
 
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
-import { ApiContext, BearerEvents, browserFetch, browserTimer, EventsContext } from "tir-admin-ui";
+import { ApiContext, BearerEvents, browserFetch, browserTimer, copyText, EventsContext } from "tir-admin-ui";
 import type { Plugin } from "tir-admin-ui/contract";
 import library from "tir-admin-ui/styles/all.css?inline";
 import { FIXTURE, FixtureApi, screens } from "./screens.tsx";
@@ -27,7 +27,7 @@ const plugin: Plugin = {
 		api.onUnauthorised = acr => host.reauthenticate(acr);
 		const events = new BearerEvents(token, acr => host.reauthenticate(acr));
 
-		const router = createBrowserRouter(screens(true), { basename: host.basePath });
+		const router = createBrowserRouter(screens(true, copyText), { basename: host.basePath });
 		const react = createRoot(root);
 		react.render(
 			<ApiContext value={api}>

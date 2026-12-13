@@ -7,19 +7,21 @@
 
 // A service's admin screens, as a service would write them: one route table, which asks the library's
 // contexts for its service and so does not know how it is reached. `embedded` only tells the shell
-// which of its parts the console already draws.
+// which of its parts the console already draws; `copy` is the root's way to the clipboard. The
+// library's shared screens, the Overview and Dannan's, sit beside its own.
 
 import { useState } from "react";
 import { Link, Outlet, type RouteObject, useParams, useSearchParams } from "react-router";
-import { AdminShell, ApiClient, DataTable, errorOf, Messages, SecretOnce, useAct, useApi, useConfirm, useEvents, useLoad } from "tir-admin-ui";
+import { AdminShell, ApiClient, type Copy, DataTable, dannanRoutes, dannanSections, errorOf, Messages, Overview as SharedOverview, SecretOnce, useAct, useApi, useConfirm, useEvents, useLoad, visible } from "tir-admin-ui";
 
-declare const __FIXTURE__: { title: string; version: string; accent: string };
+declare const __FIXTURE__: { id: string; title: string; version: string; accent: string };
 export const FIXTURE = __FIXTURE__;
 
 type Client = { id: string; name: string };
 
 export class FixtureApi extends ApiClient {
 	ask = async (path: string) => (await this.send<unknown>("GET", path)).value;
+	scopes = async () => (await this.send<{ scopes: string[] }>("GET", "/api/v1/whoami")).value.scopes;
 	note = () => this.send<{ text: string }>("GET", "/api/v1/note");
 	setNote = (text: string, etag: string) => this.change("PUT", "/api/v1/note", { text }, etag);
 	addToNote = (more: string, etag: string) => this.change("PATCH", "/api/v1/note", { more }, etag);
@@ -35,11 +37,18 @@ const SECTIONS = [
 	{ to: "/note", label: "Note" },
 	{ to: "/clients", label: "Clients" },
 	{ to: "/secrets", label: "Secrets" },
+	{ to: "/status", label: "Status" },
+	...dannanSections(FIXTURE.id).map(section => ({ ...section, to: `/${section.to}` })),
 ];
 
+// The sections shown are those the person's scopes reach, as the service says them; none that need a
+// scope until it has answered.
 function Layout({ embedded }: { embedded: boolean }) {
+	const api = useApi<FixtureApi>();
+	const { value } = useLoad(() => api.scopes(), [api]);
+	const scopes = value ?? [];
 	return (
-		<AdminShell embedded={embedded} brand={FIXTURE.title} sections={SECTIONS} scopes={[]} account={{ name: "Standalone" }}>
+		<AdminShell embedded={embedded} brand={FIXTURE.title} sections={visible(SECTIONS, scopes)} scopes={scopes} account={{ name: "Standalone" }}>
 			<Outlet />
 		</AdminShell>
 	);
@@ -139,7 +148,7 @@ function Clients() {
 	);
 }
 
-export function screens(embedded: boolean): RouteObject[] {
+export function screens(embedded: boolean, copy: Copy): RouteObject[] {
 	return [
 		{
 			element: <Layout embedded={embedded} />,
@@ -148,6 +157,8 @@ export function screens(embedded: boolean): RouteObject[] {
 				{ path: "items/:id", element: <Item /> },
 				{ path: "note", element: <Note /> },
 				{ path: "clients", element: <Clients /> },
+				{ path: "status", element: <SharedOverview service={FIXTURE.id} copy={copy} dannan /> },
+				...dannanRoutes(FIXTURE.id, { copy }),
 				{
 					path: "secrets",
 					element: (
