@@ -88,6 +88,18 @@ A list bounded by its design (a cluster's members) may answer `{"items":[...],"n
 - A body that is not understood is refused, not partly applied: unknown fields are `400 invalid`.
 - `GET /api/v1/openapi.json` (scope `<service>:read`) describes the service's API, its own routes and these.
 
+## TLS
+
+The admin listener is reached by browsers, which the stack does not control, so its TLS is the one
+place classical crypto is allowed, and only where browsers leave no choice:
+
+- Key exchange is the hybrid `X25519MLKEM768` alone: no classical group is offered. Browsers offer it.
+- The certificate is ECDSA (P-256 or P-384), never RSA, with no RSA certificate anywhere in the chain
+  served. This is a named relaxation of the post-quantum rule, because browsers do not yet accept ML-DSA
+  certificates. It warns where it is configured, and it is retired, the certificate moving to ML-DSA,
+  once the browsers the console supports accept one.
+- TLS 1.3 only.
+
 ## CORS
 
 The console runs on another origin, so the API, the manifest and the module answer it. The allowed origins

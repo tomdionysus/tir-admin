@@ -172,6 +172,10 @@ non-Tir systems. It administers nothing itself.
   `components.md`). Reason: the plugin's router places them, and `visible()` already hides by scope.
 - **A read scope reaches what every service answers; admin gives it too** (mine, 2026-12-13, the
   stand-ins). Reason: admin-api.md has every such route need `<service>:read`.
+- **Post-quantum: the admin listener is hybrid-only, its ECDSA certificate a named relaxation** (the
+  maintainer's direction of 2026-12-13, relayed by the coordinator; in `admin-api.md`). Reason: browsers
+  offer `X25519MLKEM768` but accept no ML-DSA certificate yet. The console's own code has no asymmetric
+  crypto (SHA-256 for PKCE, random bytes), so nothing else here moves.
 - **Sign-in kinds are built into the console** (mine, agreed by the coordinator, 2026-12-13). Reason:
   sign-in sees every token, so it is never loaded from another origin.
 - **Under `token`, a re-given token remounts the plugin at the same address** (mine, 2026-12-13).
