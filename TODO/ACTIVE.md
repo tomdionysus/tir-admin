@@ -55,17 +55,13 @@ the coordinator's own tree): steps (a) `admin-api.md`, (b) sign-in kinds
 and (c) the Dannan routes and the shared screens' contract (`components.md`) are done and accepted (see
 COMPLETED). Waiting on others:
 
-- The library's session (live again on the maintainer's word, 2026-12-13, and asked for the work the
-  same day): builds `Overview` and the Dannan screens to `docs/components.md`, bringing disagreements
-  here, and hands over a commit to try. Its tag waits on the maintainer's and the coordinator's yes.
-  Tried 2026-12-13 from its pack (installed with `--no-save`, never committed) on branch
-  `feature/shared-screens` (ac67ca1, both remotes): the stand-in draws the screens, and
-  `spike/e2e/shared.test.ts` went 9 red, then 8 of 9 green in Chromium; the library then took a list of
-  scopes in a `Section` and fixed a line the console's stricter typecheck refused (b6a70db, untagged).
-  On b6a70db, installed `--no-save`: `npm run check` 88 unit and 35 e2e, Firefox 35 and WebKit 35 after
-  one test fault was fixed (it waited for the Overview's answer, not the bar's). The library's version
-  waits until the console's own release needs it (the coordinator); then `package.json` moves to the
-  tag and the branch merges to `develop`.
+- The library's shared screens: built by its session to `components.md`, at b6a70db on its `develop`,
+  untagged. Here, branch `feature/shared-screens` (both remotes) draws them in the stand-in plugin and
+  tests them in `spike/e2e/shared.test.ts`, the library installed with `--no-save`, never committed.
+  Gate on b6a70db: `npm run check` 88 unit and 35 e2e; Firefox 35, WebKit 35 (the new tests 9 red
+  first; one test fault fixed since, it waited for the Overview's answer, not the bar's). Next: when the
+  console's own release needs the library, ask the library's session for its version (the maintainer's
+  and the coordinator's yes), move `package.json` to that tag, and merge the branch to `develop`.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
@@ -198,6 +194,11 @@ non-Tir systems. It administers nothing itself.
   2026-12-13, in `components.md`): `dannanRoutes("lir", { copy })`, `<Overview service="lir" copy />`.
   Reason: the cluster's `id` is not the service's name, which a 403 must name, and the clipboard is
   reached only through the plugin's root. A 401 shows as failed; members sort within the page shown.
+- **A section's scope may be a list, any one of which will do** (agreed with the library's session,
+  2026-12-13; `components.md`). Reason: a reading takes `<service>:read` or `<service>:admin`, and a
+  person holding only admin must still see Dannan's sections.
+- **Only the version in work has a number** (the maintainer, 2026-12-13): the rest is unnumbered
+  backlog, joining whichever minor is in work. Nothing here was numbered ahead.
 - **Sign-in kinds are built into the console** (mine, agreed by the coordinator, 2026-12-13). Reason:
   sign-in sees every token, so it is never loaded from another origin.
 - **Under `token`, a re-given token remounts the plugin at the same address** (mine, 2026-12-13).
