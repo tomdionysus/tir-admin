@@ -72,7 +72,7 @@ it("signs on and opens a deep address, then follows the plugin's own navigation"
 	expect(await consoleBar().innerText()).toContain("Ada");
 
 	await page.getByRole("link", { name: "Back to the overview" }).click();
-	await page.getByText('{"by":"bearer","scopes":["lir:admin"],"path":"/api/whoami"}').waitFor();
+	await page.getByText('{"subject":"person-1","name":"Ada","scopes":["lir:admin"]}').waitFor();
 	expect(page.url()).toBe(`${stack.console}/c/local/lir`);
 	await page.goBack();
 	await page.getByRole("heading", { name: "Item 7 by name" }).waitFor();
@@ -227,14 +227,14 @@ it("says so, and makes no second trip, when a service refuses the sign-on just m
 it("steps up when a service asks for more assurance, and comes back to the same screen", async () => {
 	await page.goto(`${stack.console}/c/local/lir`);
 	await page.getByRole("link", { name: "Secrets" }).click();
-	await page.getByText('"path":"/api/secrets"').waitFor();
+	await page.getByText('{"secrets":["s-1"]}').waitFor();
 	expect(page.url()).toBe(`${stack.console}/c/local/lir/secrets`);
 	expect(requested.filter(url => new URL(url).searchParams.get("acr_values") === "urn:lugh:acr:phr")).toHaveLength(1);
 });
 
 it("keeps no token where another page could find it, and signs out at Lugh", async () => {
 	await page.goto(`${stack.console}/c/local/lir`);
-	await page.getByText('"by":"bearer"').waitFor();
+	await page.getByText('"subject":"person-1"').waitFor();
 	expect(await page.evaluate(() => [sessionStorage.length, localStorage.length])).toEqual([0, 0]);
 	await page.getByRole("button", { name: "Sign out" }).click();
 	await page.waitForURL(`${stack.console}/`);
@@ -253,7 +253,7 @@ it("runs the same screens standalone, with the service's own cookie", async () =
 	await page.goto(`${stack.services[0]}/items/7?sort=name`);
 	await page.getByRole("heading", { name: "Item 7 by name" }).waitFor();
 	await page.getByRole("link", { name: "Overview", exact: true }).click();
-	await page.getByText('"by":"cookie"').waitFor();
+	await page.getByText('"subject":"standalone"').waitFor();
 	await page.getByText("Events up, 2 heard").waitFor();
 	expect(await heading().evaluate(element => getComputedStyle(element).color)).toBe(FIXTURES[0].accent);
 	expect(await page.locator(".brand-name").count()).toBe(1);

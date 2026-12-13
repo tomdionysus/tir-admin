@@ -93,24 +93,11 @@ The service serves `/.well-known/tir-admin.json`:
 `entry` is on the same origin. A contract the console does not follow is refused, and the message
 says which side needs the upgrade.
 
-The manifest, the module and the API need `Access-Control-Allow-Origin` with the console's origin, and
-`Vary: Origin`. The API also needs:
-
-- the preflight answered without a token, which it does not carry;
-- `Access-Control-Allow-Headers: Authorization, Content-Type, If-Match`;
-- `Access-Control-Allow-Methods` with every method it uses;
-- `Access-Control-Expose-Headers: ETag, WWW-Authenticate`: without the first nothing versioned can be
-  changed, and without the second a request for more assurance looks like a plain 401;
-- `Access-Control-Allow-Origin` on its errors and event streams too, or the plugin cannot see a 401.
-
-The API must require its own scope in the token on every route, those about the caller's own account
-included, and refuse a token without it. The audience is not enough: every token Lugh gives the
-console names the audiences of all its services.
-
-A token good but for its assurance is answered as RFC 9470 says: a 401 with
-`WWW-Authenticate: Bearer error="insufficient_user_authentication", acr_values="urn:lugh:acr:phr"`.
-
-No cookies are sent, so `Access-Control-Allow-Credentials` is not needed.
+The manifest, the module and the API answer the console's origin, and the API is shaped as every
+service's is: its paths, errors, scopes, versioned changes, pages and CORS are in
+[admin-api.md](admin-api.md), which is normative. In short, the API requires its own scope on every route
+(the audience is not enough), answers a token too weak for a route as RFC 9470 says, and allows the
+console's origin on its errors and event streams too, or the plugin cannot see a 401.
 
 ## At Lugh
 

@@ -55,9 +55,33 @@ function json(response: ServerResponse, status: number, body: unknown) {
 	response.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
 }
 
-// An error as the stack's APIs answer it.
+// An error as docs/admin-api.md has every API answer it.
 function refuse(response: ServerResponse, status: number, code: string) {
 	json(response, status, { error: { code, message: code } });
+}
+
+// The most a request body may be, and a page of a list may hold.
+const BODY_LIMIT = 64 * 1024;
+const PAGE_CEILING = 1000;
+
+// A request's body, or undefined when it is larger than BODY_LIMIT.
+async function readBody(request: IncomingMessage): Promise<string | undefined> {
+	let body = "";
+	for await (const chunk of request) {
+		body += String(chunk);
+		if (body.length > BODY_LIMIT) return undefined;
+	}
+	return body;
+}
+
+// The text as a JSON object, or null when it is not one.
+function parseObject(text: string): Record<string, unknown> | null {
+	try {
+		const value: unknown = JSON.parse(text);
+		return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+	} catch {
+		return null;
+	}
 }
 
 function file(response: ServerResponse, path: string) {
@@ -127,50 +151,99 @@ export async function startStack(port: number): Promise<Stack> {
 
 	const service = (fixture: Fixture): Handler => {
 		const note = { text: "first", version: 1 };
+		const clients = [
+			{ id: "a", name: "Pump" },
+			{ id: "b", name: "Meter" },
+		];
+		const started = Date.now();
 		return async (request, response, url) => {
-			if (url.pathname === MANIFEST_PATH || url.pathname === "/plugin.js" || url.pathname.startsWith("/api/")) {
+			const api = url.pathname.startsWith("/api/");
+			if (url.pathname === MANIFEST_PATH || url.pathname === "/plugin.js" || api) {
 				if (allowConsole(request, response, front.origin)) return;
 			}
+			if (api || url.pathname === "/health" || url.pathname === "/ready") response.setHeader("Cache-Control", "no-store");
+			if (url.pathname === "/health") return json(response, 200, { status: "ok" });
+			if (url.pathname === "/ready") return json(response, 200, { ready: true, why: null });
 			if (url.pathname === MANIFEST_PATH) return json(response, 200, { contract: CONTRACT, version: fixture.version, entry: "/plugin.js" });
-			if (url.pathname.startsWith("/api/")) {
-				const token = request.headers.authorization?.replace(/^Bearer /, "");
-				const access = token === undefined ? undefined : known.introspect(token);
-				const standalone = request.headers.cookie?.includes(`${fixture.id}=standalone`);
-				if (!standalone && !access?.scopes.includes(`${fixture.id}:admin`)) return refuse(response, 401, "unauthorised");
-				// Refuses whatever sign-on it is given, as a service set up wrongly would.
-				if (url.pathname === "/api/refused") return refuse(response, 401, "unauthorised");
-				if (url.pathname === "/api/secrets" && !standalone && access?.acr !== PHR) {
-					response.setHeader("WWW-Authenticate", `Bearer error="insufficient_user_authentication", acr_values="${PHR}"`);
-					return refuse(response, 401, "phr_required");
-				}
-				if (url.pathname === "/api/events") {
-					response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
-					return void response.write('data: {"count":1}\n\ndata: {"count":2}\n\n');
-				}
-				if (url.pathname === "/api/note") {
-					if (request.method !== "GET") {
-						if (request.headers["if-match"] !== `"${note.version}"`) return refuse(response, 412, "changed_since");
-						let body = "";
-						for await (const chunk of request) body += String(chunk);
-						if (request.method === "PUT") note.text = (JSON.parse(body) as { text: string }).text;
-						else if (request.method === "PATCH") note.text += (JSON.parse(body) as { more: string }).more;
-						else if (request.method === "DELETE") note.text = "";
-						else return refuse(response, 405, "no_such_method");
-						note.version += 1;
-						if (request.method === "DELETE") return void response.writeHead(204).end();
-					}
-					response.setHeader("ETag", `"${note.version}"`);
-					return json(response, 200, { text: note.text });
-				}
-				if (url.pathname === "/api/clients") return json(response, 200, [{ id: "a", name: "Pump" }, { id: "b", name: "Meter" }]);
-				if (url.pathname === "/api/clients/b/secret" && request.method === "POST") return json(response, 200, { secret: "shown-once" });
-				return json(response, 200, { by: standalone ? "cookie" : "bearer", scopes: access?.scopes ?? [], path: url.pathname });
-			}
+			if (api) return answerApi(fixture, request, response, url);
 			const path = join(filesOf(fixture), normalize(url.pathname));
 			if (extname(path) !== "" && existsSync(path)) return file(response, path);
 			response.setHeader("Set-Cookie", `${fixture.id}=standalone; HttpOnly; SameSite=Strict; Path=/`);
 			file(response, STANDALONE_PAGE);
 		};
+
+		// The service's API, as docs/admin-api.md has every service answer.
+		async function answerApi(fixture: Fixture, request: IncomingMessage, response: ServerResponse, url: URL) {
+			const token = request.headers.authorization?.replace(/^Bearer /, "");
+			const access = token === undefined ? undefined : known.introspect(token);
+			const standalone = request.headers.cookie?.includes(`${fixture.id}=standalone`) === true;
+			const route = `${request.method ?? "GET"} ${url.pathname}`;
+			if (!standalone && !access) {
+				response.setHeader("WWW-Authenticate", `Bearer realm="${fixture.id}"`);
+				return refuse(response, 401, "unauthorized");
+			}
+			if (!standalone && !access?.scopes.includes(`${fixture.id}:admin`)) return refuse(response, 403, "forbidden");
+			switch (route) {
+				case "GET /api/v1/whoami":
+					return json(response, 200, standalone ? { subject: "standalone", name: null, scopes: [`${fixture.id}:admin`] } : { subject: "person-1", name: "Ada", scopes: access?.scopes });
+				case "GET /api/v1/cluster":
+					return json(response, 200, { id: fixture.id, items: [{ id: "node-1", address: "127.0.0.1:7400", state: "up", version: fixture.version }], next: null });
+				case "GET /api/v1/node":
+					return json(response, 200, { id: "node-1", version: fixture.version, uptime_s: Math.floor((Date.now() - started) / 1000), checks: [{ name: "store", ok: true, detail: null }] });
+				case "GET /api/v1/openapi.json":
+					return json(response, 200, { openapi: "3.1.0", info: { title: fixture.title, version: fixture.version }, paths: {} });
+				// Refuses whatever sign-on it is given, as a service set up wrongly would.
+				case "GET /api/v1/refused":
+					response.setHeader("WWW-Authenticate", `Bearer realm="${fixture.id}"`);
+					return refuse(response, 401, "unauthorized");
+				case "GET /api/v1/secrets":
+					if (!standalone && access?.acr !== PHR) {
+						response.setHeader("WWW-Authenticate", `Bearer error="insufficient_user_authentication", acr_values="${PHR}"`);
+						return refuse(response, 401, "step_up_required");
+					}
+					return json(response, 200, { secrets: ["s-1"] });
+				case "GET /api/v1/events":
+					response.writeHead(200, { "Content-Type": "text/event-stream" });
+					return void response.write('data: {"count":1}\n\ndata: {"count":2}\n\n');
+				case "GET /api/v1/clients": {
+					const limit = url.searchParams.get("limit") ?? "50";
+					const cursor = url.searchParams.get("cursor") ?? "0";
+					if (!/^[1-9][0-9]*$/.test(limit) || !/^[0-9]+$/.test(cursor)) return refuse(response, 400, "invalid");
+					const from = Number(cursor);
+					const to = from + Math.min(Number(limit), PAGE_CEILING);
+					return json(response, 200, { items: clients.slice(from, to), next: to < clients.length ? String(to) : null });
+				}
+				case "POST /api/v1/clients/b/secret":
+					return json(response, 200, { secret: "shown-once" });
+				case "GET /api/v1/note":
+					response.setHeader("ETag", `"${note.version}"`);
+					return json(response, 200, { text: note.text });
+				case "PUT /api/v1/note":
+				case "PATCH /api/v1/note":
+				case "DELETE /api/v1/note": {
+					const match = request.headers["if-match"];
+					if (match === undefined) return refuse(response, 428, "if_match_required");
+					if (match !== `"${note.version}"`) return refuse(response, 412, "changed");
+					if (request.method === "DELETE") note.text = "";
+					else {
+						const text = await readBody(request);
+						if (text === undefined) return refuse(response, 413, "invalid");
+						// One field, and nothing it does not know.
+						const field = request.method === "PUT" ? "text" : "more";
+						const body = parseObject(text);
+						const given = body?.[field];
+						if (!body || Object.keys(body).length !== 1 || typeof given !== "string") return refuse(response, 400, "invalid");
+						note.text = request.method === "PUT" ? given : note.text + given;
+					}
+					note.version += 1;
+					if (request.method === "DELETE") return void response.writeHead(204).end();
+					response.setHeader("ETag", `"${note.version}"`);
+					return json(response, 200, { text: note.text });
+				}
+				default:
+					return refuse(response, 404, "not_found");
+			}
+		}
 	};
 	const first = await listen(0, service(FIXTURES[0]));
 	const second = await listen(0, service(FIXTURES[1]));

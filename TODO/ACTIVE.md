@@ -46,19 +46,8 @@ maintainer's rulings of 2026-12-13: the coordinator's own tree, read in
 full). This repository owns the contract. Agreed with the coordinator, in this order, each step tested from
 the contract and seen red once, with an input read of the readers:
 
-1. (a) `docs/admin-api.md`, normative, with `docs/plugins.md` pointing to it. It covers `/api/v1`, then
-   `/health` (`{"status":"ok"}`) and `/ready` (`{"ready":bool,"why":string|null}`), both needing no
-   credential. Then the nested errors on Lugh's code table (`invalid`, `unauthorized`, `forbidden`,
-   `step_up_required`, `not_found`, `duplicate`, `changed` 412, `if_match_required` 428, `rate_limited`,
-   `busy`, `unavailable`, `timed_out`; a service's own as `<service>.<code>`), with `step_up_required` in
-   the body beside RFC 9470's challenge, which stays the signal. Then a strong ETag with `If-Match` required
-   on every change, `{items,next}` from `?cursor=&limit=` with a ceiling, CORS as now, `no-store`, bounded
-   bodies, `/api/v1/openapi.json`, and `whoami`, `cluster` and `node` with exact JSON. Scopes are named
-   `<service>:read`, `<service>:<area>.write` and `<service>:admin`, with 401 and `Bearer realm` for no
-   credential and 403 for a missing scope. The spike's stand-ins (`spike/servers/stack.ts`, whose paths
-   are `/api/...` today with codes `unauthorised`, `phr_required` and `changed_since`) move to this shape,
-   with `spike/service/screens.tsx` and `spike/e2e/console.test.ts` following. A test of the stand-ins
-   against the doc runs red on the old ones first. Send it to the coordinator green, with that red run.
+1. (a) Done, 2026-12-13: `docs/admin-api.md`, with the stand-ins on it (see COMPLETED). Waiting on the
+   coordinator, who has the red run and the green one.
 2. (b) Pluggable sign-in. Each cluster in `config.json` has a `signIn` of kind `lugh` (issuer, clientId:
    today's flow, moved) or kind `token`. The kinds are built into the console's bundle and never loaded
    from another origin, since sign-in sees every token. Under `token`, a token is asked for per service the

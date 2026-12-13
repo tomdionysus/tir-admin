@@ -20,13 +20,13 @@ type Client = { id: string; name: string };
 
 export class FixtureApi extends ApiClient {
 	ask = async (path: string) => (await this.send<unknown>("GET", path)).value;
-	note = () => this.send<{ text: string }>("GET", "/api/note");
-	setNote = (text: string, etag: string) => this.change("PUT", "/api/note", { text }, etag);
-	addToNote = (more: string, etag: string) => this.change("PATCH", "/api/note", { more }, etag);
-	clearNote = (etag: string) => this.change("DELETE", "/api/note", undefined, etag);
-	clients = async () => (await this.send<Client[]>("GET", "/api/clients")).value;
-	newSecret = async (id: string) => (await this.send<{ secret: string }>("POST", `/api/clients/${id}/secret`)).value.secret;
-	events = () => `${this.base}/api/events`;
+	note = () => this.send<{ text: string }>("GET", "/api/v1/note");
+	setNote = (text: string, etag: string) => this.change("PUT", "/api/v1/note", { text }, etag);
+	addToNote = (more: string, etag: string) => this.change("PATCH", "/api/v1/note", { more }, etag);
+	clearNote = (etag: string) => this.change("DELETE", "/api/v1/note", undefined, etag);
+	clients = async () => (await this.send<{ items: Client[]; next: string | null }>("GET", "/api/v1/clients")).value.items;
+	newSecret = async (id: string) => (await this.send<{ secret: string }>("POST", `/api/v1/clients/${id}/secret`)).value.secret;
+	events = () => `${this.base}/api/v1/events`;
 }
 
 const SECTIONS = [
@@ -68,7 +68,7 @@ function Overview() {
 	const { connected } = useEvents<{ count: number }>(api.events(), event => setCount(event.count));
 	return (
 		<Page title={`${FIXTURE.title} ${FIXTURE.version}`}>
-			<Answer path="/api/whoami" />
+			<Answer path="/api/v1/whoami" />
 			<p>{connected ? `Events up, ${count} heard` : "Events down"}</p>
 		</Page>
 	);
@@ -152,7 +152,7 @@ export function screens(embedded: boolean): RouteObject[] {
 					path: "secrets",
 					element: (
 						<Page title="Secrets">
-							<Answer path="/api/secrets" />
+							<Answer path="/api/v1/secrets" />
 						</Page>
 					),
 				},
@@ -160,7 +160,7 @@ export function screens(embedded: boolean): RouteObject[] {
 					path: "refused",
 					element: (
 						<Page title="Refused">
-							<Answer path="/api/refused" />
+							<Answer path="/api/v1/refused" />
 						</Page>
 					),
 				},

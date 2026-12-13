@@ -1,5 +1,15 @@
 # Tir Admin: completed work
 
+## 2026-12-13: the common shape of the admin APIs
+
+`docs/admin-api.md` is the normative contract of every service's admin API, and `docs/plugins.md`
+points to it. The spike's stand-in services answer it under `/api/v1/` (health and ready, nested errors
+on the common code table, 401 with a realm against 403, RFC 9470 with `step_up_required`, 428 and 412,
+`{items,next}` pages, `no-store`, whoami, cluster, node and openapi), and the screens and console tests
+follow. `spike/e2e/apiShape.test.ts` checks the stand-ins against the document. On the old stand-ins it
+ran red, 10 of 11 failing: the CORS case passed, since CORS did not change. Gate: 69 unit, 23 e2e on each
+of Chromium, Firefox and WebKit.
+
 ## 2026-12-11: how the console is to be served
 
 The README says what a server must do: `index.html` for unknown paths but 404 under `assets/`, three
