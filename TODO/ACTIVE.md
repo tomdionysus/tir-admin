@@ -65,15 +65,23 @@ COMPLETED). Waiting on others:
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
-Next, after that:
+## 0.1.0, the version in work: all that is planned
 
-1. A first real plugin against a real Lugh. The coordinator (the Lir Development Cluster session) says
-   when there is one: after Lugh's 0.8.0 tag come its UI on the library and its plugin build, then
-   bearer tokens and CORS on its API through Dannan's HTTP core (0.16.0). The other services follow
-   once that plugin works here. Until then the spike's stand-ins serve.
-2. The first release, on the coordinator's fresh yes only (see Decisions). `LLMS.yaml` is in, written for the branch as it is; before the tag it is checked
-   whole against the release, run through its checker, and given `version` and `checked_against`. Its
-   `status`, "no release" and "no real service" lines are the ones that will be out of date.
+Every planned feature is in 0.1.0, the first release (`package.json`); a descope is proposed to the
+coordinator with its reason, never assumed. No descope is proposed: each item below is the console's
+own, and the services' plugins are theirs, which the console takes whenever they come.
+
+1. The shared screens: the console and the stand-in plugin on the library's version with them, and
+   `feature/shared-screens` merged (above).
+2. The live console, served by Aonbharr with Lugh's sign-on and example users (above).
+3. A first real plugin against a real Lugh: its UI on the library and its plugin build, then bearer
+   tokens and CORS on its API through Dannan's HTTP core. It proves step-up and a narrowed refresh
+   keeping `acr` from here. Until then the stand-ins serve.
+4. Aonbharr's real manifest tried as its copy was, and each other service's plugin as it arrives.
+5. The release, only on the coordinator's fresh yes (see Decisions). `LLMS.yaml` is in, written for the
+   branch as it is; before the tag it is checked whole against the release, run through its checker,
+   and given `version` and `checked_against`. Its `status`, "no release" and "no real service" lines
+   are the ones that will be out of date.
 
 The maintainer (2026-12-11): every project with a suitable admin UI adds the plugin split and
 refactoring to its plan. Planning only: Lugh's plugin still comes first, and nobody starts ahead of
@@ -85,18 +93,17 @@ their current release. The coordinator collects the answers:
 | Ilmarinen | In. After its 0.1.1 is deployed; the administrator's screens only, the forge's pages stay standalone |
 | Lir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Louhi | In. Its dashboard is designed, not begun, and will be built on the library. Waits for Dannan 0.16.0 |
-| Manannan | In, as its 0.7 on Dannan 0.16.0 (the maintainer, 2026-12-13); 0.6.0 keeps the admin password. One origin per cluster, through each node's HAProxy with an ECDSA certificate, Lugh tokens and a scope on every route, RFC 9470 step-up on a roll commit and DNSSEC changes. Scopes proposed: `manannan:read`, `manannan:records.write`, `manannan:zones.write`, `manannan:keys.write`, `manannan:keys.commit`, `manannan:dnssec.write` |
+| Manannan | In, in its plan on Dannan 0.16.0 (the maintainer, 2026-12-13); its current release keeps the admin password. One origin per cluster, through each node's HAProxy with an ECDSA certificate, Lugh tokens and a scope on every route, RFC 9470 step-up on a roll commit and DNSSEC changes. Scopes proposed: `manannan:read`, `manannan:records.write`, `manannan:zones.write`, `manannan:keys.write`, `manannan:keys.commit`, `manannan:dnssec.write` |
 | Kvasir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Aonbharr | In, building it now against stand-ins, read and write (the maintainer, 2026-12-13). Scopes: `aonbharr:read`, `aonbharr:admin`. Its real API waits for its listeners (Dannan 0.15.0), Lugh token checks, CORS (Dannan 0.16.0) and a tenant API |
-| Mimir | In, as its 0.4.0, after 0.3.0 (the maintainer's ruling, 2026-12-13): an HTTPS JSON admin API on Dannan's HTTP server with CORS, Lugh tokens on every route, RFC 9470 step-up. Scopes proposed: `mimir:read`, `mimir:admin` |
+| Mimir | In, in its plan (the maintainer's ruling, 2026-12-13): an HTTPS JSON admin API on Dannan's HTTP server with CORS, Lugh tokens on every route, RFC 9470 step-up. Scopes proposed: `mimir:read`, `mimir:admin` |
 | Macha | Does not apply: its server has no admin UI and plans none. Its client repositories were not checked |
 | AthenaSIP | Missing: no session is running |
 
 Only projects that are public are listed here; the others are in the session's own notes.
 
-Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` (read in its code, a test to
-come with its bearer work) and that `acr_values` makes a signed-in person step up (tested there). The
-first real plugin proves both from here. The console is not registered with Lugh's audience until
+Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` and that `acr_values` makes a
+signed-in person step up. The console is not registered with Lugh's audience until
 Lugh says that its release on Dannan 0.15.0 is out.
 
 Code is looked up with `basemind -q code grep <pattern>` and read with Read; a hook blocks grep, sed
@@ -197,8 +204,9 @@ non-Tir systems. It administers nothing itself.
 - **A section's scope may be a list, any one of which will do** (agreed with the library's session,
   2026-12-13; `components.md`). Reason: a reading takes `<service>:read` or `<service>:admin`, and a
   person holding only admin must still see Dannan's sections.
-- **Only the version in work has a number** (the maintainer, 2026-12-13): the rest is unnumbered
-  backlog, joining whichever minor is in work. Nothing here was numbered ahead.
+- **All planned work is in the version in work, 0.1.0** (the maintainer, 2026-12-13, relayed and
+  corrected by the coordinator): only one minor is planned ahead; leaving something out is a descope,
+  proposed to the coordinator with its reason. None is proposed.
 - **Sign-in kinds are built into the console** (mine, agreed by the coordinator, 2026-12-13). Reason:
   sign-in sees every token, so it is never loaded from another origin.
 - **Under `token`, a re-given token remounts the plugin at the same address** (mine, 2026-12-13).
