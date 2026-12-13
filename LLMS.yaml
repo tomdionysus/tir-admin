@@ -40,6 +40,8 @@ project:
       - The console speaks only to its own origin, to each cluster's Lugh, and to a service for its plugin's files.
       - A plugin carries everything it needs, its own React included.
       - Tokens are held in memory only, and each service's is narrowed to that service's scopes.
+      - Nobody signs in by pasting a token into a page. A cluster signs people on by its Lugh, or each service by its own page.
+      - A plugin in the console does everything its standalone screens do. No limit comes from how the console is built; every bound is a setting, set so no legitimate use meets it.
     audience:
       - Operators of the Tir stack's services
       - Developers of services that are to be administered from the console
@@ -70,6 +72,11 @@ stack:
       relationship: builds-on
       repository: https://github.com/tomdionysus/lugh
       manifest: https://raw.githubusercontent.com/tomdionysus/lugh/HEAD/LLMS.yaml
+    - name: Dannan
+      description: The networking library the services are built on, whose HTTP kit serves the common part of the admin API.
+      relationship: complements
+      repository: https://github.com/tomdionysus/dannan
+      manifest: https://raw.githubusercontent.com/tomdionysus/dannan/HEAD/LLMS.yaml
 
 integration:
   - name: Service plugin
@@ -77,13 +84,14 @@ integration:
     description: A service serves its admin screens as one ES module, which the console loads and mounts.
     use_when: A service is to be administered from the console.
     availability: unreleased
-    interfaces: [Plugin manifest, Plugin contract]
+    interfaces: [Plugin manifest, Plugin contract, Admin API]
     entry_point: docs/plugins.md
     examples:
       - path: spike/service/
         description: A small complete service UI, standalone and as a plugin.
     requirements:
       - The service answers requests from the console's origin (CORS), and accepts bearer tokens.
+      - The service serves the admin API, so that the library's shared screens work over it.
       - The service is listed in the console's registry.
   - name: Own console
     kind: self-hosted
@@ -121,7 +129,9 @@ interfaces:
       project: Tir Admin UI
       interface: Plugin contract
     role: host
-    description: How the console mounts a plugin, and what it hands it, a source of access tokens included.
+    description: >-
+      How the console mounts a plugin, and what it hands it: a source of access
+      tokens, and a way to ask for a stronger sign-on.
     availability: unreleased
     versions: ["1"]
     specification:
@@ -134,12 +144,32 @@ interfaces:
     direction: provides
     description: >-
       The config.json beside the console: the clusters, how each signs people
-      on, and the services whose code the page may run.
+      on (by its Lugh, the only kind), the services whose code the page may
+      run, the further origins each plugin reaches, and the services not yet
+      on Lugh, listed as links to their own admin pages.
     availability: unreleased
     specification:
       path: docs/architecture.md
       section: The registry
       authority: normative
+  - name: Admin API
+    kind: api
+    direction: provides
+    role: specification
+    description: >-
+      The shape of the admin API every service of the stack serves under
+      /api/v1/, which its plugin and the library's shared screens read. This
+      project defines it; the services serve it, and the console calls none of
+      it. Its bounds (page size, deadlines, body size) are each service's
+      settings, and none is fixed by the contract.
+    availability: unreleased
+    versions: ["1"]
+    transports: [tls, http]
+    authentication: Bearer tokens, checked by the service, each route requiring its own scope.
+    specification:
+      path: docs/admin-api.md
+      authority: normative
+    standards: [Bearer tokens]
   - name: OAuth 2 and OpenID Connect
     kind: protocol
     direction: consumes
@@ -205,7 +235,9 @@ standards:
     identifier: RFC 6750
     url: https://www.rfc-editor.org/rfc/rfc6750
     relationship: uses
-    conformance: Plugins send the tokens, in the Authorization header. The console sends none.
+    conformance: >-
+      Plugins send the tokens, in the Authorization header, and services take
+      them so under the admin API. The console sends none.
   - name: Fetch
     url: https://fetch.spec.whatwg.org/
     publisher: WHATWG
@@ -283,7 +315,7 @@ components:
     description: Interfaces for everything outside the page. The browser behind them is in src/adapters/.
     path: src/ports/
   - name: Local stack
-    description: Stand-ins for Lugh and two services, for development and the browser test.
+    description: Stand-ins for Lugh and two services that serve the admin API, for development and the browser test.
     path: spike/
 
 documentation:
@@ -296,6 +328,16 @@ documentation:
     title: Writing a plugin
     description: The module, its styles and build, and what the service and Lugh must be set to.
     kind: guide
+    authority: normative
+  - path: docs/admin-api.md
+    title: The admin API
+    description: The API every service serves, which its plugin reads.
+    kind: specification
+    authority: normative
+  - path: docs/components.md
+    title: The shared screens
+    description: The screens the library gives every plugin over the admin API, and what they ask of it.
+    kind: specification
     authority: normative
   - path: docs/architecture.md
     title: Architecture
@@ -311,6 +353,9 @@ documentation:
 verification:
   - path: spike/e2e/console.test.ts
     description: The console with stand-in services on separate origins, in a real browser, from sign-on to step-up.
+    kind: tests
+  - path: spike/e2e/apiShape.test.ts
+    description: The stand-in services' answers checked against the admin API.
     kind: tests
   - path: src/signon/lughSignOn.test.ts
     description: Signing on, and that a refused sign-on is not sent round for ever.
