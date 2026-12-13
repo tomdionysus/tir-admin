@@ -62,14 +62,22 @@ COMPLETED). Waiting on others:
   first; one test fault fixed since, it waited for the Overview's answer, not the bar's). Next: when the
   console's own release needs the library, ask the library's session for its version (the maintainer's
   and the coordinator's yes), move `package.json` to that tag, and merge the branch to `develop`.
-- The token sign-in is removed on `develop` (Decisions) and merged here; the shared-screens tests
-  that used the token stack moved to the stand-in Lugh.
 - A step-up's `max_age` (RFC 9470), on this branch with the library at ac0babe: the console sends it to
   Lugh with `acr_values`, and a refusal asking for a sign-on more recent than one just made gets no
   second trip. Three unit tests red first, then 94 unit passing. The full gate once: 34 of 35 e2e. "Opens
   a row, asks before a change" timed out once on the keyboard path (Cancel not focused after Enter)
   and passed in a single run of its file. An intermittent fault, cause not yet found, log in
   `build/maxage-check.txt`; to be found and forced deterministically, not rerun away.
+  Next in hand: force it deterministically, then fix it. It did not appear in the gates of 417703a.
+- The library's whole-list sort, filter and search (its develop at aa2e907, the find boxes and the
+  State filter uncommitted until the maintainer agrees): rows kept while a read runs, `q` after a
+  pause timed by an optional `TimerContext`, an `AbortSignal` passed to `load` and `ApiClient.read`.
+  When it gives a SHA: wire `TimerContext` in the stand-in plugin's root, make the stand-in's members
+  and peers honour `sort`, `filter[state]` and `q`, and test the order state,id, a search, the filter
+  and an aborted stale read, red first; add the signal to `components.md`.
+- `LLMS.yaml` (the coordinator, from the maintainer): bring it current with today's changes (the list
+  query, the bounds as settings, `reaches`, `standalone`, no pasted tokens, `max_age`), to the format
+  of the LLMS.yaml session's specification. Other repositories' `LLMS.yaml` may be read, never edited.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
