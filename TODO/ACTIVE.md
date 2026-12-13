@@ -61,7 +61,7 @@ their current release. The coordinator collects the answers:
 | Ilmarinen | In. After its 0.1.1 is deployed; the administrator's screens only, the forge's pages stay standalone |
 | Lir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Louhi | In. Its dashboard is designed, not begun, and will be built on the library. Waits for Dannan 0.16.0 |
-| Manannan | In. Its planned dashboard will be a plugin from the start. Paused; waits for Dannan 0.16.0, which it takes after Dagda 0.10.0. Asked by the maintainer to integrate (2026-12-13); told to move its admin API to Lugh tokens with scopes and CORS, starting with its key-roll routes |
+| Manannan | In, as its 0.7 on Dannan 0.16.0 (the maintainer, 2026-12-13); 0.6.0 keeps the admin password. One origin per cluster, through each node's HAProxy with an ECDSA certificate, Lugh tokens and a scope on every route, RFC 9470 step-up on a roll commit and DNSSEC changes. Scopes proposed: `manannan:read`, `manannan:records.write`, `manannan:zones.write`, `manannan:keys.write`, `manannan:keys.commit`, `manannan:dnssec.write` |
 | Kvasir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Aonbharr | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
 | Mimir | In, as its 0.4.0, after 0.3.0 (the maintainer's ruling, 2026-12-13): an HTTPS JSON admin API on Dannan's HTTP server with CORS, Lugh tokens on every route, RFC 9470 step-up. Scopes proposed: `mimir:read`, `mimir:admin` |
