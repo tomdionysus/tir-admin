@@ -67,16 +67,18 @@ COMPLETED). Waiting on others:
   ("opens a row, asks before a change", Cancel not focused after Enter). Not yet forced: absent from the
   gates of 417703a, from 12 runs of the e2e project and from 6 of its file under full CPU load. The
   log of the one failure kept only the test's name, so which wait timed out is not known; the
-  library's Confirm, DataTable and the stand-in Clients screen show no race. Next time a gate keeps
-  its whole output, and the failing step is read from it before anything else. It stays recorded,
-  never counted green.
+  library's Confirm, DataTable and the stand-in Clients screen show no race. The coordinator's
+  correction (2026-12-13): repeated runs prove nothing and are not to be made. Next: read the
+  keyboard path (focus on open, the keydown handlers, any timer or animation between open and the
+  first key), work out which ordering would lose the key, and force it in a test, red first; if no
+  ordering can fail, report what was read. It stays recorded, never counted green.
 - The library's whole-list sort, filter and search (its develop at aa2e907, the find boxes and the
   State filter uncommitted until the maintainer agrees): rows kept while a read runs, `q` after a
   pause timed by an optional `TimerContext`, an `AbortSignal` passed to `load` and `ApiClient.read`.
   When it gives a SHA: wire `TimerContext` in the stand-in plugin's root, make the stand-in's members
   and peers honour `sort`, `filter[state]` and `q`, and test the order state,id, a search, the filter
   and an aborted stale read, red first; add the signal to `components.md`.
-- `LLMS.yaml` (the coordinator, from the maintainer): bring it current with today's changes (the list
+- After the fault: `LLMS.yaml` (the coordinator, from the maintainer): bring it current with today's changes (the list
   query, the bounds as settings, `reaches`, `standalone`, no pasted tokens, `max_age`), to the format
   of the LLMS.yaml session's specification. Other repositories' `LLMS.yaml` may be read, never edited.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
