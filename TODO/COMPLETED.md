@@ -1,5 +1,15 @@
 # Tir Admin: completed work
 
+## 2026-12-13: the Dannan routes and the shared screens' contract
+
+`docs/admin-api.md` has Dannan's four read-only readings (`members`, `peers`, `partition`, `clock`),
+agreed field by field with Dannan's session against its code, under `<service>:read`, with
+`/api/v1/cluster`'s state derived from Dannan's member state. `docs/components.md` is the contract of
+the library's `Overview` and Dannan screens: route objects, sections, states and the tests that will
+hold them. The stand-ins serve the readings, and a read scope now reaches what every service answers.
+Red first: the two new shape cases (401 where 200 and 403 were due). Gate: 88 unit, 26 e2e on each of
+Chromium, Firefox and WebKit.
+
 ## 2026-12-13: pluggable sign-in
 
 Each cluster's `signIn` in `config.json` has a kind built into the console: `lugh` (issuer, clientId:

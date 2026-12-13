@@ -90,6 +90,52 @@ describe("a stand-in service, by docs/admin-api.md", () => {
 		for (const check of node.checks as Record<string, unknown>[]) expect(Object.keys(check).sort()).toEqual(["detail", "name", "ok"]);
 	});
 
+	it("answers Dannan's four readings in their shapes, to <service>:read", async () => {
+		const token = tokenFor(["lir:read"]);
+		const read = async (path: string) => {
+			const response = await ask(`/api/v1/dannan/${path}`, { token });
+			expect(response.status).toBe(200);
+			expect(response.headers.get("cache-control")).toBe("no-store");
+			return (await response.json()) as Record<string, unknown>;
+		};
+		const keys = (value: unknown) => Object.keys(value as object).sort();
+
+		const members = await read("members");
+		expect(keys(members)).toEqual(["items", "next"]);
+		for (const member of members.items as Record<string, unknown>[]) {
+			expect(keys(member)).toEqual(["absent_for_ms", "capabilities", "failure_domain", "id", "incarnation", "path_class", "reachable", "state", "vote"]);
+			expect(["present", "draining", "departed", "silent"]).toContain(member.state);
+			expect(["voting", "leaving", "stood_down"]).toContain(member.vote);
+			expect(member.reachable ? member.absent_for_ms : typeof member.absent_for_ms).toBe(member.reachable ? null : "number");
+		}
+
+		const peers = await read("peers");
+		expect(keys(peers)).toEqual(["items", "next", "path_class"]);
+		for (const peer of peers.items as Record<string, unknown>[]) {
+			expect(keys(peer)).toEqual(["direct", "id", "inbound_capable", "lanes", "rtt_ms"]);
+			expect(keys(peer.lanes)).toEqual(["control", "data"]);
+			for (const lane of Object.values(peer.lanes as object)) expect(["ordinary", "punched", "relayed", null]).toContain(lane);
+		}
+
+		const partition = await read("partition");
+		expect(keys(partition)).toEqual(["departed", "draining", "majority", "members", "reachable", "read_unix_ms", "reading", "unreachable", "voting"]);
+		expect(["whole", "majority", "minority", "leaving"]).toContain(partition.reading);
+		expect(partition.majority).toBe(partition.reading === "whole" || partition.reading === "majority");
+
+		const clock = await read("clock");
+		expect(keys(clock)).toEqual(["issuing", "max_ahead_ms", "not_merged", "offset_bound_ms", "offsets", "out_of_bounds", "overflows", "raises_off_loop", "wall_unix_ms", "why"]);
+		expect(clock.why).toBe(clock.issuing ? null : clock.out_of_bounds ? "out_of_bounds" : "ahead");
+		for (const offset of clock.offsets as unknown[]) expect(keys(offset)).toEqual(["id", "offset_ms"]);
+
+		expect((await ask("/api/v1/dannan/agreement", { token })).status).toBe(404);
+	});
+
+	it("refuses Dannan's readings to a token without <service>:read", async () => {
+		const response = await ask("/api/v1/dannan/partition", { token: tokenFor(["mimir:read"]) });
+		expect(response.status).toBe(403);
+		expect(await refusal(response)).toBe("forbidden");
+	});
+
 	it("answers no such route as not_found, in the error shape", async () => {
 		const response = await ask("/api/v1/nothing-here", { token: tokenFor(["lir:admin"]) });
 		expect(response.status).toBe(404);

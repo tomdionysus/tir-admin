@@ -104,7 +104,8 @@ are configuration; none is the default.
 
 ## What every service answers
 
-Served by Dannan's kit, so every service answers alike and the library draws them with one `Overview`.
+Served by Dannan's kit, so every service answers alike and the library draws them with one `Overview`
+([components.md](components.md)).
 Each needs `<service>:read`.
 
 `GET /api/v1/whoami`: the caller, as the service sees them.

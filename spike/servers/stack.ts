@@ -131,7 +131,7 @@ export async function startStack(port: number, signIn: "lugh" | "token" = "lugh"
 	});
 
 	const always = ["openid", "profile", "offline_access"];
-	const scopes = FIXTURES.map(({ id }) => `${id}:admin`);
+	const scopes = FIXTURES.flatMap(({ id }) => [`${id}:read`, `${id}:admin`]);
 	let lugh: FakeLugh | undefined;
 	const signOn = await listen(0, async (request, response, url) => {
 		if (!lugh) throw new Error("not started");
@@ -192,7 +192,10 @@ export async function startStack(port: number, signIn: "lugh" | "token" = "lugh"
 				response.setHeader("WWW-Authenticate", `Bearer realm="${fixture.id}"`);
 				return refuse(response, 401, "unauthorized");
 			}
-			if (!standalone && !access?.scopes.includes(`${fixture.id}:admin`)) return refuse(response, 403, "forbidden");
+			// What every service answers needs its read scope, which its admin scope also gives; the rest needs admin.
+			const reading = /^GET \/api\/v1\/(whoami|cluster|node|openapi\.json|dannan\/.*)$/.test(route);
+			const allowed = [`${fixture.id}:admin`, ...(reading ? [`${fixture.id}:read`] : [])];
+			if (!standalone && !access?.scopes.some(scope => allowed.includes(scope))) return refuse(response, 403, "forbidden");
 			switch (route) {
 				case "GET /api/v1/whoami":
 					return json(response, 200, standalone ? { subject: "standalone", name: null, scopes: [`${fixture.id}:admin`] } : { subject: "person-1", name: "Ada", scopes: access?.scopes });
@@ -200,6 +203,32 @@ export async function startStack(port: number, signIn: "lugh" | "token" = "lugh"
 					return json(response, 200, { id: fixture.id, items: [{ id: "node-1", address: "127.0.0.1:7400", state: "up", version: fixture.version }], next: null });
 				case "GET /api/v1/node":
 					return json(response, 200, { id: "node-1", version: fixture.version, uptime_s: Math.floor((Date.now() - started) / 1000), checks: [{ name: "store", ok: true, detail: null }] });
+				// Dannan's readings, as the node that answered sees a cluster of three with one silent and one draining.
+				case "GET /api/v1/dannan/members":
+					return json(response, 200, {
+						items: [
+							{ id: "node-1", failure_domain: "rack-a", capabilities: ["inbound", "relay"], incarnation: "a1", path_class: "public", vote: "voting", reachable: true, state: "present", absent_for_ms: null },
+							{ id: "node-2", failure_domain: "rack-b", capabilities: ["inbound"], incarnation: "b7", path_class: "punchable", vote: "voting", reachable: false, state: "silent", absent_for_ms: 42000 },
+							{ id: "node-3", failure_domain: null, capabilities: [], incarnation: null, path_class: null, vote: "leaving", reachable: true, state: "draining", absent_for_ms: null },
+						],
+						next: null,
+					});
+				case "GET /api/v1/dannan/peers":
+					return json(response, 200, {
+						path_class: "public",
+						items: [
+							{ id: "node-2", direct: false, inbound_capable: true, lanes: { control: null, data: null }, rtt_ms: null },
+							{ id: "node-3", direct: true, inbound_capable: false, lanes: { control: "punched", data: "relayed" }, rtt_ms: 18 },
+						],
+						next: null,
+					});
+				case "GET /api/v1/dannan/partition":
+					return json(response, 200, { reading: "majority", majority: true, members: 3, voting: 2, reachable: 1, unreachable: ["node-2"], departed: [], draining: ["node-3"], read_unix_ms: Date.now() });
+				case "GET /api/v1/dannan/clock":
+					return json(response, 200, {
+						issuing: true, out_of_bounds: false, why: null, wall_unix_ms: Date.now(), offset_bound_ms: 2000, max_ahead_ms: 5000,
+						offsets: [{ id: "node-3", offset_ms: -3 }], not_merged: 0, overflows: 0, raises_off_loop: 0,
+					});
 				case "GET /api/v1/openapi.json":
 					return json(response, 200, { openapi: "3.1.0", info: { title: fixture.title, version: fixture.version }, paths: {} });
 				// Refuses whatever sign-on it is given, as a service set up wrongly would.

@@ -50,16 +50,12 @@ the contract and seen red once, with an input read of the readers:
    coordinator, who has the red run and the green one. Accepted by the coordinator 2026-12-13.
 2. (b) Done, 2026-12-13: sign-in kinds `lugh` and `token` in `config.json` (see COMPLETED). Accepted by
    the coordinator 2026-12-13.
-3. (c) In progress. The Dannan route shapes are agreed with Dannan and in `admin-api.md` (2026-12-13):
-   `members`, `peers`, `partition`, `clock`; `agreement` is reserved until the coordinator says whether it
-   meant Dannan's `agree`. Next: the contract of `Overview` and the Dannan components. Was: the Dannan route shapes under `/api/v1/dannan/` (membership, peers and transport,
-   agreement, clock), agreed with Dannan's session (ListAgents name "Dannan") directly and written into
-   `admin-api.md` and Dannan's 0.16.0 design note, which goes to the coordinator. Limits set by the
-   coordinator: Dannan's 0.15.0 comes first and it answers between its steps; read-only routes alone,
-   under `<service>:read`; any route that changes something is a question to the coordinator first. Then the contract of a shared
-   `Overview` (over `whoami`, `cluster`, `node`) and of the Dannan components (props, routes, states), with
-   the console's tests. The library's own session builds and tags them; the coordinator asks the
-   maintainer to start that session when this is ready. No sibling edits.
+3. (c) Done, 2026-12-13, waiting on the coordinator: the Dannan route shapes, agreed with Dannan and
+   accepted by the coordinator (`agreement` stays reserved: the coordinator meant the partition reading,
+   and a view of Dannan's `agree` is a new question to it), and the contract of `Overview` and the
+   Dannan screens in `docs/components.md`. The stand-ins serve the four readings. Next: the coordinator
+   asks the maintainer to start the library's session, which builds and tags the screens; then the
+   stand-in plugin draws them and the seven console tests in `components.md` are written, red first.
 
 Next, after that:
 
