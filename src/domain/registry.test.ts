@@ -10,7 +10,7 @@ import { contentPolicy } from "./contentPolicy.ts";
 import { placeOf } from "./place.ts";
 import { parseRegistry } from "./registry.ts";
 
-const service = (more: object = {}) => ({ id: "lir", title: "Lir", origin: "https://lir.test", scopes: ["lir:admin"], ...more });
+const service = (more: object = {}) => ({ id: "lir", title: "Lir", origin: "https://lir.test", scopes: ["lir:admin"], reaches: [], ...more });
 const cluster = (more: object = {}) => ({
 	id: "west",
 	title: "West",
@@ -30,6 +30,12 @@ describe("the registry", () => {
 		expect(registry.clusters[0]?.services[0]?.scopes).toEqual(["lir:admin"]);
 	});
 
+	it("takes the further origins a service's plugin speaks to, and none when they are not written", () => {
+		const { reaches: _, ...plain } = service();
+		const registry = parseRegistry({ clusters: [cluster({ services: [plain, service({ id: "router", reaches: ["https://tenants.other.test"] })] })] });
+		expect(registry.clusters[0]?.services.map(each => each.reaches)).toEqual([[], ["https://tenants.other.test"]]);
+	});
+
 	it("takes a service that signs people on itself, in a cluster with no sign-in", () => {
 		const { scopes: _, ...plain } = service();
 		const registry = parseRegistry({ clusters: [{ id: "other", title: "Other", services: [plain] }] });
@@ -47,6 +53,8 @@ describe("the registry", () => {
 		["the old place of Lugh's settings", { clusters: [cluster({ signIn: undefined, lugh: { issuer: "https://lugh.test", clientId: "c" } })] }, 'unknown field "lugh"'],
 		["a sign-in of no known kind", { clusters: [cluster({ signIn: { kind: "remote", entry: "https://x.test/signin.js" } })] }, 'clusters[0].signIn.kind must be "lugh" or "token"'],
 		["a token sign-in with settings", { clusters: [cluster({ signIn: { kind: "token", issuer: "https://lugh.test" } })] }, 'clusters[0].signIn has an unknown field "issuer"'],
+		["a further origin with a path", { clusters: [cluster({ services: [service({ reaches: ["https://api.other.test/v1"] })] })] }, "services[0].reaches[0] must be an origin"],
+		["a further origin over plain http", { clusters: [cluster({ services: [service({ reaches: ["http://api.other.test"] })] })] }, "services[0].reaches[0] must be https"],
 		["an issuer with a trailing slash", { clusters: [cluster({ signIn: { kind: "lugh", issuer: "https://lugh.test/", clientId: "c" } })] }, 'must not end in "/"'],
 	])("refuses %s, saying where", (_, value, message) => {
 		expect(() => parseRegistry(value)).toThrow(message);
@@ -80,4 +88,12 @@ it("lets the registry's origins and no others run code or be spoken to", () => {
 it("speaks to no issuer for a cluster given tokens by hand", () => {
 	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ signIn: { kind: "token" } })] }));
 	expect(policy).toContain("connect-src 'self' https://lir.test;");
+});
+
+it("lets a plugin speak to its service's further origins and draw from them, but run code only from its service", () => {
+	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ services: [service({ reaches: ["https://tenants.other.test"] })] })] }));
+	expect(policy).toContain("script-src 'self' https://lir.test;");
+	expect(policy).toContain("connect-src 'self' https://lugh.test https://lir.test https://tenants.other.test;");
+	expect(policy).toContain("img-src 'self' data: https://lir.test https://tenants.other.test;");
+	expect(policy).toContain("font-src 'self' https://lir.test https://tenants.other.test;");
 });

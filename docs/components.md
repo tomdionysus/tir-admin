@@ -73,8 +73,9 @@ id, state, vote, reachable, absent for, path class, failure domain, capabilities
 - `state`: `present` good, `draining` warn, `silent` bad, `departed` unknown.
 - `absent_for_ms` as a duration ("4 m 12 s"), blank while reachable; `null` record fields blank.
 - `capabilities` as tags; a `bit:N` is shown as it came.
-- Sorted by state (silent first, then draining, departed, present), then id, within the page shown:
-  the service pages the list.
+- In the service's order, `sort=state,id` by default (silent first, then draining, departed, present).
+  A column header asks the service for that order, and the table's filter asks it for that filter, so
+  both hold across every page, not only the one shown.
 
 **Peers** (`dannan/peers`, `GET /api/v1/dannan/peers`, paged): this node's `path_class` in the
 heading, then a `DataTable` of id, direct, inbound capable, control lane, data lane and round trip.

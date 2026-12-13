@@ -6,20 +6,22 @@
 //
 
 // The Content-Security-Policy whatever serves the console must send. Only the registry's origins
-// may run code here or be spoken to, so it is made from the registry and changes with it.
+// may run code here or be spoken to, so it is made from the registry and changes with it. Code runs
+// only from a service's own origin; the further origins it reaches are spoken to and drawn from.
 
 import type { Registry } from "./registry.ts";
 
 export function contentPolicy(registry: Registry): string {
 	const services = [...new Set(registry.clusters.flatMap(cluster => cluster.services.map(service => service.origin)))].sort();
+	const reached = [...new Set(registry.clusters.flatMap(cluster => cluster.services.flatMap(service => service.reaches)))].sort();
 	const lughs = [...new Set(registry.clusters.flatMap(cluster => (cluster.signIn?.kind === "lugh" ? [new URL(cluster.signIn.issuer).origin] : [])))].sort();
 	const directives: [string, string[]][] = [
 		["default-src", ["'none'"]],
 		["script-src", ["'self'", ...services]],
-		["connect-src", ["'self'", ...new Set([...lughs, ...services])]],
+		["connect-src", ["'self'", ...new Set([...lughs, ...services, ...reached])]],
 		["style-src", ["'self'"]],
-		["font-src", ["'self'", ...services]],
-		["img-src", ["'self'", "data:", ...services]],
+		["font-src", ["'self'", ...new Set([...services, ...reached])]],
+		["img-src", ["'self'", "data:", ...new Set([...services, ...reached])]],
 		["base-uri", ["'none'"]],
 		["form-action", ["'none'"]],
 		["frame-ancestors", ["'none'"]],
