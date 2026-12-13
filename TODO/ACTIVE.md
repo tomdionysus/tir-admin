@@ -186,7 +186,8 @@ non-Tir systems. It administers nothing itself.
   coordinator): no tag, version bump, release, package or announcement without asking first, the first
   release included; say what it carries and why it cannot be folded into a later one. Reason: less
   version churn. And a release only for new functionality or something that needs it (the maintainer,
-  2026-12-13): fixes alone wait, and being ready is no reason to ship. Work, gates and pushes to `develop` go on as before.
+  2026-12-13): fixes alone wait, and being ready is no reason to ship, except that bug fixes to a
+  version already in use may go out as one patch release, batched, never one per bug. Work, gates and pushes to `develop` go on as before.
 - **The shared screens take the service's name and an optional `copy`** (the library's session,
   2026-12-13, in `components.md`): `dannanRoutes("lir", { copy })`, `<Overview service="lir" copy />`.
   Reason: the cluster's `id` is not the service's name, which a 403 must name, and the clipboard is
