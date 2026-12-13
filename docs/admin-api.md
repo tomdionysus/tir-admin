@@ -94,10 +94,13 @@ The admin listener is reached by browsers, which the stack does not control, so 
 place classical crypto is allowed, and only where browsers leave no choice:
 
 - Key exchange is the hybrid `X25519MLKEM768` alone: no classical group is offered. Browsers offer it.
-- The certificate is ECDSA (P-256 or P-384), never RSA, with no RSA certificate anywhere in the chain
-  served. This is a named relaxation of the post-quantum rule, because browsers do not yet accept ML-DSA
-  certificates. It warns where it is configured, and it is retired, the certificate moving to ML-DSA,
-  once the browsers the console supports accept one.
+- The listener serves two certificates: ML-DSA-65, from the cluster's CA, to a client that offers it
+  (another service, a tool), and ECDSA (P-256 or P-384) to the rest, which are browsers. Never RSA, with
+  no RSA certificate anywhere in a chain served.
+- The ECDSA certificate is a named relaxation of the post-quantum rule, because browsers do not yet accept
+  ML-DSA certificates. It warns on every handshake that serves it, naming the peer, and counts them. It
+  is retired, its refuse setting becoming the default and the certificate moving to ML-DSA, once the
+  count shows the browsers the console supports no longer need it.
 - TLS 1.3 only.
 
 ## CORS
