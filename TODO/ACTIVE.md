@@ -68,7 +68,7 @@ Next, after that:
    when there is one: after Lugh's 0.8.0 tag come its UI on the library and its plugin build, then
    bearer tokens and CORS on its API through Dannan's HTTP core (0.16.0). The other services follow
    once that plugin works here. Until then the spike's stand-ins serve.
-2. The first release. `LLMS.yaml` is in, written for the branch as it is; before the tag it is checked
+2. The first release, on the coordinator's fresh yes only (see Decisions). `LLMS.yaml` is in, written for the branch as it is; before the tag it is checked
    whole against the release, run through its checker, and given `version` and `checked_against`. Its
    `status`, "no release" and "no real service" lines are the ones that will be out of date.
 
@@ -181,6 +181,10 @@ non-Tir systems. It administers nothing itself.
   maintainer's direction of 2026-12-13, relayed by the coordinator; in `admin-api.md`). Reason: browsers
   offer `X25519MLKEM768` but accept no ML-DSA certificate yet. The console's own code has no asymmetric
   crypto (SHA-256 for PKCE, random bytes), so nothing else here moves.
+- **No version step without the coordinator's fresh yes** (the maintainer, 2026-12-13, relayed by the
+  coordinator): no tag, version bump, release, package or announcement without asking first, the first
+  release included; say what it carries and why it cannot be folded into a later one. Reason: less
+  version churn. Work, gates and pushes to `develop` go on as before.
 - **Sign-in kinds are built into the console** (mine, agreed by the coordinator, 2026-12-13). Reason:
   sign-in sees every token, so it is never loaded from another origin.
 - **Under `token`, a re-given token remounts the plugin at the same address** (mine, 2026-12-13).
