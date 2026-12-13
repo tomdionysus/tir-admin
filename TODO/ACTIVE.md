@@ -50,8 +50,7 @@ Lugh, and the example users and groups. Aonbharr's design covers what the build 
 Aonbharr writes when it can serve; nothing else waits on this session. The cluster's details are in the
 session's own notes.
 
-**The common shape of every admin API and plugin** (the coordinator's plan,
-the coordinator's own tree): steps (a) `admin-api.md`, (b) sign-in kinds
+**The common shape of every admin API and plugin** (the coordinator's plan, in its own tree): steps (a) `admin-api.md`, (b) sign-in kinds
 and (c) the Dannan routes and the shared screens' contract (`components.md`) are done and accepted (see
 COMPLETED). Waiting on others:
 
@@ -205,10 +204,22 @@ configurable, and set so that no legitimate use meets them.
 - **The shared screens take the service's name and an optional `copy`** (the library's session,
   2026-12-13, in `components.md`): `dannanRoutes("lir", { copy })`, `<Overview service="lir" copy />`.
   Reason: the cluster's `id` is not the service's name, which a 403 must name, and the clipboard is
-  reached only through the plugin's root. A 401 shows as failed; members sort within the page shown.
+  reached only through the plugin's root. A 401 shows as failed.
 - **A section's scope may be a list, any one of which will do** (agreed with the library's session,
   2026-12-13; `components.md`). Reason: a reading takes `<service>:read` or `<service>:admin`, and a
   person holding only admin must still see Dannan's sections.
+- **Lists are sorted and filtered by the service, over the whole list** (the capability audit, agreed
+  by the coordinator, 2026-12-13; `admin-api.md`). Reason: a screen sorting one page shows an order
+  that is false of the list; the silent members of 5,000 must come first. Dannan's 0.16.0 kit
+  implements it, the library's table and pages pass it through.
+- **No fixed bound in the contract** (same): the page ceiling, the deadline and the body bound are each
+  service's settings, defaulting high enough that no legitimate request meets them; an import streams.
+- **A service may name further origins its plugin reaches** (same; the registry's `reaches`). Reason:
+  a plugin must do what its standalone page does, another domain's API or a non-Tir system included.
+  They are spoken to and drawn from, and run no code: a plugin is built whole from its own origin.
+- **A pasted token is forgotten on reload** (kept, 2026-12-13): plugins share the console's origin, so
+  any storage would be every plugin's. A security choice, not a lower layer's limit; the coordinator
+  puts it to the maintainer, and it stays until he answers.
 - **All planned work is in the version in work, 0.1.0** (the maintainer, 2026-12-13, relayed and
   corrected by the coordinator): only one minor is planned ahead; leaving something out is a descope,
   proposed to the coordinator with its reason. None is proposed.
@@ -227,12 +238,11 @@ configurable, and set so that no legitimate use meets them.
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
 - The repository carries an `LLMS.yaml` in its root, on the default branch since 2026-12-10. It refers
-  to documents and does not contain them. The rules: the coordinator's own tree.
+  to documents and does not contain them. The rules are the coordinator's, in its own tree.
 - "Before any release, LLMS.yaml MUST be updated and rationalised." No tag, patch releases included,
   until it is done; what that means is under "Before every release" in the same document.
-- "ALL commits that exist on github.com must be backed up on the forge", and branches
-  merged and done with are removed from both. Part of every merge; the steps are in
-  the coordinator's own tree.
+- Every commit on GitHub (`origin`) is backed up on the forge (`forge`), and branches merged and done
+  with are removed from both. Part of every merge; the steps are the coordinator's.
 - Useful additions to its schema are suggested by message to the LLMS.yaml session, with a real
   example; until reviewed, a field of our own begins with `x-`.
 

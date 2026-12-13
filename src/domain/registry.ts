@@ -18,6 +18,9 @@ export type Service = {
 	// The scopes its token is cut to by Lugh, or should hold when it is pasted. None: the service
 	// signs people on itself.
 	scopes: string[];
+	// Further origins its plugin speaks to and draws from, beyond its own: another API of the same
+	// service, or a system that is not Tir's. Code is still run only from `origin`.
+	reaches: string[];
 };
 
 // How the console gets a cluster's tokens. The kinds are built into the console and chosen here,
@@ -87,7 +90,7 @@ function distinct(ids: string[], where: string) {
 }
 
 function parseService(value: unknown, where: string): Service {
-	const from = fields(value, where, ["id", "title", "origin", "scopes"]);
+	const from = fields(value, where, ["id", "title", "origin", "scopes", "reaches"]);
 	const scopes = list(from.scopes ?? [], `${where}.scopes`).map((scope, index) => {
 		const name = text(scope, `${where}.scopes[${index}]`);
 		if (/\s/.test(name)) throw new RegistryError(`${where}.scopes[${index}] must be one scope`);
@@ -98,6 +101,7 @@ function parseService(value: unknown, where: string): Service {
 		title: text(from.title, `${where}.title`),
 		origin: origin(from.origin, `${where}.origin`),
 		scopes,
+		reaches: list(from.reaches ?? [], `${where}.reaches`).map((reached, index) => origin(reached, `${where}.reaches[${index}]`)),
 	};
 }
 

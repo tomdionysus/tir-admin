@@ -78,13 +78,33 @@ above. A plugin that meets a code it does not know shows the message.
 A list that can grow is read in pages: `GET <list>?cursor=<cursor>&limit=<n>`, answering
 `{"items":[...],"next":"<cursor>"}`, where `next` is `null` on the last page. The cursor is opaque: a
 client sends back only what it was given. With no `limit` the service chooses; a `limit` above the
-service's ceiling (at most 1000) is cut to it; one that is not a whole number from 1 is `400 invalid`.
-A list bounded by its design (a cluster's members) may answer `{"items":[...],"next":null}` whole.
+service's ceiling is cut to it; one that is not a whole number from 1 is `400 invalid`. The ceiling is
+the service's setting, 1000 by default. It bounds a page, never a list: a client reads on with `next`.
+
+The whole list is sorted and filtered by the service, never one page by the client, so a screen's
+order and filter are true of every item:
+
+- `sort=<field>[,<field>...]`, each `-<field>` for descending. The last tie is broken by the item's id,
+  so the order is total and stable across pages. A field whose values this contract lists (a state)
+  sorts in the order they are listed. With no `sort` the list is in its documented default order.
+- `filter[<field>]=<value>` keeps items whose field equals the value; values joined by `,` keep any of
+  them. `filter[<field>][gt|gte|lt|lte]=<value>` keeps a range of a number or a time. `q=<text>` keeps
+  items whose text fields contain it, case ignored. Several filters keep the items that pass them all.
+- A list sorts and filters on every field of its items that is a string, number, boolean or time.
+  Its OpenAPI names them. Another field, or a malformed value, is `400 invalid`.
+- A cursor carries its list's sort and filter. Sent with different ones it is `400 invalid`.
+
+A list bounded by its design may answer `{"items":[...],"next":null}` whole, and still takes `sort`
+and `filter`.
 
 ## Every request and answer
 
 - Every answer under `/api/v1/`, and to `/health` and `/ready`, carries `Cache-Control: no-store`.
-- Every request has a deadline, and a request body is read with a bound and refused past it.
+- Every request has a deadline, and a request body is read with a bound and refused past it. Both are
+  the service's settings, set per route where one needs more, and their defaults are high enough that
+  no legitimate request meets them: a route's deadline covers the work it promises, and a body bound
+  covers the largest thing the route takes. A route whose input has no natural size (an import)
+  streams it and takes it whole rather than bound it.
 - A body that is not understood is refused, not partly applied: unknown fields are `400 invalid`.
 - `GET /api/v1/openapi.json` (scope `<service>:read`) describes the service's API, its own routes and these.
 
@@ -157,7 +177,8 @@ not the cluster's. Durations are in milliseconds, with `_ms`; wall times are Uni
 `agree` (its registers and transactions) is not yet described here.
 
 `GET /api/v1/dannan/members`: the agreed roster, every node seen to join that no operator has retired,
-paged as any list is.
+paged, sorted and filtered as any list is. Its default order is `state,id`, with `state` in the order
+`silent`, `draining`, `departed`, `present`.
 
 ```json
 {

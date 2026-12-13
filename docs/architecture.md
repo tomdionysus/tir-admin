@@ -17,6 +17,7 @@ side by side and none waits on the console. The cost is each plugin's own copy o
 | The console | each cluster's Lugh | signing on, tokens, signing out |
 | The console | a service's origin | its manifest and its plugin module, when the service is opened |
 | A plugin | its service's origin | everything else |
+| A plugin | the further origins its service names | that service's other APIs, or a system that is not Tir's |
 
 The console calls no service's API. It hands a plugin a source of tokens, and the plugin calls.
 
@@ -49,6 +50,10 @@ source: Node strips no types under `node_modules`.
 `config.json`, read once at each load. An unknown field or a malformed value stops the console with
 the place named. It is also the list of origins trusted to run code in the page.
 
+A service's `reaches` lists further origins its plugin speaks to and draws images and fonts from:
+another API of its own on another domain, or a system that is not Tir's. There may be any number.
+They run no code in the page: a plugin is built whole and loaded from its service's `origin`.
+
 ```json
 {
 	"clusters": [
@@ -58,7 +63,7 @@ the place named. It is also the list of origins trusted to run code in the page.
 			"signIn": { "kind": "lugh", "issuer": "https://lugh.example.com", "clientId": "tir-admin" },
 			"services": [
 				{ "id": "lir", "title": "Lir", "origin": "https://lir.example.com", "scopes": ["lir:admin"] },
-				{ "id": "router", "title": "Router", "origin": "https://router.example.com" }
+				{ "id": "router", "title": "Router", "origin": "https://router.example.com", "reaches": ["https://tenants.example.net"] }
 			]
 		}
 	]

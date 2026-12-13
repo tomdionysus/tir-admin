@@ -53,6 +53,11 @@ contexts and do not know which they have.
 - Put every route under `host.basePath`.
 - Send requests to `host.apiBase` with `Authorization: Bearer`, asking `host.accessToken()` for the
   token each time. The console keeps it while it is good.
+- A plugin may speak to any further origin its service lists in the registry's `reaches`, as its
+  standalone page would. Send the console's token only to an API that takes the cluster's Lugh tokens;
+  sign on to any other system as the standalone page does, the plugin holding that credential itself.
+  An origin not listed is refused by the console's content policy, so a service tells the operator
+  every origin its screens need.
 - On a 401, call `host.reauthenticate()`. Where the 401 asks for more assurance, call it with the
   challenge's `acr_values` as they stand, which the library's client reads and hands to
   `onUnauthorised`: the console passes them to Lugh unchanged. The page leaves and
@@ -68,8 +73,9 @@ contexts and do not know which they have.
 
 Import `tir-admin-ui/styles/all.css`, and the service's own stylesheet after it, as text (`?inline`)
 and adopt them in `root`. A rule for `:root` or `body` finds
-nothing in a shadow root: write `:root, :host`. An `@font-face` in a shadow root is ignored; the
-console's page declares Roboto.
+nothing in a shadow root: write `:root, :host`. The console's page declares Roboto. A plugin may use any
+other font: an `@font-face` in a shadow root is ignored, so add it to the page with `new FontFace(...)`
+and `document.fonts.add`, from its service's origin or one it reaches, and remove it on unmount.
 
 ## Building it
 
