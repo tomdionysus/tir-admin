@@ -250,8 +250,9 @@ configurable, and set so that no legitimate use meets them.
   (tests written ahead, docs, `LLMS.yaml`, reading for a cause, plan upkeep). No local builds or test
   runs on the Mac: they go on a claimed cluster machine, released when the step ends. Waiting on a
   session or the maintainer is the same: ask, then carry on. This project's gate (`npm run check`,
-  Playwright in three browsers) has so far run on the Mac; where it runs from now on is asked of
-  the coordinator.
+  then the e2e project with `E2E_BROWSER=firefox` and `webkit`) runs on a claimed cluster machine
+  (the maintainer's rule of 2026-11-20), 2 cores at nice 19, from a clone with the browsers
+  installed there; which machine is in the session's own notes.
 - Useful additions to its schema are suggested by message to the LLMS.yaml session, with a real
   example; until reviewed, a field of our own begins with `x-`.
 
