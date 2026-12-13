@@ -45,21 +45,17 @@ Lugh, and the example users and groups. Aonbharr's design covers what the build 
 Aonbharr writes when it can serve; nothing else waits on this session. The cluster's details are in the
 session's own notes.
 
-**In progress: the common shape of every admin API and plugin** (the coordinator's plan, under the
-maintainer's rulings of 2026-12-13: the coordinator's own tree, read in
-full). This repository owns the contract. Agreed with the coordinator, in this order, each step tested from
-the contract and seen red once, with an input read of the readers:
+**The common shape of every admin API and plugin** (the coordinator's plan,
+the coordinator's own tree): steps (a) `admin-api.md`, (b) sign-in kinds
+and (c) the Dannan routes and the shared screens' contract (`components.md`) are done and accepted (see
+COMPLETED). Waiting on others:
 
-1. (a) Done, 2026-12-13: `docs/admin-api.md`, with the stand-ins on it (see COMPLETED). Waiting on the
-   coordinator, who has the red run and the green one. Accepted by the coordinator 2026-12-13.
-2. (b) Done, 2026-12-13: sign-in kinds `lugh` and `token` in `config.json` (see COMPLETED). Accepted by
-   the coordinator 2026-12-13.
-3. (c) Done, 2026-12-13, accepted by the coordinator the same day: the Dannan route shapes, agreed with Dannan and
-   accepted by the coordinator (`agreement` stays reserved: the coordinator meant the partition reading,
-   and a view of Dannan's `agree` is a new question to it), and the contract of `Overview` and the
-   Dannan screens in `docs/components.md`. The stand-ins serve the four readings. Next: the coordinator has
-   written the library session's brief and asked the maintainer to start it; disagreements come here. That session builds and tags the screens; then the
-   stand-in plugin draws them and the seven console tests in `components.md` are written, red first.
+- The library's session (the coordinator asked the maintainer to start it, from its brief): builds and
+  tags `Overview` and the Dannan screens to `docs/components.md`, bringing disagreements here. Then this
+  session moves the console and the stand-in plugin to that tag and writes the seven console tests in
+  `components.md`, red first.
+- Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
+- Lugh's session: its plugin on the shared shape.
 
 Next, after that:
 
@@ -169,6 +165,13 @@ non-Tir systems. It administers nothing itself.
 - **The common shape of admin APIs is this repository's contract** (the maintainer's rulings, 2026-12-13,
   through the coordinator). Auth is always by plugin, and Lugh is one of them: any project runs on Dannan
   and Dagda alone. Dagda gets no admin module; Dannan's state is shown by components in the library.
+- **Dannan's readings take the host's scope, `<service>:read`** (the coordinator, agreed with Dannan,
+  2026-12-13). Reason: each host serves them from its kit. `/api/v1/dannan/agreement` stays reserved:
+  the coordinator meant the partition reading, and a view of Dannan's `agree` belongs to a host's data.
+- **The shared screens are route objects and sections from the library** (mine, 2026-12-13, in
+  `components.md`). Reason: the plugin's router places them, and `visible()` already hides by scope.
+- **A read scope reaches what every service answers; admin gives it too** (mine, 2026-12-13, the
+  stand-ins). Reason: admin-api.md has every such route need `<service>:read`.
 - **Sign-in kinds are built into the console** (mine, agreed by the coordinator, 2026-12-13). Reason:
   sign-in sees every token, so it is never loaded from another origin.
 - **Under `token`, a re-given token remounts the plugin at the same address** (mine, 2026-12-13).
