@@ -55,34 +55,13 @@ session's own notes.
 and (c) the Dannan routes and the shared screens' contract (`components.md`) are done and accepted (see
 COMPLETED). Waiting on others:
 
-- The library's shared screens: built by its session to `components.md`, at b6a70db on its `develop`,
-  untagged. Here, branch `feature/shared-screens` (both remotes) draws them in the stand-in plugin and
-  tests them in `spike/e2e/shared.test.ts`, the library installed with `--no-save`, never committed.
-  Gate on b6a70db: `npm run check` 88 unit and 35 e2e; Firefox 35, WebKit 35 (the new tests 9 red
-  first; one test fault fixed since, it waited for the Overview's answer, not the bar's). Next: when the
-  console's own release needs the library, ask the library's session for its version (the maintainer's
-  and the coordinator's yes), move `package.json` to that tag, and merge the branch to `develop`.
-- A step-up's `max_age` (RFC 9470), on this branch with the library at ac0babe: the console sends it to
-  Lugh with `acr_values`, and a refusal asking for a sign-on more recent than one just made gets no
-  second trip. Three unit tests red first, then 94 unit passing; the full gate once, 34 of 35 e2e.
-- The dialog keyboard fault, found by reading and forced (the test "opens a confirmation asked for
-  again before the last one's close was told", red once, kept as `it.fails`): Escape shuts a dialog
-  at once and queues its `close` event; `getByRole` leaves out the closed dialog still mounted, so the
-  test's wait for it to go can end before that event, and the next Enter asks again in between. The
-  library's `useConfirm` keeps the same `Confirm` for the new ask (not shown again) and the late close
-  cancels it. The fix is the library's (a fresh `Confirm` for each ask); told to it. When it gives a
-  SHA: install it, make the test a plain `it`, gate once.
-- The whole-list sort, filter and search, on this branch with the library at 9710dd7 (its develop;
-  install it with `npm install --no-save github:tomdionysus/tir-admin-ui#9710dd7`, never committed).
-  The stand-in's members, peers and clients answer `sort`, `filter[...]` and `q` by the contract
-  (`spike/servers/lists.ts`), the clients cursor carrying its query; both stand-in roots give
-  `TimerContext` the browser timer. Eight tests red first (three of the contract, five of the
-  screens: the order asked for, a column either way, a search once typing pauses, the State filter,
-  a replaced search ended with its rows kept busy, the peers). Gate once: `npm run check` 85 unit and
-  41 e2e; Firefox 41, WebKit 41. The signal and the timer are in `components.md` and `plugins.md`.
-- After the fault: `LLMS.yaml` (the coordinator, from the maintainer): bring it current with today's changes (the list
-  query, the bounds as settings, `reaches`, `standalone`, no pasted tokens, `max_age`), to the format
-  of the LLMS.yaml session's specification. Other repositories' `LLMS.yaml` may be read, never edited.
+- Branch `feature/shared-screens` (both remotes) holds the library's shared screens, the whole-list
+  sort, filter and search, a step-up's `max_age`, and the dialog fix, all on the library's untagged
+  `develop` at 1ef5c71 (install it with `npm install --no-save github:tomdionysus/tir-admin-ui#1ef5c71`,
+  never committed; `npm ci` restores 0.1.6 for a gate on `develop`). Last gate, once: `npm run check`
+  85 unit and 42 e2e; Firefox 42, WebKit 42 (see COMPLETED). Next: when the console's release needs the
+  library, ask its session for a version (the maintainer's and the coordinator's yes), move
+  `package.json` to that tag, and merge the branch to `develop`.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 

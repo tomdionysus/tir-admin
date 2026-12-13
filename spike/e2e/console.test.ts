@@ -152,9 +152,9 @@ function focusedPart() {
 // Asked again before that task, the confirmation must still open, and stay open after it. The cause of
 // the keyboard fault once seen below: getByRole leaves out the closed dialog still in the page, so a
 // wait for it to go ends before that task, and the next Enter asks again in between. The library's
-// useConfirm keeps the same Confirm for the new ask, which is not shown again, and the late close
-// cancels it. Expected to fail until the library's fix; then this becomes a plain it.
-it.fails("opens a confirmation asked for again before the last one's close was told", async () => {
+// useConfirm kept the same Confirm for the new ask, which was not shown again, and the late close
+// cancelled it. The library now keys a Confirm to each ask (its 1ef5c71).
+it("opens a confirmation asked for again before the last one's close was told", async () => {
 	await page.goto(`${stack.console}/c/local/lir/clients`);
 	await page.getByRole("row", { name: "Meter" }).click();
 	const button = page.getByRole("button", { name: "New secret" });

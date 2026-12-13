@@ -131,7 +131,7 @@ interfaces:
     role: host
     description: >-
       How the console mounts a plugin, and what it hands it: a source of access
-      tokens, and a way to ask for a stronger sign-on.
+      tokens, and a way to ask for a stronger or more recent sign-on.
     availability: unreleased
     versions: ["1"]
     specification:
@@ -160,8 +160,10 @@ interfaces:
       The shape of the admin API every service of the stack serves under
       /api/v1/, which its plugin and the library's shared screens read. This
       project defines it; the services serve it, and the console calls none of
-      it. Its bounds (page size, deadlines, body size) are each service's
-      settings, and none is fixed by the contract.
+      it. A list is sorted, filtered and searched whole by the service, a null
+      sorting last either way, and its cursor carries its query. Its bounds
+      (page size, deadlines, body size) are each service's settings, and none
+      is fixed by the contract.
     availability: unreleased
     versions: ["1"]
     transports: [tls, http]
@@ -230,7 +232,7 @@ standards:
     relationship: implements
     conformance: >-
       The plugin reads a service's challenge, and the console passes its
-      acr_values to Lugh unchanged. A max_age is not passed on.
+      acr_values and max_age to Lugh unchanged.
   - name: Bearer tokens
     identifier: RFC 6750
     url: https://www.rfc-editor.org/rfc/rfc6750
@@ -356,6 +358,9 @@ verification:
     kind: tests
   - path: spike/e2e/apiShape.test.ts
     description: The stand-in services' answers checked against the admin API.
+    kind: tests
+  - path: spike/e2e/shared.test.ts
+    description: The library's shared screens over the stand-ins, in the console and standalone, the lists' sort, filter and search included.
     kind: tests
   - path: src/signon/lughSignOn.test.ts
     description: Signing on, and that a refused sign-on is not sent round for ever.

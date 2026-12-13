@@ -1,5 +1,26 @@
 # Tir Admin: completed work
 
+## 2026-12-13: the lost confirmation, and LLMS.yaml
+
+- The dialog keyboard fault, found by reading and not by reruns: Escape shuts a dialog at once and
+  queues its `close` event; `getByRole` leaves out a closed dialog still mounted, so the test went on
+  before that event, and an ask in between kept the same `Confirm` (not shown again) for the late close
+  to cancel. A real fault for a quick Escape then a new ask. Forced in `console.test.ts`, red once;
+  the library keys a `Confirm` to each ask (its 1ef5c71, red first there). Gate once on the branch:
+  `npm run check` 85 unit and 42 e2e; Firefox 42, WebKit 42.
+- `LLMS.yaml` brought current and passing the format's checker: on `develop` the admin API as an
+  interface this project defines, Dannan in the stack, `reaches` and `standalone` links in the
+  registry, sign-on by Lugh only and no pasted tokens, bounds as settings, `admin-api.md` and
+  `components.md` in the documentation; on the branch also `max_age`, the whole-list query with a null
+  last, and `shared.test.ts`. No `version` or `checked_against` until a release.
+
+## 2026-12-13: the whole-list sort, filter and search
+
+- The stand-in's members, peers and clients answer `sort`, `filter[...]` and `q` by the contract
+  (`spike/servers/lists.ts`), the clients cursor carrying its query; both stand-in roots give
+  `TimerContext` the browser timer. Eight tests red first. Gate once on the library's 9710dd7:
+  `npm run check` 85 unit and 41 e2e; Firefox 41, WebKit 41.
+
 ## 2026-12-13: no sign-in by pasting a token
 
 The maintainer's rule: nobody signs in by pasting a token into a page. The registry refuses
