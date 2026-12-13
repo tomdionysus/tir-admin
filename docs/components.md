@@ -9,14 +9,17 @@ A plugin draws them; it writes none of its own for these routes.
 
 Each reads through the `ApiClient` in `ApiContext`, as every screen of a plugin does, so a plugin
 hosted in the console and the same screens standalone behave alike. None takes a token, a fetch or an
-address. Each is a route object for the plugin's own router, so the plugin chooses where they sit:
+address. Each is a route object for the plugin's own router, so the plugin chooses where they sit.
+Each is given the service's name, which is not the cluster's `id`, to name the scope a 403 lacks, and
+may be given `copy`, the plugin's way to the clipboard from its root; without it an address or id is
+plain text with no button:
 
 ```tsx
 import { dannanRoutes, dannanSections, Overview } from "tir-admin-ui";
 
 const routes = [
-	{ index: true, element: <Overview /> },
-	...dannanRoutes,            // "dannan/members", "dannan/peers", "dannan/partition", "dannan/clock"
+	{ index: true, element: <Overview service="lir" copy={copyText} /> },
+	...dannanRoutes("lir", { copy: copyText }), // "dannan/members", "dannan/peers", "dannan/partition", "dannan/clock"
 	// the service's own routes
 ];
 const sections = [{ to: "", label: "Overview" }, ...dannanSections("lir"), /* its own */];
@@ -29,13 +32,14 @@ const sections = [{ to: "", label: "Overview" }, ...dannanSections("lir"), /* it
 
 - **Reading**: nothing is drawn but a quiet line saying what is being read; no empty table, no zero.
 - **Read**: the answer, as below.
-- **Refused**: the `ApiClient` has already handled a 401 (it asks the host to sign on again); a 403
-  says, in the screen's place, that the person's scopes do not include `<service>:read`, naming it.
-- **Failed**: any other error, by its `message` from the body, with "Try again", which reads again.
+- **Refused**: a 403 says, in the screen's place, that the person's scopes do not include `<service>:read`, naming it.
+- **Failed**: any other error, a 401 included (the `ApiClient` has already asked the host to sign on
+  again), by its `message` from the body, with "Try again", which reads again.
   The screen keeps nothing from a reading before.
 - An answer that is not the shape below is a failure, saying which field: the screens read the JSON
   strictly, an unknown field excepted (a newer service may add one).
-- Every value from the service is text in the page, never markup; an address or id is copyable.
+- Every value from the service is text in the page, never markup; an address or id has a copy button
+  when `copy` is given.
 
 Nothing polls. Each screen has "Read again" in its heading, and reads afresh when it is opened.
 
@@ -51,7 +55,7 @@ it arrives and failing alone: a node that answers and a cluster that does not sh
 - **The cluster**: `id`, then a `DataTable` of members (id, address, state, version), paged with
   `useCursorPages` and `?limit=50`. `state` is a `StatusPill`: `up` good, `leaving` warn, `down` bad,
   `joining` unknown; any other value plain. The member that is this node is marked "this node".
-- With `dannan` set (`<Overview dannan />`), a fourth panel: the partition reading and whether the
+- With `dannan` set (`<Overview service="lir" dannan />`), a fourth panel: the partition reading and whether the
   clock issues, as on the two screens below, each linking to its screen.
 
 ## The Dannan screens
@@ -65,7 +69,8 @@ id, state, vote, reachable, absent for, path class, failure domain, capabilities
 - `state`: `present` good, `draining` warn, `silent` bad, `departed` unknown.
 - `absent_for_ms` as a duration ("4 m 12 s"), blank while reachable; `null` record fields blank.
 - `capabilities` as tags; a `bit:N` is shown as it came.
-- Sorted by state (silent first, then draining, departed, present), then id.
+- Sorted by state (silent first, then draining, departed, present), then id, within the page shown:
+  the service pages the list.
 
 **Peers** (`dannan/peers`, `GET /api/v1/dannan/peers`, paged): this node's `path_class` in the
 heading, then a `DataTable` of id, direct, inbound capable, control lane, data lane and round trip.
@@ -82,7 +87,7 @@ left out when empty. `read_unix_ms` is shown as the time of the reading.
 **Clock** (`dannan/clock`, `GET /api/v1/dannan/clock`): "Issues timestamps" `good`, or "Issues no
 timestamps" `bad` with the reason: `out_of_bounds` "its clock is more than {offset_bound_ms} ms from
 most of the cluster's", `ahead` "its last timestamp is more than {max_ahead_ms} ms ahead of its clock".
-Then a `DataTable` of offsets (id, offset as "+3 ms" or "-3 ms"), sorted by size, an offset past the
+Then a `DataTable` of offsets (id, offset as "+3 ms" or "-3 ms"), largest absolute offset first, an offset past the
 bound in `bad`; and the three counters, plainly, under "Counters".
 
 ## The tests that hold them to this

@@ -186,6 +186,10 @@ non-Tir systems. It administers nothing itself.
   coordinator): no tag, version bump, release, package or announcement without asking first, the first
   release included; say what it carries and why it cannot be folded into a later one. Reason: less
   version churn. Work, gates and pushes to `develop` go on as before.
+- **The shared screens take the service's name and an optional `copy`** (the library's session,
+  2026-12-13, in `components.md`): `dannanRoutes("lir", { copy })`, `<Overview service="lir" copy />`.
+  Reason: the cluster's `id` is not the service's name, which a 403 must name, and the clipboard is
+  reached only through the plugin's root. A 401 shows as failed; members sort within the page shown.
 - **Sign-in kinds are built into the console** (mine, agreed by the coordinator, 2026-12-13). Reason:
   sign-in sees every token, so it is never loaded from another origin.
 - **Under `token`, a re-given token remounts the plugin at the same address** (mine, 2026-12-13).
