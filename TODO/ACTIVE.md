@@ -63,7 +63,7 @@ their current release. The coordinator collects the answers:
 | Louhi | In. Its dashboard is designed, not begun, and will be built on the library. Waits for Dannan 0.16.0 |
 | Manannan | In, as its 0.7 on Dannan 0.16.0 (the maintainer, 2026-12-13); 0.6.0 keeps the admin password. One origin per cluster, through each node's HAProxy with an ECDSA certificate, Lugh tokens and a scope on every route, RFC 9470 step-up on a roll commit and DNSSEC changes. Scopes proposed: `manannan:read`, `manannan:records.write`, `manannan:zones.write`, `manannan:keys.write`, `manannan:keys.commit`, `manannan:dnssec.write` |
 | Kvasir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
-| Aonbharr | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
+| Aonbharr | In, building it now against stand-ins, read and write (the maintainer, 2026-12-13). Scopes: `aonbharr:read`, `aonbharr:admin`. Its real API waits for its listeners (Dannan 0.15.0), Lugh token checks, CORS (Dannan 0.16.0) and a tenant API |
 | Mimir | In, as its 0.4.0, after 0.3.0 (the maintainer's ruling, 2026-12-13): an HTTPS JSON admin API on Dannan's HTTP server with CORS, Lugh tokens on every route, RFC 9470 step-up. Scopes proposed: `mimir:read`, `mimir:admin` |
 | Macha | Does not apply: its server has no admin UI and plans none. Its client repositories were not checked |
 | AthenaSIP | Missing: no session is running |
