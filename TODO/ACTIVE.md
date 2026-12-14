@@ -11,6 +11,10 @@ browser). Nothing is in flight and no cluster claim is held. On resuming: read t
 for Aonbharr's word (after Dagda's release, then Dannan 0.16.0's kit) or a Lugh session started by the
 maintainer; the next steps are under "Waiting on others" below.
 
+First when resuming, ours alone: the stand-in's bounded lists (`answerList` in `spike/servers/stack.ts`)
+accept `limit` but answer whole; make them page by `cursor` and `limit` as `admin-api.md` now says
+(44623b6), with a test forcing it red first, then gate once on the cluster.
+
 In hand, the maintainer's order: the console on a live cluster, with the admin UI of every service there
 as a plugin, a Lugh to sign on with and example users of differing roles. Where it stands (2026-12-14):
 
