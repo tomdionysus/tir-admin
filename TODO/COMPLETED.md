@@ -1,5 +1,15 @@
 # Tir Admin: completed work
 
+## 2026-12-14: the shared screens merged, on the library's 0.1.7
+
+- After both histories were rewritten to the maintainer's address, `develop`'s lock moved to the
+  library's new 0.1.6 (8000bda); its gate on the cluster (5cc9d38) showed the known lost-confirmation
+  fault: 83 unit, 23 of 25 e2e.
+- The library's 0.1.7 (091f620, with the keyed `Confirm`), approved by the maintainer and the
+  coordinator, taken on `develop` (cb9ed3e) and merged into the branch (a993bcc). Gate once on the
+  cluster: `develop` 83 unit and 25 e2e, Firefox 25, WebKit 25; the merge 85 unit and 42 e2e, Firefox
+  42, WebKit 42. `develop` fast-forwarded to a993bcc; `LLMS.yaml` and `plugins.md` name 0.1.7.
+
 ## 2026-12-14: Dannan's admin kit note read against the contract
 
 - Its dd48d228 read against `admin-api.md`: six points, all accepted and folded into its d9714df9 (max_age

@@ -3,7 +3,7 @@
 ## Resume here
 
 Working again on the maintainer's word (2026-12-13). The console is built on the library, `tir-admin-ui`
-(taken at 0.1.6), and is on `develop`, pushed to `origin` (GitHub, public) and `forge` (its backup, the
+(taken at 0.1.7), and is on `develop`, pushed to `origin` (GitHub, public) and `forge` (its backup, the
 same commits); every branch and tag goes to both, always.
 
 In hand, the maintainer's order: the console on a live cluster, with the admin UI of every service there
@@ -55,19 +55,9 @@ session's own notes.
 and (c) the Dannan routes and the shared screens' contract (`components.md`) are done and accepted (see
 COMPLETED). Waiting on others:
 
-- Branch `feature/shared-screens` (both remotes) holds the library's shared screens, the whole-list
-  sort, filter and search, a step-up's `max_age`, and the dialog fix, all on the library's untagged
-  `develop` at e81efbe (install it with `npm install --no-save github:tomdionysus/tir-admin-ui#e81efbe`,
-  never committed; `npm ci` restores 0.1.6 for a gate on `develop`). Last gate, once: `npm run check`
-  85 unit and 42 e2e; Firefox 42, WebKit 42 (see COMPLETED). Next: when the console's release needs the
-  library, ask its session for a version (the maintainer's and the coordinator's yes), move
-  `package.json` to that tag, and merge the branch to `develop`.
-- `develop` carries the lost-confirmation fault: it is on the library's 0.1.6 (rewritten, 8000bda), which
-  has not the keyed `Confirm` (the library's e81efbe, untagged). The gate of 2026-12-14 on the cluster
-  (`develop` 5cc9d38): 83 unit, 23 of 25 e2e, both cases of "opens a row, asks before a change" failing
-  where Cancel is not focused after Enter, the known cause; the branch (b22a438, e81efbe): 85 unit and 42
-  e2e, Firefox 42, WebKit 42. Mended on `develop` only by a library version with the fix (the maintainer's
-  and the coordinator's yes), asked of the coordinator.
+- The shared screens are on `develop` (a993bcc), on the library's 0.1.7 with the keyed `Confirm`; the
+  branch `feature/shared-screens` is merged, and waits only to be removed from both remotes on the
+  maintainer's word.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
@@ -77,8 +67,7 @@ Every planned feature is in 0.1.0, the first release (`package.json`); a descope
 coordinator with its reason, never assumed. No descope is proposed: each item below is the console's
 own, and the services' plugins are theirs, which the console takes whenever they come.
 
-1. The shared screens: the console and the stand-in plugin on the library's version with them, and
-   `feature/shared-screens` merged (above).
+1. The shared screens: done, on the library's 0.1.7 (see COMPLETED).
 2. The live console, served by Aonbharr with Lugh's sign-on and example users (above).
 3. A first real plugin against a real Lugh: its UI on the library and its plugin build, then bearer
    tokens and CORS on its API through Dannan's HTTP core. It proves step-up and a narrowed refresh
