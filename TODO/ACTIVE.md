@@ -6,12 +6,17 @@ Working again on the maintainer's word (2026-12-13). The console is built on the
 (taken at 0.1.7), and is on `develop`, pushed to `origin` (GitHub, public) and `forge` (its backup, the
 same commits); every branch and tag goes to both, always.
 
+Paused on the maintainer's word (2026-12-14), at `develop` green on 0.1.7 (83 unit, 25 e2e in each
+browser). Nothing is in flight and no cluster claim is held. On resuming: read this section, then wait
+for Aonbharr's word (after Dagda's release, then Dannan 0.16.0's kit) or a Lugh session started by the
+maintainer; the next steps are under "Waiting on others" below.
+
 In hand, the maintainer's order: the console on a live cluster, with the admin UI of every service there
-as a plugin, a Lugh to sign on with and example users of differing roles. Where it stands (2026-12-13):
+as a plugin, a Lugh to sign on with and example users of differing roles. Where it stands (2026-12-14):
 
 - The maintainer asked for it the same day, then chose to wait for Aonbharr to serve it. Aonbharr has no
-  listener or package yet; Dannan 0.15.0, which they wait on, was signed and served 2026-12-13, and its
-  admin API waits on Dannan 0.16.0's kit, which Dannan designs next. Aonbharr tells us when both exist. The maintainer allowed
+  listener or package yet: its listeners wait on a Dagda release on Dannan 0.15.0, and its admin API on
+  Dannan 0.16.0's kit (details below). Aonbharr tells us when both exist. The maintainer allowed
   it a plain-HTTP listener on loopback behind the node's HAProxy, which holds 443 with an ECDSA certificate.
   Nothing else serves the console there: not a Node server, and not HAProxy itself, whose `return file`
   answers only within one buffer (16 kB by default).
@@ -63,7 +68,8 @@ COMPLETED). Waiting on others:
   `feature/admin-kit` behind register forwarding, and until then its admin API answers 401. It moves
   its dashboard to the library's 0.1.7 next, and tells us at each step. Then its real manifest is
   tried here as its copy was.
-- Lugh's session: its plugin on the shared shape.
+- Lugh's session (stopped; the maintainer starts it): its plugin on the shared shape on the library's
+  0.1.7, and Lugh 0.8.1 on the live node on the maintainer's yes. The coordinator holds both for it.
 
 ## 0.1.0, the version in work: all that is planned
 
