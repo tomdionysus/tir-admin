@@ -56,8 +56,7 @@ and (c) the Dannan routes and the shared screens' contract (`components.md`) are
 COMPLETED). Waiting on others:
 
 - The shared screens are on `develop` (a993bcc), on the library's 0.1.7 with the keyed `Confirm`; the
-  branch `feature/shared-screens` is merged, and waits only to be removed from both remotes on the
-  maintainer's word.
+  branch `feature/shared-screens` is merged and removed from both remotes (the maintainer's yes).
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
