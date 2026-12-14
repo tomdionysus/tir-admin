@@ -38,9 +38,10 @@ is in use.
   `WWW-Authenticate: Bearer realm="<service>"`.
 - A credential without the route's scope: `403`, code `forbidden`.
 - A credential good but for its assurance: `401`, code `step_up_required`, with RFC 9470's challenge:
-  `WWW-Authenticate: Bearer error="insufficient_user_authentication", acr_values="<level>"`. The
-  challenge is the signal, and the library's client reads it; the code says the same to a person.
-  Lugh's level is `urn:lugh:acr:phr`.
+  `WWW-Authenticate: Bearer error="insufficient_user_authentication", acr_values="<level>"` when the
+  route needs a stronger sign-on, and `max_age="<seconds>"` when it needs one made more recently, or
+  both. The challenge is the signal, and the library's client reads it; the code says the same to a
+  person. Lugh's level is `urn:lugh:acr:phr`.
 
 ## Errors
 
