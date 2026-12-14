@@ -62,12 +62,6 @@ COMPLETED). Waiting on others:
   85 unit and 42 e2e; Firefox 42, WebKit 42 (see COMPLETED). Next: when the console's release needs the
   library, ask its session for a version (the maintainer's and the coordinator's yes), move
   `package.json` to that tag, and merge the branch to `develop`.
-- Dannan's admin kit note (0.16.0 step 4, its dd48d228): read against `admin-api.md`; six points
-  accepted by the coordinator and sent to Dannan (max_age with auth_time; an acr allow-list per route;
-  lists from a store in version one; CORS and cache headers for the manifest and module; streams end
-  at the credential's expiry, idle a setting; busy, rate_limited, a default page size, and a body not
-  JSON as 400 `invalid`, no 415). `max_age` is in the contract's challenge (3a2e8c4). The revised note
-  (Dannan's d9714df9) was read against `admin-api.md` and fits; Dannan builds it after founding.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
@@ -219,6 +213,12 @@ configurable, and set so that no legitimate use meets them.
   by the coordinator, 2026-12-13; `admin-api.md`). Reason: a screen sorting one page shows an order
   that is false of the list; the silent members of 5,000 must come first. Dannan's 0.16.0 kit
   implements it, the library's table and pages pass it through.
+- **A body that is not JSON, or not sent as JSON, is `400 invalid`; the table has no 415** (the
+  coordinator, 2026-12-14, on my proposal). Reason: a code may use only the table's statuses, and the
+  library's client shows the message either way, so a second code adds nothing.
+- **A step-up challenge may carry `max_age` as well as `acr_values`** (mine, agreed by the coordinator,
+  2026-12-14). Reason: RFC 9470 has both, the console passes both to Lugh, and Dannan's kit sets both
+  per route.
 - **No fixed bound in the contract** (same): the page ceiling, the deadline and the body bound are each
   service's settings, defaulting high enough that no legitimate request meets them; an import streams.
 - **A service may name further origins its plugin reaches** (same; the registry's `reaches`). Reason:

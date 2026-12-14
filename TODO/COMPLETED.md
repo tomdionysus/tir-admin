@@ -1,5 +1,13 @@
 # Tir Admin: completed work
 
+## 2026-12-14: Dannan's admin kit note read against the contract
+
+- Its dd48d228 read against `admin-api.md`: six points, all accepted and folded into its d9714df9 (max_age
+  with auth_time; an acr allow-list per route, no ordering; lists from a store in version one; CORS and
+  cache headers for the manifest and module; streams end at the credential's expiry, `stream_idle_ms`;
+  busy and rate_limited a host's own, `page_default` 100, a body not JSON `400 invalid`). The revision
+  read again and fits. `max_age` named in the contract's challenge (3a2e8c4). Docs only; no gate.
+
 ## 2026-12-13: the lost confirmation, and LLMS.yaml
 
 - The dialog keyboard fault, found by reading and not by reruns: Escape shuts a dialog at once and
