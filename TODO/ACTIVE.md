@@ -62,6 +62,12 @@ COMPLETED). Waiting on others:
   85 unit and 42 e2e; Firefox 42, WebKit 42 (see COMPLETED). Next: when the console's release needs the
   library, ask its session for a version (the maintainer's and the coordinator's yes), move
   `package.json` to that tag, and merge the branch to `develop`.
+- `develop` carries the lost-confirmation fault: it is on the library's 0.1.6 (rewritten, 8000bda), which
+  has not the keyed `Confirm` (the library's e81efbe, untagged). The gate of 2026-12-14 on the cluster
+  (`develop` 5cc9d38): 83 unit, 23 of 25 e2e, both cases of "opens a row, asks before a change" failing
+  where Cancel is not focused after Enter, the known cause; the branch (b22a438, e81efbe): 85 unit and 42
+  e2e, Firefox 42, WebKit 42. Mended on `develop` only by a library version with the fix (the maintainer's
+  and the coordinator's yes), asked of the coordinator.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
