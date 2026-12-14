@@ -14,7 +14,7 @@
   queues its `close` event; `getByRole` leaves out a closed dialog still mounted, so the test went on
   before that event, and an ask in between kept the same `Confirm` (not shown again) for the late close
   to cancel. A real fault for a quick Escape then a new ask. Forced in `console.test.ts`, red once;
-  the library keys a `Confirm` to each ask (its 1ef5c71, red first there). Gate once on the branch:
+  the library keys a `Confirm` to each ask (its e81efbe, red first there). Gate once on the branch:
   `npm run check` 85 unit and 42 e2e; Firefox 42, WebKit 42.
 - `LLMS.yaml` brought current and passing the format's checker: on `develop` the admin API as an
   interface this project defines, Dannan in the stack, `reaches` and `standalone` links in the
@@ -26,7 +26,7 @@
 
 - The stand-in's members, peers and clients answer `sort`, `filter[...]` and `q` by the contract
   (`spike/servers/lists.ts`), the clients cursor carrying its query; both stand-in roots give
-  `TimerContext` the browser timer. Eight tests red first. Gate once on the library's 9710dd7:
+  `TimerContext` the browser timer. Eight tests red first. Gate once on the library's 6e1e9cc:
   `npm run check` 85 unit and 41 e2e; Firefox 41, WebKit 41.
 
 ## 2026-12-13: no sign-in by pasting a token
@@ -38,7 +38,7 @@ link to its own admin page from the list and the bar; nothing of it is loaded an
 omits it (route (b), accepted by the coordinator). On `feature/shared-screens` the plugin bar's scope
 test signs on at the stand-in Lugh with the person's scopes set per case. Red first: six registry and
 console tests. Gate on develop (3a54e4d): 83 unit, 25 e2e on each of Chromium, Firefox and WebKit; on
-the branch (b178523, library ac0babe): 85 unit, 34 e2e on each.
+the branch (b178523, library 0fdf191): 85 unit, 34 e2e on each.
 
 ## 2026-12-13: the Dannan routes and the shared screens' contract
 

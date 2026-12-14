@@ -57,7 +57,7 @@ COMPLETED). Waiting on others:
 
 - Branch `feature/shared-screens` (both remotes) holds the library's shared screens, the whole-list
   sort, filter and search, a step-up's `max_age`, and the dialog fix, all on the library's untagged
-  `develop` at 1ef5c71 (install it with `npm install --no-save github:tomdionysus/tir-admin-ui#1ef5c71`,
+  `develop` at e81efbe (install it with `npm install --no-save github:tomdionysus/tir-admin-ui#e81efbe`,
   never committed; `npm ci` restores 0.1.6 for a gate on `develop`). Last gate, once: `npm run check`
   85 unit and 42 e2e; Firefox 42, WebKit 42 (see COMPLETED). Next: when the console's release needs the
   library, ask its session for a version (the maintainer's and the coordinator's yes), move
