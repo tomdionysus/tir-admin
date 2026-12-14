@@ -248,6 +248,11 @@ configurable, and set so that no legitimate use meets them.
   field** (mine, 2026-12-13, in `admin-api.md`). Reason: the contract left it unsaid while Dannan's
   `rtt_ms`, `absent_for_ms` and record fields can be null, and an unknown value is least useful first.
 
+- **A list bounded by its design still takes `cursor` and `limit` and pages by them** (mine, 2026-12-14,
+  on Aonbharr's question; `admin-api.md`). Reason: the library's `Overview` asks
+  `/api/v1/cluster?limit=50`, and a list refusing paging would show as refused on every service; one
+  client reads every list alike. Dannan's kit serves that route, so it must accept them.
+
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
 - The repository carries an `LLMS.yaml` in its root, on the default branch since 2026-12-10. It refers

@@ -96,8 +96,9 @@ order and filter are true of every item:
   Its OpenAPI names them. Another field, or a malformed value, is `400 invalid`.
 - A cursor carries its list's sort and filter. Sent with different ones it is `400 invalid`.
 
-A list bounded by its design may answer `{"items":[...],"next":null}` whole, and still takes `sort`
-and `filter`.
+A list bounded by its design (a cluster's members, say) still takes `cursor`, `limit`, `sort`,
+`filter` and `q` like any list, and pages by them, so one client reads every list alike. With no
+`limit` it may answer whole, `{"items":[...],"next":null}`.
 
 ## Every request and answer
 
