@@ -57,7 +57,12 @@ COMPLETED). Waiting on others:
 
 - The shared screens are on `develop` (a993bcc), on the library's 0.1.7 with the keyed `Confirm`; the
   branch `feature/shared-screens` is merged and removed from both remotes (the maintainer's yes).
-- Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
+- Aonbharr (its answer, 2026-12-14; no date): its listeners (`feature/listeners`) merge and package only
+  after Dagda releases on Dannan 0.15.0 (its plan pins Dagda 0.9.0; the maintainer's ruling); its
+  manifest, CORS, `whoami`, `cluster` and `node` are Dannan 0.16.0's admin kit, parked on Dannan's
+  `feature/admin-kit` behind register forwarding, and until then its admin API answers 401. It moves
+  its dashboard to the library's 0.1.7 next, and tells us at each step. Then its real manifest is
+  tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
 ## 0.1.0, the version in work: all that is planned
