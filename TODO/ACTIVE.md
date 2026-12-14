@@ -66,8 +66,8 @@ COMPLETED). Waiting on others:
   accepted by the coordinator and sent to Dannan (max_age with auth_time; an acr allow-list per route;
   lists from a store in version one; CORS and cache headers for the manifest and module; streams end
   at the credential's expiry, idle a setting; busy, rate_limited, a default page size, and a body not
-  JSON as 400 `invalid`, no 415). `max_age` is in the contract's challenge (3a2e8c4). Next: read the
-  revised note when the coordinator sends its commit.
+  JSON as 400 `invalid`, no 415). `max_age` is in the contract's challenge (3a2e8c4). The revised note
+  (Dannan's d9714df9) was read against `admin-api.md` and fits; Dannan builds it after founding.
 - Aonbharr: its listeners merged and packaged, then its real manifest is tried here as its copy was.
 - Lugh's session: its plugin on the shared shape.
 
