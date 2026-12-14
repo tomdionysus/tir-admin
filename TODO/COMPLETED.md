@@ -6,7 +6,7 @@
   with auth_time; an acr allow-list per route, no ordering; lists from a store in version one; CORS and
   cache headers for the manifest and module; streams end at the credential's expiry, `stream_idle_ms`;
   busy and rate_limited a host's own, `page_default` 100, a body not JSON `400 invalid`). The revision
-  read again and fits. `max_age` named in the contract's challenge (3a2e8c4). Docs only; no gate.
+  read again and fits. `max_age` named in the contract's challenge (c9324fa). Docs only; no gate.
 
 ## 2026-12-13: the lost confirmation, and LLMS.yaml
 
@@ -37,8 +37,8 @@ browser test are gone. A service not yet on Lugh is written `{id, title, standal
 link to its own admin page from the list and the bar; nothing of it is loaded and the content policy
 omits it (route (b), accepted by the coordinator). On `feature/shared-screens` the plugin bar's scope
 test signs on at the stand-in Lugh with the person's scopes set per case. Red first: six registry and
-console tests. Gate on develop (3f1f998): 83 unit, 25 e2e on each of Chromium, Firefox and WebKit; on
-the branch (417703a, library ac0babe): 85 unit, 34 e2e on each.
+console tests. Gate on develop (3a54e4d): 83 unit, 25 e2e on each of Chromium, Firefox and WebKit; on
+the branch (b178523, library ac0babe): 85 unit, 34 e2e on each.
 
 ## 2026-12-13: the Dannan routes and the shared screens' contract
 
