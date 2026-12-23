@@ -11,6 +11,7 @@
 
 import { type Browser, type BrowserContext, type Page, chromium, firefox, webkit } from "playwright";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
+import { noiseOf } from "./browserNoise.ts";
 import { FIXTURES, type Stack, startStack } from "../servers/stack.ts";
 
 const wanted = process.env.E2E_BROWSER ?? "chromium";
@@ -21,12 +22,14 @@ let browser: Browser;
 let context: BrowserContext;
 let page: Page;
 let complaints: string[];
+let noise: (text: string) => boolean;
 let requested: string[];
 
 beforeAll(async () => {
 	if (!engine) throw new Error(`E2E_BROWSER is ${wanted}, which is not one of them`);
 	stack = await startStack(0);
 	browser = await engine.launch();
+	noise = noiseOf(browser);
 	// A browser's first start on a machine can take long.
 }, 60_000);
 
@@ -41,7 +44,7 @@ beforeEach(async () => {
 	page.setDefaultTimeout(5_000);
 	complaints = [];
 	requested = [];
-	page.on("console", message => message.type() !== "info" && complaints.push(message.text()));
+	page.on("console", message => message.type() !== "info" && !noise(message.text()) && complaints.push(message.text()));
 	page.on("pageerror", error => complaints.push(String(error)));
 	page.on("request", request => requested.push(request.url()));
 });

@@ -1,5 +1,14 @@
 # Tir Admin: completed work
 
+## 2026-12-23: own dependencies to latest (the maintainer's order)
+
+- @types/react 19.3.4, @vitejs/plugin-react 6.4.0, playwright 1.66.1, react-router 7.18.8 (8 waits on
+  the library's `^7` peer), typescript 7.1.2, vite 8.4.5, jsdom 31.3.0; the Node floor to 24.15 for
+  jsdom 31. Stack pins and system packages untouched. `npm audit` 0 before and after; no Actions.
+- Gate once: 85 unit, Chromium 43, WebKit 43, Firefox 40 of 43, the three on Firefox 162's own
+  microtask warning (Mozilla's bug 2093538, gone in 163). `spike/e2e/browserNoise.ts` skips that text
+  from that build only. Gate once again: 85 unit; e2e Chromium 43, Firefox 43, WebKit 43.
+
 ## 2026-12-23: the stand-in pages its bounded lists
 
 - `answerList` pages every list by `cursor` and `limit`, as `admin-api.md` now has a bounded list do

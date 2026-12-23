@@ -12,7 +12,7 @@ provider's. Nothing in how the console is built may become a limit on what a plu
 
 ## Running it
 
-Node 24.
+Node 24.15 or later.
 
 ```
 npm ci

@@ -8,16 +8,10 @@ same commits); every branch and tag goes to both, always.
 
 Resumed 2026-12-23. In progress:
 
-1. Next: the maintainer's dependency order of 2026-12-23 (relayed by the coordinator; low priority):
-   own third-party dependencies to latest, audit before and after, stack pins and system packages left
-   alone, nothing tagged or deployed. Audit before: 0 vulnerabilities; no GitHub Actions here. Planned:
-   @types/react 19.3.4, @vitejs/plugin-react 6.4.0, playwright 1.66.1 (browsers reinstalled on the gate
-   machine), react-router 7.18.8, typescript 7.1.2, vite 8.4.5, jsdom 31.3.0 (major, tests only). Gate
-   once, audit after, report to the coordinator (any fixed CVE reachable in deployed code at once).
-   Tell the library react-router 8 is out.
+1. Next: tell the library session that react-router 8 is out (its peer range holds the console on 7).
 
 The gate machine is now one set up on 2026-12-23 (in the session's own notes); the earlier one left the
-pool. A queue wait for it runs in the background. Otherwise waiting on Aonbharr (after Dagda's release,
+pool. Otherwise waiting on Aonbharr (after Dagda's release,
 then Dannan 0.16.0's kit) and a Lugh session started by the maintainer; see "Waiting on others".
 
 In hand, the maintainer's order: the console on a live cluster, with the admin UI of every service there
@@ -264,6 +258,13 @@ configurable, and set so that no legitimate use meets them.
 
 - **react-router stays on 7.x in the console's stand-in** (mine, 2026-12-23). Reason: the library
   declares it `^7` as a peer; 8 waits until the library moves.
+
+- **A browser's own known console noise is skipped only by its exact text and the one build that says
+  it** (mine, 2026-12-23; `spike/e2e/browserNoise.ts`). Reason: the browser tests fail on anything a
+  browser says, which is right; Firefox 162 warns of its own stream internals (Mozilla's bug 2093538,
+  gone in 163). Tied to the build, the exception lapses by itself, and nothing else is let through.
+
+- **The Node floor is 24.15** (mine, 2026-12-23). Reason: jsdom 31's engine range.
 
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 

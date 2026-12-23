@@ -12,6 +12,7 @@
 
 import { type Browser, type BrowserContext, type Page, chromium, firefox, webkit } from "playwright";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
+import { noiseOf } from "./browserNoise.ts";
 import { type Stack, startStack } from "../servers/stack.ts";
 
 const wanted = process.env.E2E_BROWSER ?? "chromium";
@@ -24,12 +25,14 @@ let browser: Browser;
 let context: BrowserContext;
 let page: Page;
 let complaints: string[];
+let noise: (text: string) => boolean;
 
 beforeAll(async () => {
 	if (!engine) throw new Error(`E2E_BROWSER is ${wanted}, which is not one of them`);
 	signedOn = await startStack(0);
 	either = await startStack(0, id => [`${id}:read`, `${id}:admin`]);
 	browser = await engine.launch();
+	noise = noiseOf(browser);
 }, 60_000);
 
 afterAll(async () => {
@@ -43,7 +46,7 @@ beforeEach(async () => {
 	page = await context.newPage();
 	page.setDefaultTimeout(5_000);
 	complaints = [];
-	page.on("console", message => message.type() !== "info" && complaints.push(message.text()));
+	page.on("console", message => message.type() !== "info" && !noise(message.text()) && complaints.push(message.text()));
 	page.on("pageerror", error => complaints.push(String(error)));
 });
 
