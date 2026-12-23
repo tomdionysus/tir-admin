@@ -8,7 +8,8 @@ same commits); every branch and tag goes to both, always.
 
 Resumed 2026-12-23. In progress:
 
-1. Next: tell the library session that react-router 8 is out (its peer range holds the console on 7).
+1. When the library's session is running again (not listed on 2026-12-23): tell it react-router 8 is
+   out (its `^7` peer range holds the console on 7), and of Firefox 162's console warning.
 
 The gate machine is now one set up on 2026-12-23 (in the session's own notes); the earlier one left the
 pool. Otherwise waiting on Aonbharr (after Dagda's release,
