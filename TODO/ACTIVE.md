@@ -9,7 +9,9 @@ same commits); every branch and tag goes to both, always.
 Resumed 2026-12-23. In progress:
 
 1. When the library's session is running again (not listed on 2026-12-23): tell it react-router 8 is
-   out (its `^7` peer range holds the console on 7), and of Firefox 162's console warning.
+   out (its `^7` peer range holds the console on 7), and of Firefox 162's console warning. Lugh must
+   stay on 7 for now: 8 needs Node 22.22, and its Debian trixie packages build with 20.19. So support
+   for 8 should widen the range, not drop 7.
 
 The gate machine is now one set up on 2026-12-23 (in the session's own notes); the earlier one left the
 pool. Otherwise waiting on Aonbharr (after Dagda's release, then Dannan 0.16.0's kit) and on Lugh, whose
@@ -72,8 +74,11 @@ COMPLETED). Waiting on others:
   `feature/admin-kit` behind register forwarding, and until then its admin API answers 401. It moves
   its dashboard to the library's 0.1.7 next, and tells us at each step. Then its real manifest is
   tried here as its copy was.
-- Lugh's session (running again on 2026-12-23, on its own dependency update first): its plugin on the shared shape on the library's
-  0.1.7, and Lugh 0.8.1 on the live node on the maintainer's yes. The coordinator holds both for it.
+- Lugh (its answer, 2026-12-23; no date): its plugin on the shared shape and the library's 0.1.7 is in
+  its plan, after its dependency update and a short sign-on contract document, as one dashboard change
+  with the move to route objects. It cannot be mounted from a live node before Dannan 0.16.0 (manifest,
+  CORS, bearer tokens); once it builds, it is tried here against the stand-ins. Lugh 0.8.1 on the live
+  node waits on the maintainer.
 
 ## 0.1.0, the version in work: all that is planned
 
