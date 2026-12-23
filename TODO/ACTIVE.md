@@ -6,14 +6,24 @@ Working again on the maintainer's word (2026-12-13). The console is built on the
 (taken at 0.1.7), and is on `develop`, pushed to `origin` (GitHub, public) and `forge` (its backup, the
 same commits); every branch and tag goes to both, always.
 
-Paused on the maintainer's word (2026-12-14), at `develop` green on 0.1.7 (83 unit, 25 e2e in each
-browser). Nothing is in flight and no cluster claim is held. On resuming: read this section, then wait
-for Aonbharr's word (after Dagda's release, then Dannan 0.16.0's kit) or a Lugh session started by the
-maintainer; the next steps are under "Waiting on others" below.
+Resumed 2026-12-23. In progress, uncommitted in the working tree (not yet gated):
 
-First when resuming, ours alone: the stand-in's bounded lists (`answerList` in `spike/servers/stack.ts`)
-accept `limit` but answer whole; make them page by `cursor` and `limit` as `admin-api.md` now says
-(44623b6), with a test forcing it red first, then gate once on the cluster.
+1. The stand-in pages its bounded lists: `answerList` in `spike/servers/stack.ts` pages every list by
+   `cursor` and `limit` (whole with neither; `/clients` 50 by default), and `/cluster` sorts and
+   filters; new test "pages a list bounded by its design..." in `spike/e2e/apiShape.test.ts`. Shown red
+   once on the cluster (2026-12-23: 3 items for `limit=1`). Next: the whole gate once with the fix
+   (`npm run check`, then Firefox and WebKit), then commit and push both.
+2. Then the maintainer's dependency order of 2026-12-23 (relayed by the coordinator; low priority):
+   own third-party dependencies to latest, audit before and after, stack pins and system packages left
+   alone, nothing tagged or deployed. Audit before: 0 vulnerabilities; no GitHub Actions here. Planned:
+   @types/react 19.3.4, @vitejs/plugin-react 6.4.0, playwright 1.66.1 (browsers reinstalled on the gate
+   machine), react-router 7.18.8, typescript 7.1.2, vite 8.4.5, jsdom 31.3.0 (major, tests only). Gate
+   once, audit after, report to the coordinator (any fixed CVE reachable in deployed code at once).
+   Tell the library react-router 8 is out.
+
+The gate machine is now one set up on 2026-12-23 (in the session's own notes); the earlier one left the
+pool. A queue wait for it runs in the background. Otherwise waiting on Aonbharr (after Dagda's release,
+then Dannan 0.16.0's kit) and a Lugh session started by the maintainer; see "Waiting on others".
 
 In hand, the maintainer's order: the console on a live cluster, with the admin UI of every service there
 as a plugin, a Lugh to sign on with and example users of differing roles. Where it stands (2026-12-14):
@@ -256,6 +266,9 @@ configurable, and set so that no legitimate use meets them.
   on Aonbharr's question; `admin-api.md`). Reason: the library's `Overview` asks
   `/api/v1/cluster?limit=50`, and a list refusing paging would show as refused on every service; one
   client reads every list alike. Dannan's kit serves that route, so it must accept them.
+
+- **react-router stays on 7.x in the console's stand-in** (mine, 2026-12-23). Reason: the library
+  declares it `^7` as a peer; 8 waits until the library moves.
 
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
