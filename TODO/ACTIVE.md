@@ -6,14 +6,9 @@ Working again on the maintainer's word (2026-12-13). The console is built on the
 (taken at 0.1.7), and is on `develop`, pushed to `origin` (GitHub, public) and `forge` (its backup, the
 same commits); every branch and tag goes to both, always.
 
-Resumed 2026-12-23. In progress, uncommitted in the working tree (not yet gated):
+Resumed 2026-12-23. In progress:
 
-1. The stand-in pages its bounded lists: `answerList` in `spike/servers/stack.ts` pages every list by
-   `cursor` and `limit` (whole with neither; `/clients` 50 by default), and `/cluster` sorts and
-   filters; new test "pages a list bounded by its design..." in `spike/e2e/apiShape.test.ts`. Shown red
-   once on the cluster (2026-12-23: 3 items for `limit=1`). Next: the whole gate once with the fix
-   (`npm run check`, then Firefox and WebKit), then commit and push both.
-2. Then the maintainer's dependency order of 2026-12-23 (relayed by the coordinator; low priority):
+1. Next: the maintainer's dependency order of 2026-12-23 (relayed by the coordinator; low priority):
    own third-party dependencies to latest, audit before and after, stack pins and system packages left
    alone, nothing tagged or deployed. Audit before: 0 vulnerabilities; no GitHub Actions here. Planned:
    @types/react 19.3.4, @vitejs/plugin-react 6.4.0, playwright 1.66.1 (browsers reinstalled on the gate

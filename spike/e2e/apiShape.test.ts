@@ -187,6 +187,36 @@ describe("a stand-in service, by docs/admin-api.md", () => {
 		}
 	});
 
+	it("pages a list bounded by its design by cursor and limit, answering it whole with neither", async () => {
+		const token = tokenFor(["lir:read"]);
+		const read = async (path: string) => {
+			const response = await ask(path, { token });
+			expect(response.status, path).toBe(200);
+			return (await response.json()) as { items: { id: string }[]; next: string | null };
+		};
+		const seen: string[] = [];
+		let page = await read("/api/v1/dannan/members?limit=1");
+		for (;;) {
+			expect(page.items).toHaveLength(1);
+			seen.push(...page.items.map(item => item.id));
+			if (page.next === null) break;
+			page = await read(`/api/v1/dannan/members?limit=1&cursor=${encodeURIComponent(page.next)}`);
+		}
+		expect(seen).toEqual(["node-2", "node-3", "node-1"]);
+		expect((await read("/api/v1/dannan/members")).next).toBeNull();
+		expect((await read("/api/v1/dannan/members")).items).toHaveLength(3);
+		const peers = await read("/api/v1/dannan/peers?limit=1");
+		expect(peers.items).toHaveLength(1);
+		expect(typeof peers.next).toBe("string");
+		expect((await read("/api/v1/cluster?limit=50")).items.map(item => item.id)).toEqual(["node-1"]);
+		expect((await read("/api/v1/cluster?filter%5Bstate%5D=down")).items).toEqual([]);
+		for (const query of ["dannan/members?limit=0", "dannan/peers?limit=many", "cluster?limit=0", "cluster?sort=colour"]) {
+			const response = await ask(`/api/v1/${query}`, { token });
+			expect(response.status, query).toBe(400);
+			expect(await refusal(response)).toBe("invalid");
+		}
+	});
+
 	it("sorts, filters and searches a list whole, a listed field in its listed order and a null last", async () => {
 		const token = tokenFor(["lir:read"]);
 		const ids = async (path: string) => {

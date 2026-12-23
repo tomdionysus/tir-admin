@@ -80,13 +80,21 @@ const MEMBER_FIELDS: Record<string, Field> = {
 };
 const PEER_FIELDS: Record<string, Field> = { id: { kind: "string" }, direct: { kind: "boolean" }, inbound_capable: { kind: "boolean" }, rtt_ms: { kind: "number" } };
 const CLIENT_FIELDS: Record<string, Field> = { id: { kind: "string" }, name: { kind: "string" } };
+const CLUSTER_FIELDS: Record<string, Field> = { id: { kind: "string" }, address: { kind: "string" }, state: { kind: "string", listed: ["up", "down", "joining", "leaving"] }, version: { kind: "string" } };
 
-// A list bounded by its design, answered whole in the order and under the filters asked for, with the
-// other fields of its answer.
-function answerList(response: ServerResponse, params: URLSearchParams, fields: Record<string, Field>, items: Record<string, unknown>[], also: Record<string, unknown> = {}) {
-	const shown = listed(items, fields, params);
-	if (!Array.isArray(shown)) return refuse(response, 400, "invalid");
-	json(response, 200, { ...also, items: shown, next: null });
+// A list in the order and under the filters asked for, with the other fields of its answer, a page at a
+// time by cursor and limit. A cursor is where the next page starts, with the query it was given for.
+// With no limit a page is `chosen` items: a list bounded by its design is answered whole.
+function answerList(response: ServerResponse, params: URLSearchParams, fields: Record<string, Field>, items: Record<string, unknown>[], also: Record<string, unknown> = {}, chosen = Number.POSITIVE_INFINITY) {
+	const limit = params.get("limit");
+	const query = Buffer.from(carried(params)).toString("base64url");
+	const cursor = /^([0-9]+)\.(.*)$/.exec(params.get("cursor") ?? `0.${query}`);
+	if ((limit !== null && !/^[1-9][0-9]*$/.test(limit)) || !cursor || cursor[2] !== query) return refuse(response, 400, "invalid");
+	const all = listed(items, fields, params);
+	if (!Array.isArray(all)) return refuse(response, 400, "invalid");
+	const from = Number(cursor[1]);
+	const to = from + (limit === null ? chosen : Math.min(Number(limit), PAGE_CEILING));
+	json(response, 200, { ...also, items: all.slice(from, to), next: to < all.length ? `${to}.${query}` : null });
 }
 
 // A request's body, or undefined when it is larger than BODY_LIMIT.
@@ -224,7 +232,7 @@ export async function startStack(port: number, asks = (id: string) => [`${id}:ad
 				case "GET /api/v1/whoami":
 					return json(response, 200, standalone ? { subject: "standalone", name: null, scopes: [`${fixture.id}:admin`] } : { subject: "person-1", name: "Ada", scopes: access?.scopes });
 				case "GET /api/v1/cluster":
-					return json(response, 200, { id: fixture.id, items: [{ id: "node-1", address: "127.0.0.1:7400", state: "up", version: fixture.version }], next: null });
+					return answerList(response, url.searchParams, CLUSTER_FIELDS, [{ id: "node-1", address: "127.0.0.1:7400", state: "up", version: fixture.version }], { id: fixture.id });
 				case "GET /api/v1/node":
 					return json(response, 200, { id: "node-1", version: fixture.version, uptime_s: Math.floor((Date.now() - started) / 1000), checks: [{ name: "store", ok: true, detail: null }] });
 				// Dannan's readings, as the node that answered sees a cluster of three with one silent and one draining.
@@ -270,18 +278,8 @@ export async function startStack(port: number, asks = (id: string) => [`${id}:ad
 				case "GET /api/v1/events":
 					response.writeHead(200, { "Content-Type": "text/event-stream" });
 					return void response.write('data: {"count":1}\n\ndata: {"count":2}\n\n');
-				case "GET /api/v1/clients": {
-					// A cursor is where the next page starts, with the query it was given for.
-					const limit = url.searchParams.get("limit") ?? "50";
-					const query = Buffer.from(carried(url.searchParams)).toString("base64url");
-					const cursor = /^([0-9]+)\.(.*)$/.exec(url.searchParams.get("cursor") ?? `0.${query}`);
-					if (!/^[1-9][0-9]*$/.test(limit) || !cursor || cursor[2] !== query) return refuse(response, 400, "invalid");
-					const all = listed(clients, CLIENT_FIELDS, url.searchParams);
-					if (!Array.isArray(all)) return refuse(response, 400, "invalid");
-					const from = Number(cursor[1]);
-					const to = from + Math.min(Number(limit), PAGE_CEILING);
-					return json(response, 200, { items: all.slice(from, to), next: to < all.length ? `${to}.${query}` : null });
-				}
+				case "GET /api/v1/clients":
+					return answerList(response, url.searchParams, CLIENT_FIELDS, clients, {}, 50);
 				case "POST /api/v1/clients/b/secret":
 					return json(response, 200, { secret: "shown-once" });
 				case "GET /api/v1/note":

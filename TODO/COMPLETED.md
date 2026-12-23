@@ -1,5 +1,13 @@
 # Tir Admin: completed work
 
+## 2026-12-23: the stand-in pages its bounded lists
+
+- `answerList` pages every list by `cursor` and `limit`, as `admin-api.md` now has a bounded list do
+  (on Aonbharr's question; whole with neither, `/clients` 50 by default), and `/cluster` sorts and
+  filters. New test in `apiShape.test.ts`, red once on the cluster (3 items for `limit=1`), then the gate
+  once: 85 unit; e2e Chromium 43, Firefox 43, WebKit 43 (the gate machine set up anew; its first
+  Chromium run lacked Playwright 1.63's browser, installed, then run once).
+
 ## 2026-12-14: the shared screens merged, on the library's 0.1.7
 
 - After both histories were rewritten to the maintainer's address, `develop`'s lock moved to the
