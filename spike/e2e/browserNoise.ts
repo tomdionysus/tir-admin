@@ -13,8 +13,9 @@ import type { Browser } from "playwright";
 type Noise = { browser: string; version: RegExp; text: string };
 
 const NOISE: Noise[] = [
-	// Firefox 162 defers resolving any promise with another one and says so, from inside its own
-	// streams; Mozilla's bug 2093538 removes the deferral, and the warning, in Firefox 163.
+	// Firefox 162 puts off resolving some of its streams' promises when it need not, and warns of it:
+	// Mozilla's bug 2093538, fixed in Firefox 163. What sets it off here is not traced; the likely
+	// cause is the library's event stream, which reads an answer's body through a TextDecoderStream.
 	{
 		browser: "firefox",
 		version: /^162\./,

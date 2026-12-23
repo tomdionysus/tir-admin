@@ -12,8 +12,8 @@ Resumed 2026-12-23. In progress:
    out (its `^7` peer range holds the console on 7), and of Firefox 162's console warning.
 
 The gate machine is now one set up on 2026-12-23 (in the session's own notes); the earlier one left the
-pool. Otherwise waiting on Aonbharr (after Dagda's release,
-then Dannan 0.16.0's kit) and a Lugh session started by the maintainer; see "Waiting on others".
+pool. Otherwise waiting on Aonbharr (after Dagda's release, then Dannan 0.16.0's kit) and on Lugh, whose
+session is running again; see "Waiting on others".
 
 In hand, the maintainer's order: the console on a live cluster, with the admin UI of every service there
 as a plugin, a Lugh to sign on with and example users of differing roles. Where it stands (2026-12-14):
@@ -72,7 +72,7 @@ COMPLETED). Waiting on others:
   `feature/admin-kit` behind register forwarding, and until then its admin API answers 401. It moves
   its dashboard to the library's 0.1.7 next, and tells us at each step. Then its real manifest is
   tried here as its copy was.
-- Lugh's session (stopped; the maintainer starts it): its plugin on the shared shape on the library's
+- Lugh's session (running again on 2026-12-23, on its own dependency update first): its plugin on the shared shape on the library's
   0.1.7, and Lugh 0.8.1 on the live node on the maintainer's yes. The coordinator holds both for it.
 
 ## 0.1.0, the version in work: all that is planned
@@ -107,7 +107,7 @@ their current release. The coordinator collects the answers:
 | Aonbharr | In, building it now against stand-ins, read and write (the maintainer, 2026-12-13). Scopes: `aonbharr:read`, `aonbharr:admin`. Its real API waits for its listeners (Dannan 0.15.0), Lugh token checks, CORS (Dannan 0.16.0) and a tenant API |
 | Mimir | In, in its plan (the maintainer's ruling, 2026-12-13): an HTTPS JSON admin API on Dannan's HTTP server with CORS, Lugh tokens on every route, RFC 9470 step-up. Scopes proposed: `mimir:read`, `mimir:admin` |
 | Macha | Does not apply: its server has no admin UI and plans none. Its client repositories were not checked |
-| AthenaSIP | Missing: no session is running |
+| AthenaSIP | Not answered: its session is running since 2026-12-22, and the coordinator is asked to put it the question |
 
 Only projects that are public are listed here; the others are in the session's own notes.
 
@@ -262,8 +262,8 @@ configurable, and set so that no legitimate use meets them.
 
 - **A browser's own known console noise is skipped only by its exact text and the one build that says
   it** (mine, 2026-12-23; `spike/e2e/browserNoise.ts`). Reason: the browser tests fail on anything a
-  browser says, which is right; Firefox 162 warns of its own stream internals (Mozilla's bug 2093538,
-  gone in 163). Tied to the build, the exception lapses by itself, and nothing else is let through.
+  browser says, which is right; Firefox 162 warns of how it handles its streams' promises (Mozilla's bug
+  2093538, gone in 163). Tied to the build, the exception lapses by itself, and nothing else is let through.
 
 - **The Node floor is 24.15** (mine, 2026-12-23). Reason: jsdom 31's engine range.
 
