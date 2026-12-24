@@ -1,5 +1,20 @@
 # Tir Admin: completed work
 
+## 2026-12-24: Aonbharr's plugin over a real member
+
+- The first plugin run here over a real service: the built console, Aonbharr's daemon (9834102), one member on
+  loopback, its own manifest, module, CORS and token check; the stand-in Lugh for sign-on. Headless in
+  Chromium, Firefox and WebKit: all eight steps pass in each. The manifest, module and preflight, with
+  another origin not allowed; every link; a tenant and its paths; a tenant added, changed and kept over a
+  reload; a change refused when another was made meanwhile (412); an unknown path, leaving and returning;
+  390 px; a refused token, with one sign-on trip and no loop, then recovery.
+- The steps did not catch what the pictures show: when a save is refused, the message is at the top of a long
+  form and the person is at its foot, so nothing seems to happen. Aonbharr's to mend. The form's `textarea`
+  fields are unstyled, which is the library's.
+- WebKit alone logged a stylesheet refused by the content policy, 22 times for 23 pictures. The likely cause is
+  the style Playwright adds to take a picture; that is not proven.
+- Not covered: a real Lugh, step-up, more than one member, a token with `aonbharr:admin` alone.
+
 ## 2026-12-24: a service with no plugin
 
 - A 404 for a manifest is shown as "has no admin plugin", with nothing logged, and is asked for again when the

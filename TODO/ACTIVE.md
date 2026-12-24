@@ -18,16 +18,11 @@ services, and every service's admin plugin has a higher priority. In progress, i
    the page of a registered `spa` application is on its `develop` (631b9e8), not in a release: it covers the
    token endpoint, the only one this page calls. So the console is registered as `spa`, with a redirect on
    its own origin, and nothing is made here. Not yet tried from a browser against a real Lugh.
-3. Aonbharr's plugin over a real member (its pushed `feature/admin-kit`, code commit 9834102), the first
-   plugin tried here over a real service. Its daemon now starts there; it ran the API with curl, not a browser,
-   and has not tried a tenant's change (PUT). The trial is written (`build/aonbharr/`, ignored, not yet run)
-   and runs now, the console's gate being green: one member on loopback, three browsers, real CORS and
-   token check. It covers no real Lugh, step-up or second member. Tell Aonbharr when done: it keeps the build
-   untouched until then.
-4. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
+3. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
    drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
    Mimir asks for a live rate tile, and Lir for `Shown`, `Heading` and `Copyable` of `screens/Reading`
-   to be exported. Its badge breaks "NOT READY" over two lines in a narrow column.
+   to be exported. Its badge breaks "NOT READY" over two lines in a narrow column. `textarea` has no style: Aonbharr's
+   form is the second project to need one, which is that session's own rule for taking it in.
 
 **The live console, as decided** (see Decisions): links first, plugins as they come; four nodes; a host
 name of its own, apart from Lugh's. Served by Aonbharr alone, over plain HTTP on loopback behind HAProxy.
@@ -65,7 +60,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 | Project | Its plugin (answers of 2026-12-23) |
 |---|---|
 | Lugh | The move to 0.1.7 is on its `develop` (631b9e8), and was mounted here at daa731b over its stand-in (Chromium, Firefox and WebKit, 2026-12-24): every section, a change in each kind of record, a passkey step-up, a recent sign-on and refused tokens work. Its node does not serve the manifest yet, and its API answers no other origin, so the console cannot load it from a real Lugh. With its node's work on Dannan 0.16.0: those two, `lugh:read` and `lugh:admin`, `step_up_required`, lists as `{items, next}`, `If-Match` on every change, `Overview` and the Dannan screens |
-| Aonbharr | Its admin API is on Dannan's kit, on its pushed `feature/admin-kit`, with the real manifest, module and CORS; 425 of 428 by its report (two wait on Dagda 0.9.0; the third is `aonbharr:admin` alone refused a read, mended in Dannan's 57a7fb25, which it has not run on, so a token carries both scopes until then) and its dashboard's 32 of 32. The daemon starts there since 9834102; its trial here is next (above). No sign-on by Lugh yet; it needs Dannan 0.16.0, so it is neither merged nor released |
+| Aonbharr | Its admin API is on Dannan's kit, on its pushed `feature/admin-kit`, with the real manifest, module and CORS; 425 of 428 by its report (two wait on Dagda 0.9.0; the third is `aonbharr:admin` alone refused a read, mended in Dannan's 57a7fb25, which it has not run on, so a token carries both scopes until then) and its dashboard's 32 of 32. Its plugin was run here over one real member (9834102; Chromium, Firefox and WebKit, 2026-12-24), the first over a real service, and every step works; a refused save shows its message out of sight, which is Aonbharr's to mend. Not covered: a real Lugh, step-up, a second member. No sign-on by Lugh yet; it needs Dannan 0.16.0, so it is neither merged nor released |
 | Louhi | The module builds on 0.1.7 (its `develop`, 65dc28f, `dashboard/`), and was mounted here in the built console over its own stand-in (headless Chromium, 2026-12-23): sign-on, every screen, a log and a stop work. Its server's manifest and CORS wait on Dannan 0.16.0's kit |
 | Lir | Designed, in its `TODO/2026-12-23-admin-plugin.md`; no code, three points with the maintainer |
 | Mimir | Design note, draft 2, `build/designs/admin-api.md` in its tree, reviewed here; free to start |
