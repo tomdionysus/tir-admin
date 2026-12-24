@@ -28,17 +28,7 @@ services, and every service's admin plugin has a higher priority. In progress, i
    and runs on the same claim, after the gate above: one member on loopback, three browsers, real CORS and
    token check. It covers no real Lugh, step-up or second member. Tell Aonbharr when done: it keeps the build
    untouched until then.
-5. The contract's `/health` row: the coordinator agrees (2026-12-24) that a 503 there may mean "up, not
-   ready", since proxies rely on it. Read in Dannan's source: its server answers `/health` itself when given the readiness
-   (`dannan/http/server.cpp:274`, body at 414; test `HttpServer.TheHealthRouteFollowsReadiness`), with
-   `{"health":"not_ready","checks":[...]}`, not the reason as `/ready` gives it, and its 200 differs from the
-   contract's too. The wording is agreed, with no code changed; it is written once Dannan confirms the line
-   and the test: 200 while the process answers; a service whose proxy takes a node out by it may answer 503
-   instead while not ready, meaning only "up, not ready"; callers read the status alone; the body is
-   `{"status":"ok"}` from the kit, or the server's readiness summary (health, and the failing checks' names),
-   which leaves each check's detail out on purpose; `/ready` is the one place a caller asks why. The
-   console and the library read neither path.
-6. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
+5. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
    drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
    Mimir asks for a live rate tile, and Lir for `Shown`, `Heading` and `Copyable` of `screens/Reading`
    to be exported. Its badge breaks "NOT READY" over two lines in a narrow column.
@@ -314,6 +304,9 @@ configurable, and set so that no legitimate use meets them.
 - **A service with no plugin answers `404 not_found` for its manifest**, with `no-cache` and the CORS headers
   (Dannan's, for its kit in 0.16.0; the wording agreed with the coordinator, 2026-12-24; `admin-api.md`).
   Reason: "no plugin" is then told from "no answer", and a stored 404 does not hide a plugin added later.
+- **`/health` may answer 503 for "up, not ready"** (2026-12-24, agreed with the coordinator), from a service
+  that gives Dannan's server its readiness; callers read the status alone and ask `/ready` why. Reason: proxies
+  rely on that 503 to take a node out, and nothing here reads either path. No code changed.
 - **A service that does not take Lugh's tokens stays a link** (as decided 2026-12-13): no plugin with a
   sign-in form of its own in the interim. Reason: one sign-on is what the console is for.
 

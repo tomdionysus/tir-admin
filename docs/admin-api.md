@@ -14,7 +14,7 @@ Everything is under `/api/v1/` on the service's own HTTPS listener, beside:
 
 | Path | Credential | Answer |
 |---|---|---|
-| `GET /health` | none | `200 {"status":"ok"}` while the process answers at all |
+| `GET /health` | none | `200` while the process answers at all, with `{"status":"ok"}` from Dannan's kit; or `503` for "up, not ready", from a service that chooses it (below) |
 | `GET /ready` | none | `200 {"ready":true,"why":null}`, or `503 {"ready":false,"why":"<a sentence>"}` |
 | `GET /.well-known/tir-admin.json` | none | the plugin's manifest ([plugins.md](plugins.md)), or `404 not_found` from a service with no plugin; either with `Cache-Control: no-cache` and the CORS headers (below) |
 | the plugin's module | none | from the same listener, at the path the manifest names |
@@ -25,6 +25,13 @@ Every answer is JSON (`Content-Type: application/json`) apart from the module an
 The `404` for a service with no plugin takes effect with Dannan 0.16.0, whose kit answers it; a service that
 serves its manifest without the kit follows when it next moves. It tells "no plugin" from "no answer", and
 `no-cache` keeps a stored `404` from hiding a plugin added later.
+
+A service whose proxy takes a node out by `/health` may answer `503` there while the node is not ready. It
+means only "up, not ready", and callers read the status alone. A service does this by giving Dannan's HTTP
+server its readiness: the server then answers `/health` itself, ahead of the kit, and its body, with either
+status, is a summary: the node's health, and the names of the checks that are not ready. It leaves each
+check's detail out on purpose, since the route takes no credential. `/ready` is the one place a caller asks
+why.
 
 ## Credentials and scopes
 
