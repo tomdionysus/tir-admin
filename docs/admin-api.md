@@ -18,6 +18,7 @@ Everything is under `/api/v1/` on the service's own HTTPS listener, beside:
 | `GET /ready` | none | `200 {"ready":true,"why":null}`, or `503 {"ready":false,"why":"<a sentence>"}` |
 | `GET /.well-known/tir-admin.json` | none | the plugin's manifest ([plugins.md](plugins.md)) |
 | the plugin's module | none | from the same listener, at the path the manifest names |
+| `POST /session`, `DELETE /session` | none; the session's token | signing on with a password, where the service offers it (below) |
 
 Every answer is JSON (`Content-Type: application/json`) apart from the module and event streams.
 
@@ -31,9 +32,15 @@ is in use.
 
 - The credential is `Authorization: Bearer <token>`. A standalone page may use a session cookie with a
   CSRF token instead; that is the service's own.
-- Scopes are named `<service>:read`, `<service>:<area>.write` and `<service>:admin`. Every route under
-  `/api/v1/` requires one, `whoami` included, and the service checks it on every request. An audience is
-  not enough: a token Lugh gives the console names the audience of every service in the cluster.
+- Scopes are named `<service>:read`, `<service>:<area>.write` and `<service>:admin`, and
+  `<service>:<area>.read` for a reading that `<service>:read` alone must not give (users' data, an audit
+  log). `<service>` is the service's id in the registry. Every service has `<service>:read` and
+  `<service>:admin`, whatever others it has.
+- `<service>:admin` includes every other scope of that service: a route that needs one takes either. No
+  other scope includes another. The service applies this, and `whoami` answers the scopes as granted.
+- Every route under `/api/v1/` requires a scope, `whoami` included, and the service checks it on every
+  request. An audience is not enough: a token Lugh gives the console names the audience of every service in
+  the cluster.
 - No credential, or one that does not resolve: `401`, code `unauthorized`, with
   `WWW-Authenticate: Bearer realm="<service>"`.
 - A credential without the route's scope: `403`, code `forbidden`.
@@ -42,6 +49,31 @@ is in use.
   route needs a stronger sign-on, and `max_age="<seconds>"` when it needs one made more recently, or
   both. The challenge is the signal, and the library's client reads it; the code says the same to a
   person. Lugh's level is `urn:lugh:acr:phr`.
+- A session signed on with a password (below) has the level `urn:dannan:acr:password` and the time the
+  password was checked. A route takes it only if that level is among those the route accepts, and only
+  while it is as recent as the route asks.
+- A token configured on the node carries no sign-on, so a route that asks for step-up refuses it. Which
+  routes ask is the service's setting, so that a cluster with no Lugh can still be administered whole.
+
+## Signing on with a password
+
+For a standalone page, and for a plugin that signs on to a system outside its cluster's Lugh. A service
+need not offer it. One that does says so in its manifest, `"password": "/session"`, and Dannan's kit serves
+it. The console itself never asks for a service's password.
+
+- `POST /session` with `{"username": "...", "password": "..."}` answers `200` with `token`, `token_type`
+  (`"Bearer"`), `expires_unix_ms`, `subject`, `name` and `scopes`. The token is then the credential of every
+  request, as any bearer token is.
+- A wrong password and an unknown user are answered alike: `401 unauthorized`. Too many attempts are
+  `429 rate_limited` with `Retry-After`.
+- The body is taken only as `Content-Type: application/json`, else `400 invalid`, so that another site's
+  page cannot send one from a visitor's browser without the preflight.
+- `DELETE /session` with the token ends that session: `204`, whether or not there was one. It takes no
+  `If-Match`.
+- Both carry `Cache-Control: no-store`, and follow the rules for errors and CORS below.
+- On `step_up_required`, a page with such a session asks for the password again if the challenge's
+  `acr_values` has `urn:dannan:acr:password`, or it has only `max_age`. Otherwise it says that the route
+  needs a stronger sign-on than a password.
 
 ## Errors
 
@@ -55,13 +87,27 @@ Every error is `{"error":{"code":"<code>","message":"<a sentence>"}}`, from one 
 | 403 | `forbidden` | the credential lacks the route's scope, or the change reaches past it |
 | 404 | `not_found` | no such resource, or no such route |
 | 409 | `duplicate` | the name or key is taken |
+| 409 | `no_majority` | the change needs a majority of the members and this node does not reach one; it was not made, here or anywhere |
 | 412 | `changed` | `If-Match` names a version that is no longer current |
 | 413 | `invalid` | the body is larger than the route takes |
 | 428 | `if_match_required` | a change came without `If-Match` |
 | 429 | `rate_limited` | too many requests; `Retry-After` says when to try again |
+| 500 | `internal` | the service failed: the change may have been made, so read before trying again |
 | 503 | `busy` | the service cannot take the request now; it was not made |
 | 503 | `unavailable` | something the service needs cannot be reached; it was not made |
-| 503 | `timed_out` | the service gave up waiting: the change may still be made, so read before trying again |
+| 503 | `timed_out` | the service gave up waiting, or does not know whether the change was made: it may still be, so read before trying again |
+| 503 | `short_of_majority` | the change is kept, by fewer members than it needs: it may take effect, so read before trying again |
+
+An error may carry `evidence` beside `code` and `message`: an object with the figures behind it, for a
+person to judge by. Every field of it is optional, since a service may know only some:
+
+- With `no_majority`: `reachable`, the members this node reaches, itself included; `needed`, how many the
+  change needs; `members`, how many `needed` is judged against, which may be fewer than the cluster has.
+- With `short_of_majority`: `held`, how many members hold the change; `needed` and `members`, as above.
+
+A client acts on the code, never on the evidence, and ignores a field it does not know. That evidence is
+missing says nothing about whether the change was made. After `short_of_majority` or `timed_out`, a read
+shows what the node that answers it has, which may be a change not yet safe.
 
 A service adds a code only in its own namespace, as `<service>.<code>`, and only with one of the statuses
 above. A plugin that meets a code it does not know shows the message.
@@ -102,7 +148,7 @@ A list bounded by its design (a cluster's members, say) still takes `cursor`, `l
 
 ## Every request and answer
 
-- Every answer under `/api/v1/`, and to `/health` and `/ready`, carries `Cache-Control: no-store`.
+- Every answer under `/api/v1/`, and to `/health`, `/ready` and `/session`, carries `Cache-Control: no-store`.
 - Every request has a deadline, and a request body is read with a bound and refused past it. Both are
   the service's settings, set per route where one needs more, and their defaults are high enough that
   no legitimate request meets them: a route's deadline covers the work it promises, and a body bound
@@ -128,8 +174,8 @@ place classical crypto is allowed, and only where browsers leave no choice:
 
 ## CORS
 
-The console runs on another origin, so the API, the manifest and the module answer it. The allowed origins
-are configuration; none is the default.
+The console runs on another origin, so the API, `/session`, the manifest and the module answer it. The
+allowed origins are configuration; none is the default.
 
 - `Access-Control-Allow-Origin` with the console's origin, and `Vary: Origin`, on every answer, errors and
   event streams included: without it the plugin cannot see a 401.
