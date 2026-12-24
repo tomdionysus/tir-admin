@@ -22,14 +22,12 @@ services, and every service's admin plugin has a higher priority. In progress, i
    logged, and asks again when the service is next opened; any other bad answer stays a failure. Written
    with its tests, and waiting in the queue for its gate: the new tests red on the old source, green on the
    new, then the whole gate once; then it is committed and pushed. The contract's row is in.
-4. Aonbharr's plugin over a real member (its pushed `feature/admin-kit`), the first plugin tried here over a
-   real service. Held: its daemon does not start on that branch yet (its first start, 2026-12-24: the kit's
-   token verifier is given the wrong hash). It mends that, starts it, and leaves a clean build with its
-   commit and libraries; no cores are spent before it says so. The trial's browser half is written
-   (`build/aonbharr/mount.mjs`, ignored, not yet run); its `run.sh` is not: one member on loopback, a new key,
-   custody and state, an example tenant, plain HTTP, `admin.origins` the trial console's, `admin.web` the
-   plugin's build, and one token in `admin.tokens` with both scopes. It covers no real Lugh, step-up or
-   second member.
+4. Aonbharr's plugin over a real member (its pushed `feature/admin-kit`, code commit 9834102), the first
+   plugin tried here over a real service. Its daemon now starts there; it ran the API with curl, not a browser,
+   and has not tried a tenant's change (PUT). The trial is written (`build/aonbharr/`, ignored, not yet run)
+   and runs on the same claim, after the gate above: one member on loopback, three browsers, real CORS and
+   token check. It covers no real Lugh, step-up or second member. Tell Aonbharr when done: it keeps the build
+   untouched until then.
 5. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
    drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
    Mimir asks for a live rate tile, and Lir for `Shown`, `Heading` and `Copyable` of `screens/Reading`
@@ -68,7 +66,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 | Project | Its plugin (answers of 2026-12-23) |
 |---|---|
 | Lugh | The move to 0.1.7 is on its `develop` (631b9e8), and was mounted here at daa731b over its stand-in (Chromium, Firefox and WebKit, 2026-12-24): every section, a change in each kind of record, a passkey step-up, a recent sign-on and refused tokens work. Its node does not serve the manifest yet, and its API answers no other origin, so the console cannot load it from a real Lugh. With its node's work on Dannan 0.16.0: those two, `lugh:read` and `lugh:admin`, `step_up_required`, lists as `{items, next}`, `If-Match` on every change, `Overview` and the Dannan screens |
-| Aonbharr | Its admin API is on Dannan's kit, on its pushed `feature/admin-kit`, with the real manifest, module and CORS; 425 of 428 by its report (two wait on Dagda 0.9.0; the third is `aonbharr:admin` alone refused a read, mended in Dannan's 57a7fb25, which it has not run on, so a token carries both scopes until then) and its dashboard's 32 of 32. The daemon does not start there yet; tried here when it does (above). No sign-on by Lugh yet; it needs Dannan 0.16.0, so it is neither merged nor released |
+| Aonbharr | Its admin API is on Dannan's kit, on its pushed `feature/admin-kit`, with the real manifest, module and CORS; 425 of 428 by its report (two wait on Dagda 0.9.0; the third is `aonbharr:admin` alone refused a read, mended in Dannan's 57a7fb25, which it has not run on, so a token carries both scopes until then) and its dashboard's 32 of 32. The daemon starts there since 9834102; its trial here is next (above). No sign-on by Lugh yet; it needs Dannan 0.16.0, so it is neither merged nor released |
 | Louhi | The module builds on 0.1.7 (its `develop`, 65dc28f, `dashboard/`), and was mounted here in the built console over its own stand-in (headless Chromium, 2026-12-23): sign-on, every screen, a log and a stop work. Its server's manifest and CORS wait on Dannan 0.16.0's kit |
 | Lir | Designed, in its `TODO/2026-12-23-admin-plugin.md`; no code, three points with the maintainer |
 | Mimir | Design note, draft 2, `build/designs/admin-api.md` in its tree, reviewed here; free to start |
