@@ -16,8 +16,9 @@ services, and every service's admin plugin has a higher priority. In progress, i
    has no date, the maintainer kept it. Nothing about the services may be read without a sign-on, on the
    screen or in a file: today the list is shown to anyone, `config.json` can be read by anyone, and the
    content policy's header names the services' hosts. The design is
-   `build/designs/closed-list.md` (ignored, draft 2, with the coordinator). It needs Aonbharr to check Lugh's tokens on
-   a served file: by its session, in the release after its first, so the live console waits for that too.
+   `build/designs/closed-list.md` (ignored, draft 3, accepted by the coordinator). It needs Aonbharr to check Lugh's tokens on
+   a served file: that is its 0.2.0, after its first install, so the live console waits for that too. The console's side
+   waits on nobody and is next: `sign-on.json`, the two trips, the policy and its loader, proved in three browsers.
 2. Lugh's CORS for the page of a registered `spa` application is on its `develop` (631b9e8), not in a
    release: it covers the token endpoint, the only one this page calls. So the console is registered as
    `spa`, with a redirect on its own origin. Tried from Chromium against a real Lugh of that `develop` on
@@ -330,6 +331,11 @@ configurable, and set so that no legitimate use meets them.
     no single service, or the page with the full policy is itself given only to the signed-on.
   - The first trip to Lugh asks for every service's scopes in its address, taken from the list. It must ask
     for the console's own alone, and for the services' once the list is known.
+  - The policy's header (the maintainer, the same day): **the loader's trust for scripts, the domain for the
+    rest.** `script-src` trusts a hashed inline script that makes the entry's `<script>` element, with
+    `'strict-dynamic'`; every other directive names the operator's domain patterns. Reason: no service is named,
+    and a script tag slipped into the page is refused. Its limit, accepted: code already running in the page can load
+    more from any host. Tried on a small page in Chromium, Firefox and WebKit.
   - Several clusters: which cluster's Lugh opens the list, when the list names the clusters.
 
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
