@@ -14,8 +14,10 @@ services, and every service's admin plugin has a higher priority. In progress, i
    of four simulated members without a majority are in (below). Then it goes to the maintainer in
    one round of questions.
 2. Sign-on on the live console waits for Lugh's directory on a cluster, by the maintainer's ruling: no
-   single live directory is started. Until then the live console is links only. Lugh is adding CORS on its
-   token endpoint for a registered application's own origin, so nothing is made here for that.
+   single live directory is started. Until then the live console is links only. Lugh's CORS for
+   the page of a registered `spa` application is on its `develop` (631b9e8), not in a release: it covers the
+   token endpoint, the only one this page calls. So the console is registered as `spa`, with a redirect on
+   its own origin, and nothing is made here. Not yet tried from a browser against a real Lugh.
 3. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
    drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
    Mimir asks for a live rate tile, and Lir for `Shown`, `Heading` and `Copyable` of `screens/Reading`
@@ -53,7 +55,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 
 | Project | Its plugin (answers of 2026-12-23) |
 |---|---|
-| Lugh | Built on `develop` with the library at 0.1.5. The move to 0.1.7 has passed its web gate (its local `feature/plugin-ui`, daa731b, not pushed: it goes to `develop` with or after its dependency update) and is mounted here over its stand-in (Chromium, Firefox and WebKit, 2026-12-24): every section, a change in each kind of record, a passkey step-up, a recent sign-on and refused tokens work. With its node's work on Dannan 0.16.0: `lugh:read` and `lugh:admin`, `step_up_required`, lists as `{items, next}`, `If-Match` on every change, `Overview` and the Dannan screens |
+| Lugh | The move to 0.1.7 is on its `develop` (631b9e8), and was mounted here at daa731b over its stand-in (Chromium, Firefox and WebKit, 2026-12-24): every section, a change in each kind of record, a passkey step-up, a recent sign-on and refused tokens work. Its node does not serve the manifest yet, and its API answers no other origin, so the console cannot load it from a real Lugh. With its node's work on Dannan 0.16.0: those two, `lugh:read` and `lugh:admin`, `step_up_required`, lists as `{items, next}`, `If-Match` on every change, `Overview` and the Dannan screens |
 | Aonbharr | Built (`feature/listeners`, tenants and paths, 0.1.7), tested against its stand-in. Its API's `timed_out` and `internal` for a tenant change that may have been made are written and pass its tests, on its local branch. Its real manifest is tried here once the kit is in |
 | Louhi | The module builds on 0.1.7 (its `develop`, 65dc28f, `dashboard/`), and was mounted here in the built console over its own stand-in (headless Chromium, 2026-12-23): sign-on, every screen, a log and a stop work. Its server's manifest and CORS wait on Dannan 0.16.0's kit |
 | Lir | Designed, in its `TODO/2026-12-23-admin-plugin.md`; no code, three points with the maintainer |
@@ -61,7 +63,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 | Manannan | Plugin not started; after its 0.6.0 matrix. Its API exists, without Lugh's tokens; 0.6.0 answers `no_majority`, and `timed_out` for a commit whose outcome is unknown; with the plugin work its own codes take the `manannan.` prefix. Now moving its API onto Dannan's kit, with zone limits by subject; limits by group wait for the kit's principal and Lugh's verifier to carry groups, which Manannan asks for |
 | Ilmarinen | Built on 0.1.7 (478f52e on its `feature/admin-plugin`, not pushed), and mounted here in the built console over its own stand-in (Chromium, Firefox and WebKit, 2026-12-24): every screen, a refused scope, a refused token and step-up work. Ships in its 0.1.2, by the maintainer; its server's manifest, module and API follow Dannan 0.16.0 |
 | Kvasir | Not started; will ask the maintainer about its place |
-| AthenaSIP | First step on its `develop` (483d384): the console build emits the module and manifest, and its server has CORS from configured origins. Its runnable stand-in is on its `develop` (89761ba); it is mounted here over that (Chromium, Firefox and WebKit, 2026-12-24), and every step works.sh`). Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
+| AthenaSIP | First step on its `develop` (483d384): the console build emits the module and manifest, and its server has CORS from configured origins. Its runnable stand-in is on its `develop` (89761ba); it is mounted here over that (Chromium, Firefox and WebKit, 2026-12-24), and every step works. Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
 | Macha, Dagda, Ath | None, by the maintainer's rulings. Dannan has the kit only |
 
 Only projects that are public are listed here; the others are in the session's own notes.
