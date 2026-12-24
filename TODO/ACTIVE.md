@@ -28,7 +28,13 @@ services, and every service's admin plugin has a higher priority. In progress, i
    and runs on the same claim, after the gate above: one member on loopback, three browsers, real CORS and
    token check. It covers no real Lugh, step-up or second member. Tell Aonbharr when done: it keeps the build
    untouched until then.
-5. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
+5. The contract's `/health` row: the coordinator agrees (2026-12-24) that a 503 there may mean "up, not
+   ready", since proxies rely on it. Read in Dannan's source: its server answers `/health` itself when given the readiness
+   (`dannan/http/server.cpp:274`, body at 414; test `HttpServer.TheHealthRouteFollowsReadiness`), with
+   `{"health":"not_ready","checks":[...]}`, not the reason as `/ready` gives it, and its 200 differs from the
+   contract's too. It is written when Dannan has confirmed and the coordinator has settled the body. The
+   console and the library read neither path.
+6. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
    drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
    Mimir asks for a live rate tile, and Lir for `Shown`, `Heading` and `Copyable` of `screens/Reading`
    to be exported. Its badge breaks "NOT READY" over two lines in a narrow column.
@@ -48,6 +54,9 @@ What stands before it:
   put up with every member up, and nothing is deleted through a member that is cut off. How many nodes hold
   each file is `storage.data.replicas`, 3 by default: it is set to the number of nodes. One real member has
   served the console's shape over loopback as wanted; not run yet are four real nodes, and HAProxy in front.
+- Aonbharr's first live install is on Dannan 0.15.0 and Dagda 0.9.0, without the admin kit (the coordinator,
+  2026-12-24). It serves the console as planned, but has no plugin until its move to Dannan 0.16.0: the live
+  list shows it as "No admin page" until then, as the draft `config.json` already has it.
 - Aonbharr on four nodes, by the maintainer's answer in its session. It is taking the number back to the
   maintainer with its costs, so it may change; the plan does not depend on it. The proxies' change is apart
   from that yes and is asked for in the install plan.
