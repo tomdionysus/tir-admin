@@ -1,5 +1,17 @@
 # Tir Admin: completed work
 
+## 2026-12-24: AthenaSIP's plugin mounted
+
+- Its plugin (89761ba) in the built console, over its own stand-in and the stand-in Lugh, headless in
+  Chromium, Firefox and WebKit: all eight steps pass in each. Every link by click, 13 sections by address, a
+  subscriber added and deleted, focus kept in a dialogue, an unknown path, leaving and returning, 390 px, a
+  passkey step-up asked for, 403, 401 to all and recovery. No fault found in the plugin or the console.
+- In the first run WebKit showed no links for 8 s on one load. Timed again on idle cores, 18 loads took 0.6
+  to 1.4 s. The first run was pinned to cores other jobs probably used; that is the likely cause, not a
+  proven one.
+- Firefox had not drawn three narrow screens when they were measured; the step now waits for the page, and
+  passes.
+
 ## 2026-12-24: Lugh's plugin mounted, and a fault it found in the console
 
 - Its plugin (daa731b) in the built console, over its own stand-in and the stand-in Lugh, headless in

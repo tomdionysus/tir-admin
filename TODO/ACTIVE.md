@@ -13,8 +13,6 @@ services, and every service's admin plugin has a higher priority. In progress, i
    the request to another node's HAProxy, so the coordinator reads that part again. Aonbharr's tests
    of four simulated members without a majority are in (below). Then it goes to the maintainer in
    one round of questions.
-   Meanwhile AthenaSIP's plugin (89761ba) is mounted here over its own stand-in, in all three browsers, on
-   the gate machine (`build/athenasip/run.sh`); AthenaSIP is told the result.
 2. Sign-on on the live console waits for Lugh's directory on a cluster, by the maintainer's ruling: no
    single live directory is started. Until then the live console is links only. Lugh is adding CORS on its
    token endpoint for a registered application's own origin, so nothing is made here for that.
@@ -63,7 +61,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 | Manannan | Not started; after its 0.6.0 matrix. Its API exists, without Lugh's tokens; 0.6.0 answers `no_majority`, and `timed_out` for a commit whose outcome is unknown; with the plugin work its own codes take the `manannan.` prefix |
 | Ilmarinen | Built on 0.1.7 (478f52e on its `feature/admin-plugin`, not pushed), and mounted here in the built console over its own stand-in (Chromium, Firefox and WebKit, 2026-12-24): every screen, a refused scope, a refused token and step-up work. Ships in its 0.1.2, by the maintainer; its server's manifest, module and API follow Dannan 0.16.0 |
 | Kvasir | Not started; will ask the maintainer about its place |
-| AthenaSIP | First step on its `develop` (483d384): the console build emits the module and manifest, and its server has CORS from configured origins. Its runnable stand-in is on its `develop` (89761ba); it is mounted here in the gate machine's next claim, in all three browsers (`build/athenasip/run.sh`). Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
+| AthenaSIP | First step on its `develop` (483d384): the console build emits the module and manifest, and its server has CORS from configured origins. Its runnable stand-in is on its `develop` (89761ba); it is mounted here over that (Chromium, Firefox and WebKit, 2026-12-24), and every step works.sh`). Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
 | Macha, Dagda, Ath | None, by the maintainer's rulings. Dannan has the kit only |
 
 Only projects that are public are listed here; the others are in the session's own notes.
