@@ -13,6 +13,7 @@ import { parseRegistry } from "./domain/registry.ts";
 import { PluginLoader } from "./plugins/pluginLoader.ts";
 import type { Arrival } from "./signon/arrival.ts";
 import { FakeHttp, FakeLog } from "./test/fakes/fakes.ts";
+import type { LughSignOn } from "./signon/lughSignOn.ts";
 import { ISSUER, signOnRig } from "./test/signOnRig.ts";
 
 const registry = parseRegistry({
@@ -38,7 +39,7 @@ const registry = parseRegistry({
 });
 
 // A plugin that writes its own path and remembers what became of it.
-function consoleAt(path: string, arrival?: Arrival) {
+function consoleAt(path: string, arrival?: Arrival, arrivedBy?: LughSignOn) {
 	const rig = signOnRig(path);
 	const log = new FakeLog();
 	const hosts: PluginHost[] = [];
@@ -63,6 +64,7 @@ function consoleAt(path: string, arrival?: Arrival) {
 				log={log}
 				version="9.9.9"
 				arrival={arrival}
+				arrivedBy={arrivedBy}
 			/>,
 		);
 	const drawn = () => [...document.querySelectorAll(".plugin > div")].map(each => each.shadowRoot?.textContent);
@@ -107,6 +109,18 @@ describe("the console", () => {
 		consoleAt("/signed-on", { message: "Lugh refused", returnTo: "/c/west/lir" }).show();
 		expect(screen.getByRole("alert").textContent).toContain("Lugh refused");
 		expect(screen.getByRole("link", { name: "Try again" }).getAttribute("href")).toBe("/c/west/lir");
+	});
+});
+
+describe("a closed list", () => {
+	it.each(["/", "/c/west", "/c/east"])("shows at %s who opened it, and lets them sign out", async path => {
+		const home = signOnRig("/");
+		await home.signOn.begin("/");
+		await home.comeBack();
+		consoleAt(path, undefined, home.signOn).show();
+		expect(screen.getByRole("banner").textContent).toContain("Ada");
+		fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+		expect(home.navigation.left[1]).toContain("/oauth2/logout?");
 	});
 });
 

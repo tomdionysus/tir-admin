@@ -13,8 +13,8 @@ side by side and none waits on the console. The cost is each plugin's own copy o
 
 | From | To | For |
 |---|---|---|
-| The console | its own origin | its files and `config.json` |
-| The console | each cluster's Lugh | signing on, tokens, signing out |
+| The console | its own origin | its files, `sign-on.json` and `config.json` |
+| The console | each cluster's Lugh, and its home Lugh if it has one | signing on, tokens, signing out |
 | The console | a service's origin | its manifest and its plugin module, when the service is opened |
 | A plugin | its service's origin | everything else |
 | A plugin | the further origins its service names | that service's other APIs, or a system that is not Tir's |
@@ -80,6 +80,9 @@ from another origin, since whatever signs people on sees every token. `scopes` a
 token is cut to by Lugh. A service without them signs people on itself, and a cluster without any needs
 no `signIn`. Origins and issuers are https, or http on the local machine.
 
+An `origin` or an `issuer` is a name that any node of the service answers, not the address of one node. The
+console asks that one name and tries no other, so nodes can join and leave without a change here.
+
 A service not yet on Lugh is written with `standalone`, the address of its own admin page, and no
 `origin`, `scopes` or `reaches`. The console lists it, and its name in the bar, as a link to that page,
 which signs people on in its own way. The console loads nothing of it, and the content policy does not
@@ -87,6 +90,40 @@ name it. When the service takes Lugh's tokens, its entry gains an `origin` and i
 
 A service with no admin page yet is written with `"standalone": null`. The console names it and says so,
 with nothing to open. Leaving the field out is an error, so that a forgotten address is not taken for this.
+
+## A closed list
+
+`config.json` says which services there are, and as shipped anyone who can reach the console can read it.
+A console with a home Lugh gives it only to people who have signed on there. `sign-on.json`, which anyone
+may read, names that Lugh and nothing else:
+
+```json
+{ "signIn": { "kind": "lugh", "issuer": "https://lugh.example.com", "clientId": "tir-admin" } }
+```
+
+The file the console ships with is `{}`, which leaves the list open, as a missing one does. Any other
+failure to read it stops the console.
+
+With a home Lugh, the console signs on there first, for the scope `tir-admin:read` alone, and reads
+`config.json` with that token. An account without the scope is told so. Until the list is read the page
+shows the sign-on and no more. Opening a service then signs on to its cluster as before, a second trip,
+which asks nothing when both are the same Lugh.
+
+Closing the list needs three things:
+
+1. The home Lugh has `tir-admin` registered as an API with the scope prefix `tir-admin`, and the console's
+   application may ask for `tir-admin:read`.
+2. Whatever serves the console gives `config.json` only for a token it has checked: the signature, the
+   issuer, the audience `tir-admin`, the expiry and the scope. It answers 401 for any other request, 503
+   while it cannot check, and `Cache-Control: no-store` always. Set this up before putting the file there:
+   the console cannot close a file that its server hands out.
+3. The content policy names no service, since it comes with a page that anyone can fetch. `config.json`
+   gains `hosts`, what the policy names instead: origins, or every host under a domain
+   (`https://*.example.com`, with `:*` after it for any port). Any number may be listed. The policy is then
+   printed from both files: `npm run --silent content-policy -- config.json sign-on.json`. It is refused if
+   `hosts` leaves out an origin the list uses.
+
+`hosts` is itself public, in that policy. So is the home Lugh.
 
 ## Addresses
 
@@ -101,7 +138,11 @@ Opening a service signs on to its cluster if that has not been done since the pa
 its own session, so a reload costs one redirect and asks nothing.
 
 - Tokens are held in memory. What crosses the redirect (the state, the nonce, the PKCE verifier and
-  the address to return to) is in session storage, and is removed on the way back.
+  the address to return to) is in session storage. It is removed at the console's next load, whether or
+  not that is the way back, and at sign-out. After sixteen minutes, longer than Lugh waits for a person to
+  sign in, it is not used.
+- With a closed list the clusters cross the redirect too: each trip is a page load that forgets them, and
+  a page back from a second Lugh could not read them again without leaving once more.
 - Lugh has no audience per request, so a token is narrowed to one service by its scopes, with a
   refresh. Every token names all the console's audiences, so only scopes keep the services apart.
 - A refresh token is good once, and using one twice ends the sign-on, so refreshes run one at a time.
@@ -125,4 +166,9 @@ A plugin has the window below the console's bar, at a definite height, and scrol
 
 A plugin is trusted code. It runs in the console's page and could read what another plugin or the
 console holds, tokens included. Shadow roots separate styles, not secrets. What limits this is the
-registry: the content policy made from it lets no other origin run code in the page.
+registry: the console loads code from no origin outside it, and the content policy backs that.
+
+The page's first script is a fixed line that loads `console.js`, trusted by its hash. With an open list,
+the policy lets only the console's and the services' origins run code. With a closed one it cannot name
+them, so it trusts what the console itself loads (`'strict-dynamic'`): a script that a stray tag brings
+does not run, from any host, but code already running in the page could load more from anywhere.

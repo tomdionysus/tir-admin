@@ -14,14 +14,32 @@
 
 import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { ENTRY, LOADER } from "./src/loader.ts";
 
 const manifest = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string };
 
+// Puts the fixed inline loader where the build put the entry's own tag, last in the body, so that the page
+// is there when the console starts.
+const inlineLoader: Plugin = {
+	name: "tir-admin-loader",
+	apply: "build",
+	transformIndexHtml: {
+		order: "post",
+		handler(html) {
+			const tags = html.match(/[ \t]*<script\b[^>]*><\/script>\n?/g) ?? [];
+			const [tag] = tags;
+			if (tag === undefined || tags.length !== 1 || !tag.includes(`src="/${ENTRY}"`)) throw new Error(`index.html must have one script, /${ENTRY}`);
+			return html.replace(tag, "").replace("</body>", () => `  <script>${LOADER}</script>\n  </body>`);
+		},
+	},
+};
+
 export default defineConfig({
-	plugins: [react()],
+	plugins: [react(), inlineLoader],
 	define: { __TIR_ADMIN_VERSION__: JSON.stringify(manifest.version) },
-	build: { outDir: "build/dist", emptyOutDir: true },
+	build: { outDir: "build/dist", emptyOutDir: true, rollupOptions: { output: { entryFileNames: ENTRY } } },
 	test: {
 		projects: [
 			{ extends: true, test: { name: "node", environment: "node", include: ["src/**/*.test.ts", "scripts/**/*.test.ts"] } },

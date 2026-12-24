@@ -1,5 +1,20 @@
 # Tir Admin: completed work
 
+## 2026-12-24: the closed list
+
+- Nobody who has not signed on may read which services there are, on the screen, in a file or in the content policy:
+  `sign-on.json`, a first sign-on at the home Lugh for `tir-admin:read`, `config.json` behind a token, `hosts`
+  in the policy, and the loader trusted by its hash (`docs/architecture.md`, "A closed list").
+- The gate, on a build machine: type check; 130 of 130 unit tests; the browser tests, 52, in Chromium, WebKit and
+  Firefox, 51 passed in each. The one that failed was the stray script's control. Mended in the test alone, then
+  `closed.test.ts` again, 7 of 7 in each of the three; the other 45 were not run again, and nothing they use changed.
+- Seen red first: the expiry of a carried list and its removal at sign-out (unit); the second Lugh and an
+  abandoned trip, with the carried list removed (unit), and the second Lugh in Chromium as well.
+- Found by it: `hosts` took `https://*` and `https://a.*.example.com`; the page's loader stood where the source
+  rules forbid it; and the stray script test looked at the page a sign-on returns to, which had no stray script in
+  it, so it had proved less than it said. Its control, with no policy, caught that.
+- Not covered: a real Lugh with a closed list, and a real server refusing `config.json` (Aonbharr 0.2.0).
+
 ## 2026-12-24: the console's sign-on against a real Lugh
 
 - Lugh's `develop` (6d31d6a) on loopback, the console's build under its own content policy, two fixture

@@ -16,8 +16,8 @@ const files = ["src", "scripts", "spike"]
 	.concat("vite.config.ts")
 	.map(path => ({ path, text: readFileSync(new URL(path, root), "utf8") }));
 
-// The rest of `src`: not the root, not an adapter, not a test or what tests use.
-const held = files.filter(({ path }) => path.startsWith("src/") && path !== "src/main.tsx" && !/^src\/(?:adapters|test)\/|\.test\.tsx?$|\.css$/.test(path));
+// The rest of `src`: not the root nor the page's script that loads it, not an adapter, not a test or what tests use.
+const held = files.filter(({ path }) => path.startsWith("src/") && path !== "src/main.tsx" && path !== "src/loader.ts" && !/^src\/(?:adapters|test)\/|\.test\.tsx?$|\.css$/.test(path));
 
 describe("the source", () => {
 	it("is found", () => {

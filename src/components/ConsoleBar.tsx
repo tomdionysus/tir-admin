@@ -15,9 +15,10 @@ import type { Navigation } from "../ports/ports.ts";
 import type { LughSignOn } from "../signon/lughSignOn.ts";
 import { Link } from "./Link.tsx";
 
-type Props = { navigation: Navigation; cluster?: Cluster; service?: Service; signOn?: LughSignOn };
+type Props = { navigation: Navigation; cluster?: Cluster; service?: Service; signOn?: LughSignOn; arrivedBy?: LughSignOn };
 
-export function ConsoleBar({ navigation, cluster, service, signOn }: Props) {
+export function ConsoleBar({ navigation, cluster, service, signOn, arrivedBy }: Props) {
+	const account = signOn ?? arrivedBy;
 	return (
 		<header className="console-bar">
 			<Link navigation={navigation} to={HOME} className="console-name">
@@ -42,14 +43,15 @@ export function ConsoleBar({ navigation, cluster, service, signOn }: Props) {
 					)}
 				</nav>
 			)}
-			{signOn && <Account signOn={signOn} />}
+			{account && <Account signOn={account} otherwise={arrivedBy} />}
 		</header>
 	);
 }
 
-function Account({ signOn }: { signOn: LughSignOn }) {
+// The cluster's own sign-on, or else the one that opened the list.
+function Account({ signOn, otherwise }: { signOn: LughSignOn; otherwise?: LughSignOn }) {
 	const state = useSyncExternalStore(signOn.subscribe, signOn.state);
-	if (state.phase === "out") return null;
+	if (state.phase === "out") return otherwise && otherwise !== signOn ? <Account signOn={otherwise} /> : null;
 	return (
 		<div className="console-account">
 			<span>{state.name}</span>

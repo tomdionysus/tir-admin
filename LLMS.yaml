@@ -37,7 +37,7 @@ project:
       - Replacing a service's own admin page, which still works at the service's address.
       - Isolating plugins from one another. A plugin is trusted code in the console's page.
     principles:
-      - The console speaks only to its own origin, to each cluster's Lugh, and to a service for its plugin's files.
+      - The console speaks only to its own origin, to each cluster's Lugh (and its home Lugh, if it has one), and to a service for its plugin's files.
       - A plugin carries everything it needs, its own React included.
       - Tokens are held in memory only, and each service's is narrowed to that service's scopes.
       - Nobody signs in by pasting a token into a page. A cluster signs people on by its Lugh, or each service by its own page.
@@ -148,7 +148,8 @@ interfaces:
       on (by its Lugh, the only kind), the services whose code the page may
       run, the further origins each plugin reaches, and the services not yet
       on Lugh, listed as links to their own admin pages, or by name alone
-      while they have none.
+      while they have none. A sign-on.json beside it may name a home Lugh;
+      the list is then given only to people signed on there.
     availability: unreleased
     specification:
       path: docs/architecture.md

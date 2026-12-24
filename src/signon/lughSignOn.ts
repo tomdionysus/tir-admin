@@ -20,8 +20,8 @@ export type SignOnState = { phase: "out" } | { phase: "on"; name: string } | { p
 
 export class SignOnError extends Error {}
 
-// What is remembered across the trip to Lugh.
-export type Trip = { cluster: string; state: string; nonce: string; verifier: string; returnTo: string; acr?: string; maxAge?: number };
+// What is remembered across the trip to Lugh, and until when.
+export type Trip = { cluster: string; expires: number; state: string; nonce: string; verifier: string; returnTo: string; acr?: string; maxAge?: number; list?: unknown };
 
 export type SignOnSettings = {
 	cluster: string;
@@ -29,6 +29,9 @@ export type SignOnSettings = {
 	clientId: string;
 	// Every scope any of the cluster's services needs.
 	scopes: string[];
+	// A closed list, carried over each trip: the page that comes back could not read it again without
+	// leaving once more.
+	list?: unknown;
 };
 
 type Held = { token: string; goodUntil: number };
@@ -38,6 +41,9 @@ type Answer = { accessToken: string; lifetime: number; refreshToken: string; sco
 const MARGIN_MS = 30_000;
 // Asked again this soon for a sign-on just made, signing on is not the cure.
 const FUTILE_MS = 30_000;
+// Lugh's docs/oauth.md: an authorisation request waits 15 minutes on a sign-in, and its code then lives
+// 60 seconds. A trip older than both cannot end well. This follows Lugh, if Lugh changes either.
+const TRIP_MS = 16 * 60_000;
 
 function base64url(bytes: Uint8Array): string {
 	return btoa(String.fromCharCode(...bytes))
@@ -94,16 +100,18 @@ export class LughSignOn {
 	// Leaves for Lugh, to come back to `returnTo`, signed on at `acr` and within `maxAge` seconds when
 	// they are given (RFC 9470's `acr_values` and `max_age`).
 	async begin(returnTo: string, acr?: string, maxAge?: number): Promise<void> {
-		const { cluster, issuer, clientId, scopes } = this.#settings;
+		const { cluster, issuer, clientId, scopes, list } = this.#settings;
 		const random = (count: number) => base64url(this.#entropy.bytes(count));
 		const trip: Trip = {
 			cluster,
+			expires: this.#clock.now() + TRIP_MS,
 			state: random(16),
 			nonce: random(16),
 			verifier: random(32),
 			returnTo,
 			...(acr === undefined ? {} : { acr }),
 			...(maxAge === undefined ? {} : { maxAge }),
+			...(list === undefined ? {} : { list }),
 		};
 		const query = new URLSearchParams({
 			response_type: "code",
@@ -173,6 +181,10 @@ export class LughSignOn {
 		this.#become({ phase: "on", name: String(name ?? "") });
 	}
 
+	granted(scope: string): boolean {
+		return this.#granted.includes(scope);
+	}
+
 	// A token for a service that needs `scopes`, and good for no other.
 	accessToken(scopes: string[]): Promise<string> {
 		const turn = this.#queue.then(() => this.#narrowed(scopes));
@@ -180,8 +192,10 @@ export class LughSignOn {
 		return turn;
 	}
 
-	// Ends the sign-on here and at Lugh, which sends the browser back to the console.
+	// Ends the sign-on here and at Lugh, which sends the browser back to the console. A trip whose page
+	// load was stopped may have left its record.
 	signOut(): void {
+		this.#trips.clear();
 		const { issuer, clientId } = this.#settings;
 		const query = new URLSearchParams({
 			id_token_hint: this.#idToken,

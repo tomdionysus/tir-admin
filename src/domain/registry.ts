@@ -47,7 +47,9 @@ export type Cluster = {
 	services: Service[];
 };
 
-export type Registry = { clusters: Cluster[] };
+// `hosts` are what the content policy names in place of each service when the list is closed: origins,
+// or every host under a domain, as `https://*.example.com`, with `:*` for any port.
+export type Registry = { clusters: Cluster[]; hosts?: string[] };
 
 export class RegistryError extends Error {}
 
@@ -92,6 +94,27 @@ function origin(value: unknown, where: string): string {
 	const url = address(value, where);
 	if (url.pathname !== "/") throw new RegistryError(`${where} must be an origin, with no path`);
 	return url.origin;
+}
+
+function pattern(value: unknown, where: string): string {
+	const written = text(value, where);
+	// Checked as the origin it would be with its wildcards filled in.
+	const filled = written.replace("://*.", "://any.").replace(/:\*$/, "");
+	if (filled.includes("*")) throw new RegistryError(`${where} may have "*." before a domain and ":*" after it, and no other "*"`);
+	origin(filled, where);
+	if (written.endsWith("/")) throw new RegistryError(`${where} must not end in "/"`);
+	return written;
+}
+
+// Whether a pattern lets in an origin, by the content policy's own rule: `*.` is one name or more, and
+// a pattern with no port is the scheme's own port.
+export function covers(host: string, reached: string): boolean {
+	const url = new URL(reached);
+	const [, scheme, name, port] = /^(https?:)\/\/(.+?)(?::(\*|\d+))?$/.exec(host) ?? [];
+	if (name === undefined || url.protocol !== scheme) return false;
+	const own = scheme === "https:" ? "443" : "80";
+	const portFits = port === "*" || (port ?? own) === (url.port || own);
+	return portFits && (name.startsWith("*.") ? url.hostname.endsWith(name.slice(1)) : url.hostname === name);
 }
 
 function distinct(ids: string[], where: string) {
@@ -146,8 +169,16 @@ function parseSignIn(value: unknown, where: string): SignIn {
 }
 
 export function parseRegistry(value: unknown): Registry {
-	const from = fields(value, "config.json", ["clusters"]);
+	const from = fields(value, "config.json", ["clusters", "hosts"]);
 	const clusters = list(from.clusters, "clusters").map((cluster, index) => parseCluster(cluster, `clusters[${index}]`));
 	distinct(clusters.map(cluster => cluster.id), "clusters");
-	return { clusters };
+	if (from.hosts === undefined) return { clusters };
+	return { clusters, hosts: list(from.hosts, "hosts").map((host, index) => pattern(host, `hosts[${index}]`)) };
+}
+
+// `sign-on.json`, which anyone may read: the Lugh to sign on at before the list is given. Without one
+// the list is open.
+export function parseSignOn(value: unknown): SignIn | undefined {
+	const { signIn } = fields(value, "sign-on.json", ["signIn"]);
+	return signIn === undefined ? undefined : parseSignIn(signIn, "signIn");
 }

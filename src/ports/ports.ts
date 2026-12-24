@@ -20,7 +20,8 @@ export type HttpAnswer = { status: number; body: unknown };
 // Requests that carry no cookie, each with a deadline of the adapter's own. They reject when nothing
 // answered in time or the answer is not JSON.
 export interface Http {
-	getJson(url: string): Promise<HttpAnswer>;
+	// `token` is sent as a bearer token.
+	getJson(url: string, token?: string): Promise<HttpAnswer>;
 	postForm(url: string, form: Record<string, string>): Promise<HttpAnswer>;
 }
 

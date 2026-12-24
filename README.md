@@ -32,13 +32,16 @@ Firefox or WebKit too, once installed the same way: `E2E_BROWSER=firefox npm run
   `assets/` with 404;
 - serve a `config.json` beside it that lists the clusters and services ([docs/architecture.md](docs/architecture.md#the-registry));
 - send the `Content-Security-Policy` that `npm run --silent content-policy -- config.json` prints,
-  made again whenever `config.json` changes, with `X-Content-Type-Options: nosniff` and
+  made again whenever `config.json` or the console's release changes, with `X-Content-Type-Options: nosniff` and
   `Referrer-Policy: no-referrer`. If it sends a `Permissions-Policy` too, that must allow the console
   whatever its plugins use, a microphone say;
-- send `Cache-Control: no-cache` with `index.html` and `config.json`. Files under `assets/` have names
+- send `Cache-Control: no-cache` with `index.html`, `console.js`, `sign-on.json` and `config.json`. Files under `assets/` have names
   that change with their content, and may be kept for ever;
-- when putting up a new release, put `assets/` up before `index.html`, and keep the old ones a while for
+- when putting up a new release, put `assets/` up before `console.js` and `index.html`, and keep the old ones a while for
   pages that are open.
+
+As shipped, anyone who can reach the console can read `config.json`, and so which services there are. To
+give the list only to people who have signed on, see [A closed list](docs/architecture.md#a-closed-list).
 
 Each cluster's Lugh needs the console registered as an application, and each service must serve a
 plugin: [docs/plugins.md](docs/plugins.md).

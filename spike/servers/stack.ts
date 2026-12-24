@@ -16,6 +16,7 @@ import { extname, join, normalize } from "node:path";
 import { contentPolicy } from "../../src/domain/contentPolicy.ts";
 import { parseRegistry } from "../../src/domain/registry.ts";
 import { FakeLugh } from "../../src/test/fakes/fakeLugh.ts";
+import { LIST_SCOPE } from "../../src/signon/openList.ts";
 import { CONSOLE_FILES, type Fixture, filesOf, STANDALONE_PAGE } from "./build.ts";
 import { carried, type Field, listed } from "./lists.ts";
 
@@ -137,9 +138,13 @@ function allowConsole(request: IncomingMessage, response: ServerResponse, origin
 	return true;
 }
 
+const signInAt = ({ settings }: FakeLugh) => ({ kind: "lugh" as const, issuer: settings.issuer, clientId: settings.clientId });
+
 export type Stack = {
 	console: string;
 	lugh: FakeLugh;
+	// The Lugh that opens the list, when it is closed.
+	home?: FakeLugh;
 	services: [string, string];
 	// A token as Lugh gives one, for `scopes`, at `acr` when given: what a program holds when it asks a
 	// service's API itself. Never pasted into the console, which signs on through Lugh alone.
@@ -149,14 +154,23 @@ export type Stack = {
 
 // `port` is the console's; 0 takes any. The others always take any. `asks` is the scopes each service's
 // entry names, which the console asks Lugh for; what the person is given of them is Lugh's `permitted`.
-export async function startStack(port: number, asks = (id: string) => [`${id}:admin`]): Promise<Stack> {
+// `closed` gives the list only to who has signed on, at a second Lugh.
+export async function startStack(port: number, asks = (id: string) => [`${id}:admin`], closed = false): Promise<Stack> {
 	let config: unknown;
+	let home: FakeLugh | undefined;
 	let policy = "";
-	const front = await listen(port, (_, response, url) => {
+	const front = await listen(port, (request, response, url) => {
 		response.setHeader("Content-Security-Policy", policy);
 		response.setHeader("X-Content-Type-Options", "nosniff");
 		response.setHeader("Referrer-Policy", "no-referrer");
-		if (url.pathname === "/config.json") return json(response, 200, config);
+		if (!url.pathname.startsWith("/assets/")) response.setHeader("Cache-Control", "no-cache");
+		if (url.pathname === "/config.json") {
+			if (!closed) return json(response, 200, config);
+			response.setHeader("Cache-Control", "no-store");
+			const token = request.headers.authorization?.replace(/^Bearer /, "") ?? "";
+			return home?.introspect(token)?.scopes.includes(LIST_SCOPE) ? json(response, 200, config) : refuse(response, 401, "unauthorized");
+		}
+		if (home && url.pathname === "/sign-on.json") return json(response, 200, { signIn: signInAt(home) });
 		const path = join(CONSOLE_FILES, normalize(url.pathname));
 		if (url.pathname.startsWith("/assets/") && !existsSync(path)) return void response.writeHead(404).end();
 		file(response, extname(path) !== "" && existsSync(path) ? path : join(CONSOLE_FILES, "index.html"));
@@ -164,8 +178,8 @@ export async function startStack(port: number, asks = (id: string) => [`${id}:ad
 
 	const always = ["openid", "profile", "offline_access"];
 	const scopes = FIXTURES.flatMap(({ id }) => [`${id}:read`, `${id}:admin`]);
-	let lugh: FakeLugh | undefined;
-	const signOn = await listen(0, async (request, response, url) => {
+	const serveLugh = (of: () => FakeLugh | undefined): Handler => async (request, response, url) => {
+		const lugh = of();
 		if (!lugh) throw new Error("not started");
 		if (url.pathname === "/oauth2/authorize") return void response.writeHead(303, { Location: lugh.authorize(url.searchParams) }).end();
 		if (url.pathname === "/oauth2/logout") {
@@ -178,18 +192,24 @@ export async function startStack(port: number, asks = (id: string) => [`${id}:ad
 		for await (const chunk of request) body += String(chunk);
 		const answer = lugh.token(Object.fromEntries(new URLSearchParams(body)));
 		json(response, answer.status, answer.body);
-	});
-	const known = new FakeLugh({
-		issuer: signOn.origin,
-		clientId: "tir-admin",
-		redirectUri: `${front.origin}/signed-on`,
-		registered: [...always, ...scopes],
-		permitted: [...always, ...scopes],
-		name: "Ada",
-		lifetime: 300,
-		now: () => Date.now(),
-	});
+	};
+	const lughAt = (issuer: string, given: string[]) =>
+		new FakeLugh({
+			issuer,
+			clientId: "tir-admin",
+			redirectUri: `${front.origin}/signed-on`,
+			registered: [...always, ...given],
+			permitted: [...always, ...given],
+			name: "Ada",
+			lifetime: 300,
+			now: () => Date.now(),
+		});
+	let lugh: FakeLugh | undefined;
+	const signOn = await listen(0, serveLugh(() => lugh));
+	const known = lughAt(signOn.origin, scopes);
 	lugh = known;
+	const homeSignOn = closed ? await listen(0, serveLugh(() => home)) : undefined;
+	if (homeSignOn) home = lughAt(homeSignOn.origin, [LIST_SCOPE]);
 
 	const service = (fixture: Fixture): Handler => {
 		const note = { text: "first", version: 1 };
@@ -320,19 +340,21 @@ export async function startStack(port: number, asks = (id: string) => [`${id}:ad
 			{
 				id: "local",
 				title: "Example cluster",
-				signIn: { kind: "lugh", issuer: signOn.origin, clientId: "tir-admin" },
+				signIn: signInAt(known),
 				services: [first, second].map(({ origin }, index) => {
 					const { id, title } = FIXTURES[index] as Fixture;
 					return { id, title, origin, scopes: asks(id) };
 				}),
 			},
 		],
+		...(closed ? { hosts: ["http://127.0.0.1:*"] } : {}),
 	};
-	policy = contentPolicy(parseRegistry(config));
+	policy = contentPolicy(parseRegistry(config), home && signInAt(home));
 
 	return {
 		console: front.origin,
 		lugh: known,
+		...(home ? { home } : {}),
 		services: [first.origin, second.origin],
 		mint(scopes, acr) {
 			const { clientId, redirectUri } = known.settings;
@@ -353,7 +375,7 @@ export async function startStack(port: number, asks = (id: string) => [`${id}:ad
 			return (answer.body as { access_token: string }).access_token;
 		},
 		async stop() {
-			for (const { server } of [second, first, signOn, front]) {
+			for (const { server } of [second, first, ...(homeSignOn ? [homeSignOn] : []), signOn, front]) {
 				server.closeAllConnections();
 				await new Promise(resolve => server.close(resolve));
 			}

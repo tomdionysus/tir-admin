@@ -5,10 +5,12 @@
 // Licensed under the GNU GPLv3 - see <https://www.gnu.org/licenses/gpl-3.0.html>
 //
 
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { contentPolicy } from "./contentPolicy.ts";
+import { LOADER } from "../loader.ts";
+import { contentPolicy, LOADER_HASH } from "./contentPolicy.ts";
 import { placeOf } from "./place.ts";
-import { parseRegistry } from "./registry.ts";
+import { covers, parseRegistry, parseSignOn } from "./registry.ts";
 
 const service = (more: object = {}) => ({ id: "lir", title: "Lir", origin: "https://lir.test", scopes: ["lir:admin"], reaches: [], ...more });
 const cluster = (more: object = {}) => ({
@@ -90,7 +92,7 @@ describe("an address", () => {
 
 it("lets the registry's origins and no others run code or be spoken to", () => {
 	const policy = contentPolicy(parseRegistry({ clusters: [cluster()] }));
-	expect(policy).toContain("script-src 'self' https://lir.test;");
+	expect(policy).toContain(`script-src 'self' ${LOADER_HASH} https://lir.test;`);
 	expect(policy).toContain("connect-src 'self' blob: https://lugh.test https://lir.test wss://lir.test;");
 	expect(policy).toContain("default-src 'none';");
 });
@@ -105,7 +107,7 @@ it("speaks to no issuer for a cluster with no sign-on, and to no service it only
 
 it("lets a plugin speak to its service's further origins and draw from them, but run code only from its service", () => {
 	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ services: [service({ reaches: ["https://tenants.other.test"] })] })] }));
-	expect(policy).toContain("script-src 'self' https://lir.test;");
+	expect(policy).toContain(`script-src 'self' ${LOADER_HASH} https://lir.test;`);
 	expect(policy).toContain("connect-src 'self' blob: https://lugh.test https://lir.test https://tenants.other.test wss://lir.test wss://tenants.other.test;");
 	expect(policy).toContain("img-src 'self' data: blob: https://lir.test https://tenants.other.test;");
 	expect(policy).toContain("font-src 'self' https://lir.test https://tenants.other.test;");
@@ -121,4 +123,57 @@ it("lets a plugin play sound, frame and run workers as its standalone page may, 
 it("speaks to a service on this machine over a plain socket, as it does over http", () => {
 	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ services: [service({ origin: "http://127.0.0.1:4181" })] })] }));
 	expect(policy).toContain("connect-src 'self' blob: https://lugh.test http://127.0.0.1:4181 ws://127.0.0.1:4181;");
+});
+
+it("trusts the page's first script by the hash of the text it has", () => {
+	expect(LOADER_HASH).toBe(`'sha256-${createHash("sha256").update(LOADER).digest("base64")}'`);
+});
+
+describe("a closed list", () => {
+	const home = { kind: "lugh" as const, issuer: "https://home.test", clientId: "console" };
+	const closed = (hosts: unknown) => parseRegistry({ clusters: [cluster()], hosts });
+
+	it("has a policy that names the operator's hosts and no service", () => {
+		const policy = contentPolicy(closed(["https://*.test"]), home);
+		expect(policy).toContain(`script-src ${LOADER_HASH} 'strict-dynamic';`);
+		expect(policy).toContain("connect-src 'self' blob: https://home.test https://*.test wss://*.test;");
+		expect(policy).not.toMatch(/lir|lugh/);
+	});
+
+	it.each([
+		["no hosts", undefined],
+		["hosts that leave a service out", ["https://lugh.test"]],
+	])("gets no policy with %s", (_, hosts) => {
+		expect(() => contentPolicy(closed(hosts), home)).toThrow('"hosts" does not let in https://lir.test');
+	});
+
+	it("reads the same when a trip has carried its clusters", () => {
+		const linked = { id: "forge", title: "Forge", standalone: null };
+		const { clusters } = parseRegistry({ clusters: [cluster(), { id: "east", title: "East", services: [linked] }] });
+		expect(parseRegistry(JSON.parse(JSON.stringify({ clusters })))).toEqual({ clusters });
+	});
+
+	it("is opened by the Lugh that sign-on.json names, and is open without one", () => {
+		expect(parseSignOn({ signIn: home })).toEqual(home);
+		expect(parseSignOn({})).toBeUndefined();
+		expect(() => parseSignOn({ lugh: home })).toThrow('sign-on.json has an unknown field "lugh"');
+	});
+
+	it.each([
+		["https://*.example.com", "https://a.example.com", true],
+		["https://*.example.com", "https://a.b.example.com", true],
+		["https://*.example.com", "https://example.com", false],
+		["https://*.example.com", "https://badexample.com", false],
+		["https://*.example.com", "https://a.example.com:8443", false],
+		["https://*.example.com:*", "https://a.example.com:8443", true],
+		["https://a.example.com:8443", "https://a.example.com:8443", true],
+		["http://127.0.0.1:*", "http://127.0.0.1:4181", true],
+		["http://127.0.0.1:*", "https://127.0.0.1:4181", false],
+	])("whose host is %s: %s is let in, %s", (host, reached, expected) => {
+		expect(covers(host, reached)).toBe(expected);
+	});
+
+	it.each(["*", "https://*", "https://a.*.example.com", "https://*.example.com/", "https://*.example.com/x", "http://*.example.com", "https://x.test; script-src *"])("refuses the host %s", host => {
+		expect(() => closed([host])).toThrow("hosts[0]");
+	});
 });

@@ -8,7 +8,7 @@
 // One cluster's sign-on over the fakes, with a Lugh that behaves as Lugh does.
 
 import { LughSignOn } from "../signon/lughSignOn.ts";
-import { arrive } from "../signon/arrival.ts";
+import { arrive, takeTrip } from "../signon/arrival.ts";
 import { FakeLugh } from "./fakes/fakeLugh.ts";
 import { FakeClock, FakeEntropy, FakeHttp, FakeNavigation, FakeTripStore } from "./fakes/fakes.ts";
 
@@ -39,7 +39,7 @@ export function signOnRig(path: string, { permitted = ["lir:admin", "mimir:admin
 		const back = new URL(lugh.authorize(new URL(navigation.left.at(-1) ?? "").searchParams));
 		alter(back);
 		navigation.replace(back.pathname + back.search);
-		return arrive(navigation, trips, signOns);
+		return arrive(navigation, takeTrip(trips, clock), signOns);
 	};
 	return { clock, navigation, trips, lugh, http, signOn, signOns, comeBack };
 }

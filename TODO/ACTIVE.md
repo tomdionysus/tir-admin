@@ -10,20 +10,24 @@ services, and every service's admin plugin has a higher priority. In progress, i
 
 1. The live console waits for Lugh, by the maintainer's answer of 2026-12-24: nothing of it is installed until
    Lugh's directory runs on the cluster and the console can ask for a sign-on. The install plan
-   (`build/live/install-plan.md`, ignored, draft 6) is accepted by the coordinator, and its other three
+   (`build/live/install-plan.md`, ignored, draft 7) is accepted by the coordinator but for two parts held against
+   the maintainer's order on any number of nodes (a copy of every file on every node; each proxy naming the others), and its other three
    parts have the maintainer's yes, to be done then: the proxies, a certificate for each node, and DNS by
    Manannan with fixed addresses first. Asked again the same day, knowing the wait
    has no date, the maintainer kept it. Nothing about the services may be read without a sign-on, on the
    screen or in a file: today the list is shown to anyone, `config.json` can be read by anyone, and the
    content policy's header names the services' hosts. The design is
-   `build/designs/closed-list.md` (ignored, draft 3, accepted by the coordinator). It needs Aonbharr to check Lugh's tokens on
+   `build/designs/closed-list.md` (ignored, draft 4). It needs Aonbharr to check Lugh's tokens on
    a served file: that is its 0.2.0, after its first install, so the live console waits for that too. The console's side
-   waits on nobody and is next: `sign-on.json`, the two trips, the policy and its loader, proved in three browsers.
+   is done and on `develop` (`COMPLETED.md`). Next, on nobody: the same browsers go on the other two build machines
+   (`build/gate/prepare.sh`), one core at a time, and the coordinator is told of each.
 2. Lugh's CORS for the page of a registered `spa` application is on its `develop` (631b9e8), not in a
    release: it covers the token endpoint, the only one this page calls. So the console is registered as
    `spa`, with a redirect on its own origin. Tried from Chromium against a real Lugh of that `develop` on
    2026-12-24 (`COMPLETED.md`): it works. Lugh refused to grant
-   `lir:admin`, its prefix for topic scopes; its session is making it take `lir:` and `aonbharr:` admin scopes.
+   `lir:admin`, its prefix for topic scopes; its `develop` now grants `read`, `admin` and
+   `<area>.write` under `lir` and `aonbharr` (04ec5b8, 2026-12-24), in no release yet. When it is in one: tell the
+   coordinator, and correct the sentence on `lir:admin` in `docs/plugins.md`.
    Firefox and WebKit against a real Lugh are not tried.
 3. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
    drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
@@ -49,8 +53,11 @@ What stands before it:
   upload needs three of the four, and is 503 with two away. The two reds are what waits for Dagda 0.9.0: a
   member long cut off still commits a path's record, and so a DELETE, by itself. So the console's files are
   put up with every member up, and nothing is deleted through a member that is cut off. How many nodes hold
-  each file is `storage.data.replicas`, 3 by default: it is set to the number of nodes. One real member has
-  served the console's shape over loopback as wanted; not run yet are four real nodes, and HAProxy in front.
+  each file is `storage.data.replicas`, 3 by default. Setting it to the number of nodes is held (Decisions, any number
+  of nodes): the coordinator is asking Aonbharr whether a node can serve a file it does not hold. One real member
+  has served the console's shape as wanted, over loopback and behind HAProxy 3.0.11 (its trial of 2026-12-24; a
+  large upload without a key was once 502 in place of 401, which is Dannan's, for 0.17.0). Planned, not tried: the
+  proxy takes GET and HEAD alone. Not run yet: four real nodes.
 - Aonbharr's first live install is on Dannan 0.15.0 and Dagda 0.9.0, without the admin kit (the coordinator,
   2026-12-24). It serves the console as planned, but has no plugin until its move to Dannan 0.16.0: the live
   list shows it as "No admin page" until then, as the draft `config.json` already has it.
@@ -62,9 +69,11 @@ What stands before it:
   must negotiate it and an X25519-only one be refused. An armed revert and `haproxy -c` before any reload;
   the forge is checked afterwards.
 - Headers (the content policy, `nosniff`, `no-referrer`) are set by an operator on the node, so for a new
-  service the policy goes first and `config.json` after. Upload order: assets, `config.json`, `index.html`.
+  service the policy goes first and `config.json` after. Before `config.json`, the rule that closes it. Upload order: assets,
+  `config.json` and `sign-on.json`, `console.js`, `index.html`.
 
-**What blocks every plugin on a live node:** Dannan 0.16.0's tag (its admin kit is on its `develop`, with
+**What blocks every plugin on a live node:** Dannan 0.16.0's tag, which waits for Dannan's placement design (the
+maintainer, 2026-12-24) (its admin kit is on its `develop`, with
 the rule that `<service>:admin` passes every route of its service since 57a7fb25),
 Lugh's verifier for the kit (to come in Lugh's release on 0.16.0, built ahead in a private prefix), and
 each service's own work, below. A plugin is written now against its own stand-in.
@@ -116,6 +125,15 @@ not, behind one sign-on. No limit may come from how the console is built; the on
 configurable, and set so that no legitimate use meets them.
 
 ## Decisions (the maintainer, 2026-12-10)
+
+- **Any number of nodes** (the maintainer, 2026-12-24, to every project that stores data): "All projects that store
+  data need to be: any number of nodes. nodes can come and go. nodes add redundancy and capacity. No node special, no
+  (permanent) role special." The console stores none. What follows here: a service's `origin` and a Lugh's `issuer` are
+  names that any node answers, never one node's address (said in `docs/architecture.md`), and the install plan's fixed
+  number of copies and fixed list of nodes are to be reworked before the install.
+- **A trip to Lugh carries the list** (2026-12-24, agreed with the coordinator), in its own record in session storage,
+  for at most 16 minutes. Reason: every trip is a page load, and a page back from a second Lugh without the list
+  would go round for ever. The limit is Lugh's 15 minutes for a sign-in and the code's one.
 
 - **Plugins are self-contained ES modules**, loaded by dynamic `import()`, each with its own React
   and its own copy of the UI library. Reason: clusters on different releases must coexist; shared

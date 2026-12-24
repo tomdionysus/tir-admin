@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 import { ISSUER, signOnRig } from "../test/signOnRig.ts";
-import { arrive } from "./arrival.ts";
+import { arrive, takeTrip } from "./arrival.ts";
 
 const PLACE = "/c/west/lir/brokers?sort=name";
 const PHR = "urn:lugh:acr:phr";
@@ -58,9 +58,35 @@ describe("signing on", () => {
 
 	it("goes home from the way back when no trip was made", async () => {
 		const rig = signOnRig("/signed-on?code=x&state=y");
-		expect(await arrive(rig.navigation, rig.trips, rig.signOns)).toBeUndefined();
+		expect(await arrive(rig.navigation, takeTrip(rig.trips, rig.clock), rig.signOns)).toBeUndefined();
 		expect(rig.navigation.current().pathname).toBe("/");
 		expect(rig.http.asked).toEqual([]);
+	});
+
+	it("forgets a trip that Lugh can no longer answer, unread", async () => {
+		const rig = signOnRig(PLACE);
+		await rig.signOn.begin(PLACE);
+		rig.clock.advance(16 * 60_000);
+		expect(await rig.comeBack()).toBeUndefined();
+		expect(rig.navigation.current().pathname).toBe("/");
+		expect(rig.trips.read()).toBeUndefined();
+		expect(rig.http.asked).toEqual([]);
+	});
+
+	it("takes as long as Lugh gives a person to sign in", async () => {
+		const rig = signOnRig(PLACE);
+		await rig.signOn.begin(PLACE);
+		rig.clock.advance(15 * 60_000);
+		expect(await rig.comeBack()).toBeUndefined();
+		expect(rig.signOn.state()).toEqual({ phase: "on", name: "Ada" });
+	});
+
+	it("leaves nothing of a trip behind when signing out", async () => {
+		const rig = await signedOn();
+		// A trip whose page load the person stopped.
+		await rig.signOn.begin(PLACE);
+		rig.signOn.signOut();
+		expect(rig.trips.read()).toBeUndefined();
 	});
 });
 

@@ -28,10 +28,12 @@ type Props = {
 	log: Log;
 	version: string;
 	arrival: Arrival;
+	// With a closed list, the sign-on this page came back with: the bar shows it where the cluster has none.
+	arrivedBy?: LughSignOn;
 };
 
 export function App(props: Props) {
-	const { registry, navigation, signOns } = props;
+	const { registry, navigation, signOns, arrivedBy } = props;
 	const pathname = useSyncExternalStore(
 		listener => navigation.subscribe(listener),
 		() => navigation.current().pathname,
@@ -43,7 +45,7 @@ export function App(props: Props) {
 	return (
 		<>
 			<title>{title}</title>
-			<ConsoleBar navigation={navigation} cluster={cluster} service={service} signOn={cluster && signOns.get(cluster.id)} />
+			<ConsoleBar navigation={navigation} cluster={cluster} service={service} signOn={cluster && signOns.get(cluster.id)} arrivedBy={arrivedBy} />
 			<Screen {...props} place={place} />
 		</>
 	);

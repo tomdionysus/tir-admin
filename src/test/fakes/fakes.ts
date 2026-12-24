@@ -24,16 +24,16 @@ export class FakeClock implements Clock {
 
 // Answers as `respond` says, and keeps what it was asked.
 export class FakeHttp implements Http {
-	readonly asked: { url: string; form?: Record<string, string> }[] = [];
-	respond: (url: string, form?: Record<string, string>) => HttpAnswer | Promise<HttpAnswer>;
+	readonly asked: { url: string; form?: Record<string, string>; token?: string }[] = [];
+	respond: (url: string, form?: Record<string, string>, token?: string) => HttpAnswer | Promise<HttpAnswer>;
 
 	constructor(respond: FakeHttp["respond"]) {
 		this.respond = respond;
 	}
 
-	async getJson(url: string) {
-		this.asked.push({ url });
-		return this.respond(url);
+	async getJson(url: string, token?: string) {
+		this.asked.push({ url, ...(token === undefined ? {} : { token }) });
+		return this.respond(url, undefined, token);
 	}
 
 	async postForm(url: string, form: Record<string, string>) {

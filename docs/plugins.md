@@ -60,8 +60,9 @@ table's find box waits for a pause in typing before it asks the service; without
   standalone page would. Send the console's token only to an API that takes the cluster's Lugh tokens;
   sign on to such a further system as the standalone page does, the plugin holding that credential itself.
   That is not for the service's own API: one that does not take Lugh's tokens yet is a link in the registry.
-  An origin not listed is refused by the console's content policy, so a service tells the operator
-  every origin its screens need. WebSockets, sound, video, images and frames work with the service's own
+  The console's content policy allows the origins listed; where the list is closed it allows the registry's
+  `hosts` instead, which must cover them ([architecture.md](architecture.md)). It refuses any other, so a
+  service tells the operator every origin its screens need. WebSockets, sound, video, images and frames work with the service's own
   origin and those listed, and from a `blob:` the plugin makes. A worker is started from a `blob:`,
   since a browser starts none from another origin's address.
 - On a 401, call `host.reauthenticate()`. Where the 401 asks for more assurance, or a more recent
@@ -127,5 +128,8 @@ The console is one `spa` application in each cluster:
 
 Each service is registered first as an `api` application whose scope prefix is the service's, and a
 group grants the scopes. Lugh keeps the prefix `lir` for topic scopes, so it does not grant `lir:admin`.
+
+Where the service list is closed, the console itself is an `api` application at the home Lugh too, with the prefix
+`tir-admin`, and `tir-admin:read` is granted to the groups that may read the list.
 
 `/oauth2/token` must allow the console's origin.

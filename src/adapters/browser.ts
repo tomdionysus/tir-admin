@@ -18,9 +18,9 @@ export class FetchHttp implements Http {
 		this.#deadlineMs = deadlineMs;
 	}
 
-	getJson(url: string): Promise<HttpAnswer> {
+	getJson(url: string, token?: string): Promise<HttpAnswer> {
 		// Asked afresh each time, so that an upgraded service or registry is seen at the next load.
-		return this.#send(url, { cache: "no-cache" });
+		return this.#send(url, { cache: "no-cache", ...(token === undefined ? {} : { headers: { Authorization: `Bearer ${token}` } }) });
 	}
 
 	postForm(url: string, form: Record<string, string>): Promise<HttpAnswer> {
