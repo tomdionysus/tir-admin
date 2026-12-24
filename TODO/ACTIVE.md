@@ -29,8 +29,8 @@ What stands before it:
 
 - Lugh's directory on the cluster, on a release with the CORS above. By Lugh's session (2026-12-24) that is
   several steps away, most not built: its post-quantum update, short-lived state, then accounts and keys in
-  Dagda, then sign-on at any node, which needs Dagda's durable acceptor store (0.11.0 in Dagda's plan, not
-  0.9.0). The maintainer answered "wait for Lugh" before this was known, so it is to be told and asked again.
+  Dagda, then sign-on at any node, which needs a fix in Dagda for a follower that lags, not built and after
+  0.9.0. The maintainer answered "wait for Lugh" before this was known, so it is to be told and asked again.
 - Dagda 0.9.0 (majority registers on Dannan 0.15.0): held by the maintainer (2026-12-24, relayed by the
   coordinator, who says when it lands) until no acknowledged register write is dropped when a split heals,
   and that is gated. No date. Then the maintainer's yes to the tag; then Aonbharr's gate, merge and hand
