@@ -15,7 +15,9 @@ services, and every service's admin plugin has a higher priority. In progress, i
    Manannan with fixed addresses first. Asked again the same day, knowing the wait
    has no date, the maintainer kept it. Nothing about the services may be read without a sign-on, on the
    screen or in a file: today the list is shown to anyone, `config.json` can be read by anyone, and the
-   content policy's header names the services' hosts. In hand: the design; what serves it must check sign-ons.
+   content policy's header names the services' hosts. The design is
+   `build/designs/closed-list.md` (ignored, draft 2, with the coordinator). It needs Aonbharr to check Lugh's tokens on
+   a served file: by its session, in the release after its first, so the live console waits for that too.
 2. Lugh's CORS for the page of a registered `spa` application is on its `develop` (631b9e8), not in a
    release: it covers the token endpoint, the only one this page calls. So the console is registered as
    `spa`, with a redirect on its own origin. Tried from Chromium against a real Lugh of that `develop` on
