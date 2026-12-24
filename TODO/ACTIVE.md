@@ -16,7 +16,7 @@ services, and every service's admin plugin has a higher priority. In progress, i
 2. Lugh's CORS for the page of a registered `spa` application is on its `develop` (631b9e8), not in a
    release: it covers the token endpoint, the only one this page calls. So the console is registered as
    `spa`, with a redirect on its own origin, and nothing is made here. Not yet tried from a browser against
-   a real Lugh: that is the next thing to try, when a Lugh can be run for it.
+   a real Lugh: that is in hand, with a build Lugh's session has offered, on loopback with test data only.
 3. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
    drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
    Mimir asks for a live rate tile, and Lir for `Shown`, `Heading` and `Copyable` of `screens/Reading`
@@ -27,7 +27,10 @@ services, and every service's admin plugin has a higher priority. In progress, i
 name of its own, apart from Lugh's. Served by Aonbharr alone, over plain HTTP on loopback behind HAProxy.
 What stands before it:
 
-- Lugh's directory on the cluster, on a release with the CORS above. Lugh's session and the maintainer.
+- Lugh's directory on the cluster, on a release with the CORS above. By Lugh's session (2026-12-24) that is
+  several steps away, most not built: its post-quantum update, short-lived state, then accounts and keys in
+  Dagda, then sign-on at any node, which needs Dagda's durable acceptor store (0.11.0 in Dagda's plan, not
+  0.9.0). The maintainer answered "wait for Lugh" before this was known, so it is to be told and asked again.
 - Dagda 0.9.0 (majority registers on Dannan 0.15.0): held by the maintainer (2026-12-24, relayed by the
   coordinator, who says when it lands) until no acknowledged register write is dropped when a split heals,
   and that is gated. No date. Then the maintainer's yes to the tag; then Aonbharr's gate, merge and hand
