@@ -315,7 +315,8 @@ configurable, and set so that no legitimate use meets them.
   sign-in form of its own in the interim. Reason: one sign-on is what the console is for.
 
 - **Lugh has priority (2026-12-24).** Read here as: where work competes for a machine or a session's time,
-  Lugh's goes first, since the live console and every live plugin wait on it. This project takes no cores
+  Lugh's goes before this project's, since the live console and every live plugin wait on it. In the
+  build queue it stands third, after Dannan and Dagda, by the maintainer's ruling to the coordinator. This project takes no cores
   Lugh could use, and asks Lugh for nothing that can wait.
 - **The live console still waits for Lugh (2026-12-24)**, answered again knowing that the wait has no date.
 - **The list of services is closed to anyone not signed on (2026-12-24)**, the file as well as the screen,
