@@ -307,6 +307,7 @@ configurable, and set so that no legitimate use meets them.
 - **`/health` may answer 503 for "up, not ready"** (2026-12-24, agreed with the coordinator), from a service
   that gives Dannan's server its readiness; callers read the status alone and ask `/ready` why. Reason: proxies
   rely on that 503 to take a node out, and nothing here reads either path. No code changed.
+  Such a service must answer `/health` and `/ready` from one source (raised by Dannan), or the two can disagree.
 - **A service that does not take Lugh's tokens stays a link** (as decided 2026-12-13): no plugin with a
   sign-in form of its own in the interim. Reason: one sign-on is what the console is for.
 

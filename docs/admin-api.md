@@ -33,6 +33,10 @@ status, is a summary: the node's health, and the names of the checks that are no
 check's detail out on purpose, since the route takes no credential. `/ready` is the one place a caller asks
 why.
 
+The answer to `/ready` comes from the service, through the kit, and not from Dannan's server. So a service that
+also gives the server its readiness must answer both from the same source: the proxy and the caller are never
+told different things.
+
 ## Credentials and scopes
 
 Auth is a plugin of the service's, behind one port of Dannan's kit: a verifier that turns a credential
