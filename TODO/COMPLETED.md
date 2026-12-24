@@ -1,5 +1,15 @@
 # Tir Admin: completed work
 
+## 2026-12-24: the console's sign-on against a real Lugh
+
+- Lugh's `develop` (6d31d6a) on loopback, the console's build under its own content policy, two fixture
+  services that check Lugh's tokens by its published keys, all https; headless Chromium; 11 of 11 checks.
+  Sign-on with a password and passkey and back to the address asked for, a second service with its own scope alone,
+  a refresh, a reload, a session ended at Lugh and said, sign-out at both. CORS for the console's origin only.
+- Found: `lir:admin` cannot be granted (Lugh's prefix for topic scopes); a group needs access to the
+  console's application, now in `plugins.md`; a console with only links never signs anybody on.
+- Not covered: Firefox, WebKit, a step-up, a real service.
+
 ## 2026-12-24: the pass-on between nodes, with a silent node
 
 - HAProxy 3.0.11, three nodes on loopback in a network namespace, packets dropped. With one node silent a

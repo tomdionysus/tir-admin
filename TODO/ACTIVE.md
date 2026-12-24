@@ -12,11 +12,15 @@ services, and every service's admin plugin has a higher priority. In progress, i
    Lugh's directory runs on the cluster and the console can ask for a sign-on. The install plan
    (`build/live/install-plan.md`, ignored, draft 6) is accepted by the coordinator, and its other three
    parts have the maintainer's yes, to be done then: the proxies, a certificate for each node, and DNS by
-   Manannan with fixed addresses first. To settle before it: the list's file can be read without a sign-on.
+   Manannan with fixed addresses first. To settle before it: a sign-on starts only when a
+   service with a plugin is opened, so today the list is shown to anyone, and its file can be read by anyone.
+   What must be hidden is the maintainer's to say, and is then built here or asked of what serves it.
 2. Lugh's CORS for the page of a registered `spa` application is on its `develop` (631b9e8), not in a
    release: it covers the token endpoint, the only one this page calls. So the console is registered as
-   `spa`, with a redirect on its own origin, and nothing is made here. Not yet tried from a browser against
-   a real Lugh: that is in hand, with a build Lugh's session has offered, on loopback with test data only.
+   `spa`, with a redirect on its own origin. Tried from Chromium against a real Lugh of that `develop` on
+   2026-12-24 (`COMPLETED.md`): it works. Open from it: Lugh grants no `lir:admin`, since `lir:` is its
+   prefix for topic scopes, so either Lugh takes it or Lir's admin scopes get another name (with Lugh
+   and the coordinator). Firefox and WebKit against a real Lugh are not tried.
 3. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
    drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
    Mimir asks for a live rate tile, and Lir for `Shown`, `Heading` and `Copyable` of `screens/Reading`

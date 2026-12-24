@@ -122,6 +122,10 @@ The console is one `spa` application in each cluster:
 - redirect URI `<console>/signed-on`, and post-logout redirect URI `<console>/`;
 - the `authorization_code` and `refresh_token` grants;
 - the scopes `openid`, `profile`, `offline_access` and those of every service in the registry, with
-  the services' APIs as its audiences.
+  the services' APIs as its audiences;
+- access for the groups that may use the console. Lugh refuses everybody else, and the console says so.
+
+Each service is registered first as an `api` application whose scope prefix is the service's, and a
+group grants the scopes. Lugh keeps the prefix `lir` for topic scopes, so it does not grant `lir:admin`.
 
 `/oauth2/token` must allow the console's origin.
