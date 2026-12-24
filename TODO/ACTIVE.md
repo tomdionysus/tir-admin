@@ -58,7 +58,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 | Louhi | The module builds on 0.1.7 (its `develop`, 65dc28f, `dashboard/`), and was mounted here in the built console over its own stand-in (headless Chromium, 2026-12-23): sign-on, every screen, a log and a stop work. Its server's manifest and CORS wait on Dannan 0.16.0's kit |
 | Lir | Designed, in its `TODO/2026-12-23-admin-plugin.md`; no code, three points with the maintainer |
 | Mimir | Design note, draft 2, `build/designs/admin-api.md` in its tree, reviewed here; free to start |
-| Manannan | Not started; after its 0.6.0 matrix. Its API exists, without Lugh's tokens; 0.6.0 answers `no_majority`, and `timed_out` for a commit whose outcome is unknown; with the plugin work its own codes take the `manannan.` prefix |
+| Manannan | Plugin not started; after its 0.6.0 matrix. Its API exists, without Lugh's tokens; 0.6.0 answers `no_majority`, and `timed_out` for a commit whose outcome is unknown; with the plugin work its own codes take the `manannan.` prefix. Now moving its API onto Dannan's kit |
 | Ilmarinen | Built on 0.1.7 (478f52e on its `feature/admin-plugin`, not pushed), and mounted here in the built console over its own stand-in (Chromium, Firefox and WebKit, 2026-12-24): every screen, a refused scope, a refused token and step-up work. Ships in its 0.1.2, by the maintainer; its server's manifest, module and API follow Dannan 0.16.0 |
 | Kvasir | Not started; will ask the maintainer about its place |
 | AthenaSIP | First step on its `develop` (483d384): the console build emits the module and manifest, and its server has CORS from configured origins. Its runnable stand-in is on its `develop` (89761ba); it is mounted here over that (Chromium, Firefox and WebKit, 2026-12-24), and every step works.sh`). Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
@@ -279,6 +279,10 @@ configurable, and set so that no legitimate use meets them.
 - **A plugin takes the library from GitHub at its tag, locked by `npm ci`** (mine, 2026-12-23). Not a copy
   at a path on the build machines: linked by path it brings a second React, and the rest of the packages
   come from npm in any case.
+- **A limit finer than a scope is the service's own** (2026-12-24, asked by Manannan for its zones). It is a
+  setting of the service, applied after the kit's scope check: 404 for what the caller may not see, 403 for
+  a change that reaches past it, and the same filter on lists, events, operations and the audit log. Reason:
+  scopes are registered with the issuer, and such things come and go. The contract does not change.
 - **A sign-on counts as recent only when its trip asked Lugh for that `max_age`** (2026-12-24). Reason: a
   trip that asked for none may come back on a session hours old, so judging by when it came back refused
   the person a sign-on that would have satisfied the service. Asked twice for the same age, it still stops.
