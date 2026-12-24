@@ -288,6 +288,9 @@ configurable, and set so that no legitimate use meets them.
 - **A sign-on counts as recent only when its trip asked Lugh for that `max_age`** (2026-12-24). Reason: a
   trip that asked for none may come back on a session hours old, so judging by when it came back refused
   the person a sign-on that would have satisfied the service. Asked twice for the same age, it still stops.
+- **A service with no plugin answers `404 not_found` for its manifest**, with `no-cache` and the CORS headers
+  (Dannan's, for its kit in 0.16.0; the wording agreed with the coordinator, 2026-12-24; `admin-api.md`).
+  Reason: "no plugin" is then told from "no answer", and a stored 404 does not hide a plugin added later.
 - **A service that does not take Lugh's tokens stays a link** (as decided 2026-12-13): no plugin with a
   sign-in form of its own in the interim. Reason: one sign-on is what the console is for.
 

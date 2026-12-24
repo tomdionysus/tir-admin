@@ -16,11 +16,15 @@ Everything is under `/api/v1/` on the service's own HTTPS listener, beside:
 |---|---|---|
 | `GET /health` | none | `200 {"status":"ok"}` while the process answers at all |
 | `GET /ready` | none | `200 {"ready":true,"why":null}`, or `503 {"ready":false,"why":"<a sentence>"}` |
-| `GET /.well-known/tir-admin.json` | none | the plugin's manifest ([plugins.md](plugins.md)) |
+| `GET /.well-known/tir-admin.json` | none | the plugin's manifest ([plugins.md](plugins.md)), or `404 not_found` from a service with no plugin; either with `Cache-Control: no-cache` and the CORS headers (below) |
 | the plugin's module | none | from the same listener, at the path the manifest names |
 | `POST /session`, `DELETE /session` | none; the session's token | signing on with a password, where the service offers it (below) |
 
 Every answer is JSON (`Content-Type: application/json`) apart from the module and event streams.
+
+The `404` for a service with no plugin takes effect with Dannan 0.16.0, whose kit answers it; a service that
+serves its manifest without the kit follows when it next moves. It tells "no plugin" from "no answer", and
+`no-cache` keeps a stored `404` from hiding a plugin added later.
 
 ## Credentials and scopes
 
