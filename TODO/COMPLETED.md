@@ -1,5 +1,17 @@
 # Tir Admin: completed work
 
+## 2026-12-24: Lugh's plugin mounted, and a fault it found in the console
+
+- Its plugin (daa731b) in the built console, over its own stand-in and the stand-in Lugh, headless in
+  Chromium, Firefox and WebKit: all ten steps pass in each. Every section by click and by reload; a user, a
+  group with a member, an application with its one-time secret, and a key rotated; the audit log; 390 px; a
+  passkey step-up and a recent sign-on, each asked for, taken and the change then made; 403, and 401 to all.
+- Two steps failed in the first run. One was the trial's own mistake. The other was the console's: a request
+  for a recent sign-on just after any trip was refused, though that trip had asked Lugh for no age and may
+  have come back on an old session. The trip now remembers the age it asked for.
+- The two new cases red on the old source, then green, then the gate once: 90 unit; e2e Chromium 45,
+  Firefox 45, WebKit 45. The two steps run once more in each browser on that build.
+
 ## 2026-12-24: Ilmarinen's plugin mounted, and three trials for the live console
 
 - Its plugin (478f52e) in the built console, over its own stand-in and the stand-in Lugh, headless in

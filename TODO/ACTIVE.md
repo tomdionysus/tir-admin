@@ -11,10 +11,10 @@ services, and every service's admin plugin has a higher priority. In progress, i
 1. The install plan for the live console (`build/live/install-plan.md`, ignored): draft 5. The three trials
    on the gate machine are done (see COMPLETED). They changed its shape: a node whose Aonbharr is down passes
    the request to another node's HAProxy, so the coordinator reads that part again. Aonbharr's tests
-   of three nodes without a majority are in (below); four are not shown. Then it goes to the maintainer in
+   of four simulated members without a majority are in (below). Then it goes to the maintainer in
    one round of questions.
-   Meanwhile Lugh's plugin at daa731b is built and mounted here over a stand-in, in all three browsers, in
-   the gate machine's next claim, as Ilmarinen's was (`build/ilmarinen/mount.mjs`); Lugh is told the result.
+   Meanwhile AthenaSIP's plugin (89761ba) is mounted here over its own stand-in, in all three browsers, on
+   the gate machine (`build/athenasip/run.sh`); AthenaSIP is told the result.
 2. Sign-on on the live console waits for Lugh's directory on a cluster, by the maintainer's ruling: no
    single live directory is started. Until then the live console is links only. Lugh is adding CORS on its
    token endpoint for a registered application's own origin, so nothing is made here for that.
@@ -31,12 +31,13 @@ What stands before it:
   coordinator, who says when it lands) until no acknowledged register write is dropped when a split heals,
   and that is gated. No date. Then the maintainer's yes to the tag; then Aonbharr's gate, merge and hand
   install.
-- Aonbharr's serving without a majority, by its report of 2026-12-24 (its local `feature/register-majority`,
-  408 of 410 tests, on simulated members): a member cut off goes on serving; a file whose bytes no reachable
-  member holds is 503; a member restarted alone loads its tenants and reads the records it holds; an upload
-  to a member long cut off is 503. The two reds are what waits for Dagda 0.9.0: such a member still commits
-  a path's record, and so a DELETE, by itself. So the console's files are put up with every member up, and
-  nothing is deleted through a member that is cut off.
+- Aonbharr's serving without a majority, by its reports of 2026-12-24 (its local `feature/register-majority`,
+  411 of 413 tests, four simulated members with four copies): a member cut off goes on serving every file; an
+  upload needs three of the four, and is 503 with two away. The two reds are what waits for Dagda 0.9.0: a
+  member long cut off still commits a path's record, and so a DELETE, by itself. So the console's files are
+  put up with every member up, and nothing is deleted through a member that is cut off. How many nodes hold
+  each file is `storage.data.replicas`, 3 by default: it is set to the number of nodes. One real member has
+  served the console's shape over loopback as wanted; not run yet are four real nodes, and HAProxy in front.
 - Aonbharr on four nodes, by the maintainer's answer in its session. It is taking the number back to the
   maintainer with its costs, so it may change; the plan does not depend on it. The proxies' change is apart
   from that yes and is asked for in the install plan.
@@ -54,7 +55,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 
 | Project | Its plugin (answers of 2026-12-23) |
 |---|---|
-| Lugh | Built on `develop` with the library at 0.1.5. The move to 0.1.7 has passed its web gate (its local `feature/plugin-ui`, daa731b, not pushed: it goes to `develop` with or after its dependency update) and is to be mounted here next. With its node's work on Dannan 0.16.0: `lugh:read` and `lugh:admin`, `step_up_required`, lists as `{items, next}`, `If-Match` on every change, `Overview` and the Dannan screens |
+| Lugh | Built on `develop` with the library at 0.1.5. The move to 0.1.7 has passed its web gate (its local `feature/plugin-ui`, daa731b, not pushed: it goes to `develop` with or after its dependency update) and is mounted here over its stand-in (Chromium, Firefox and WebKit, 2026-12-24): every section, a change in each kind of record, a passkey step-up, a recent sign-on and refused tokens work. With its node's work on Dannan 0.16.0: `lugh:read` and `lugh:admin`, `step_up_required`, lists as `{items, next}`, `If-Match` on every change, `Overview` and the Dannan screens |
 | Aonbharr | Built (`feature/listeners`, tenants and paths, 0.1.7), tested against its stand-in. Its API's `timed_out` and `internal` for a tenant change that may have been made are written and pass its tests, on its local branch. Its real manifest is tried here once the kit is in |
 | Louhi | The module builds on 0.1.7 (its `develop`, 65dc28f, `dashboard/`), and was mounted here in the built console over its own stand-in (headless Chromium, 2026-12-23): sign-on, every screen, a log and a stop work. Its server's manifest and CORS wait on Dannan 0.16.0's kit |
 | Lir | Designed, in its `TODO/2026-12-23-admin-plugin.md`; no code, three points with the maintainer |
@@ -62,7 +63,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 | Manannan | Not started; after its 0.6.0 matrix. Its API exists, without Lugh's tokens; 0.6.0 answers `no_majority`, and `timed_out` for a commit whose outcome is unknown; with the plugin work its own codes take the `manannan.` prefix |
 | Ilmarinen | Built on 0.1.7 (478f52e on its `feature/admin-plugin`, not pushed), and mounted here in the built console over its own stand-in (Chromium, Firefox and WebKit, 2026-12-24): every screen, a refused scope, a refused token and step-up work. Ships in its 0.1.2, by the maintainer; its server's manifest, module and API follow Dannan 0.16.0 |
 | Kvasir | Not started; will ask the maintainer about its place |
-| AthenaSIP | First step on its `develop` (483d384): the console build emits the module and manifest, and its server has CORS from configured origins. Not mounted here yet. Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
+| AthenaSIP | First step on its `develop` (483d384): the console build emits the module and manifest, and its server has CORS from configured origins. Its runnable stand-in is on its `develop` (89761ba); it is mounted here in the gate machine's next claim, in all three browsers (`build/athenasip/run.sh`). Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
 | Macha, Dagda, Ath | None, by the maintainer's rulings. Dannan has the kit only |
 
 Only projects that are public are listed here; the others are in the session's own notes.
@@ -280,6 +281,9 @@ configurable, and set so that no legitimate use meets them.
 - **A plugin takes the library from GitHub at its tag, locked by `npm ci`** (mine, 2026-12-23). Not a copy
   at a path on the build machines: linked by path it brings a second React, and the rest of the packages
   come from npm in any case.
+- **A sign-on counts as recent only when its trip asked Lugh for that `max_age`** (2026-12-24). Reason: a
+  trip that asked for none may come back on a session hours old, so judging by when it came back refused
+  the person a sign-on that would have satisfied the service. Asked twice for the same age, it still stops.
 - **A service that does not take Lugh's tokens stays a link** (as decided 2026-12-13): no plugin with a
   sign-in form of its own in the interim. Reason: one sign-on is what the console is for.
 

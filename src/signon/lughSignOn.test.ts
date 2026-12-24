@@ -138,13 +138,27 @@ describe("a service that refuses its token", () => {
 		expect(navigation.left).toHaveLength(2);
 	});
 
-	it("for a more recent sign-on gets a trip only when the last one is older than asked", async () => {
-		const { clock, navigation, signOn } = await signedOn();
+	// A trip that asked for no age may have come back on a session of Lugh's that is hours old.
+	it("for a more recent sign-on gets one trip for it, however lately the last one came back", async () => {
+		const { clock, comeBack, navigation, signOn } = await signedOn();
+		await signOn.renew(PLACE, undefined, 60);
+		expect(new URL(navigation.left.at(-1) ?? "").searchParams.get("max_age")).toBe("60");
+		expect(await comeBack()).toBeUndefined();
 		clock.advance(5_000);
 		await expect(signOn.renew(PLACE, undefined, 60)).rejects.toThrow("asks for a more recent sign-on");
-		expect(navigation.left).toHaveLength(1);
+		await expect(signOn.renew(PLACE)).rejects.toThrow("does not accept the sign-on just made");
+		expect(navigation.left).toHaveLength(2);
+		await signOn.renew(PLACE, undefined, 30);
+		expect(new URL(navigation.left.at(-1) ?? "").searchParams.get("max_age")).toBe("30");
+	});
+
+	it("for a more recent sign-on gets another trip once the one made for it is older than asked", async () => {
+		const { clock, comeBack, navigation, signOn } = await signedOn();
 		await signOn.renew(PLACE, undefined, 2);
-		expect(new URL(navigation.left.at(-1) ?? "").searchParams.get("max_age")).toBe("2");
+		expect(await comeBack()).toBeUndefined();
+		clock.advance(5_000);
+		await signOn.renew(PLACE, undefined, 2);
+		expect(navigation.left).toHaveLength(3);
 	});
 
 	it("refusing several at once still gets a sign-on that is accepted", async () => {

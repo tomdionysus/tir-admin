@@ -70,8 +70,7 @@ table's find box waits for a pause in typing before it asks the service; without
   comes back to the same address, so what was typed is lost: where a change can be refused for want of
   assurance, offer a button that makes the call rather than making it at once. Several requests refused at once may each
   call it. Called again straight after a sign-on, for nothing that one did not ask for, it makes no
-  second trip, nor when it asks for a sign-on more recent than one just made: the console says so in
-place of the plugin. After the plugin is unmounted it does
+  second trip: the console says so in place of the plugin. After the plugin is unmounted it does
   nothing.
 - Draw the service's own sections, but not who is signed on or a way to sign out: the console's bar
   has those. The library's `AdminShell` does so when `embedded`, and fills the height it is given.

@@ -108,8 +108,8 @@ its own session, so a reload costs one redirect and asks nothing.
 - When the sign-on ends, the plugin stays on the screen and the console offers to sign on again.
 - A service can ask for more assurance (`acr`) or a more recent sign-on (`max_age`), which go to Lugh
   unchanged. One that refuses a sign-on made in the last thirty seconds, and asks for nothing that one
-  did not ask for, is reported, not sent round again; nor is one that asks for a sign-on more recent
-  than one just made.
+  did not ask for, is reported, not sent round again. A sign-on counts as recent only when its trip asked
+  Lugh for that `max_age`: a trip that asked for none may have come back on a session hours old.
 
 ## Styles
 

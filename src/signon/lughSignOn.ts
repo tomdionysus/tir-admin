@@ -21,7 +21,7 @@ export type SignOnState = { phase: "out" } | { phase: "on"; name: string } | { p
 export class SignOnError extends Error {}
 
 // What is remembered across the trip to Lugh.
-export type Trip = { cluster: string; state: string; nonce: string; verifier: string; returnTo: string; acr?: string };
+export type Trip = { cluster: string; state: string; nonce: string; verifier: string; returnTo: string; acr?: string; maxAge?: number };
 
 export type SignOnSettings = {
 	cluster: string;
@@ -71,7 +71,7 @@ export class LughSignOn {
 	#refreshToken = "";
 	#idToken = "";
 	#granted: string[] = [];
-	#made: { at: number; acr: string | undefined } | undefined;
+	#made: { at: number; acr: string | undefined; maxAge: number | undefined } | undefined;
 	readonly #tokens = new Map<string, Held>();
 	#queue: Promise<unknown> = Promise.resolve();
 
@@ -96,7 +96,15 @@ export class LughSignOn {
 	async begin(returnTo: string, acr?: string, maxAge?: number): Promise<void> {
 		const { cluster, issuer, clientId, scopes } = this.#settings;
 		const random = (count: number) => base64url(this.#entropy.bytes(count));
-		const trip: Trip = { cluster, state: random(16), nonce: random(16), verifier: random(32), returnTo, ...(acr === undefined ? {} : { acr }) };
+		const trip: Trip = {
+			cluster,
+			state: random(16),
+			nonce: random(16),
+			verifier: random(32),
+			returnTo,
+			...(acr === undefined ? {} : { acr }),
+			...(maxAge === undefined ? {} : { maxAge }),
+		};
 		const query = new URLSearchParams({
 			response_type: "code",
 			client_id: clientId,
@@ -116,11 +124,12 @@ export class LughSignOn {
 
 	// As `begin`, for a service that refused its token. One that refuses a sign-on just made, and asks
 	// for no assurance but what that one asked for, would send the browser round for ever: that is an
-	// error, not another trip. Nor is one that asks for a sign-on more recent than one just made.
+	// error, not another trip. A sign-on is known to be recent only when its trip asked Lugh for that:
+	// one that did not may have come back on a session that is hours old.
 	async renew(returnTo: string, acr?: string, maxAge?: number): Promise<void> {
 		const made = this.#made;
 		const age = made ? this.#clock.now() - made.at : Infinity;
-		const recent = maxAge === undefined || age <= maxAge * 1000;
+		const recent = maxAge === undefined || (made?.maxAge !== undefined && made.maxAge <= maxAge && age <= maxAge * 1000);
 		if (this.#state.phase === "on" && made && (acr === undefined || acr === made.acr) && recent && age < FUTILE_MS) {
 			throw new SignOnError(
 				acr !== undefined
@@ -158,7 +167,7 @@ export class LughSignOn {
 		this.#refreshToken = got.refreshToken;
 		this.#idToken = got.idToken ?? "";
 		this.#granted = got.scopes ?? this.#settings.scopes;
-		this.#made = { at: this.#clock.now(), acr: trip.acr };
+		this.#made = { at: this.#clock.now(), acr: trip.acr, maxAge: trip.maxAge };
 		this.#tokens.clear();
 		const name = [claims.name, claims.preferred_username, claims.sub].find(each => typeof each === "string" && each !== "");
 		this.#become({ phase: "on", name: String(name ?? "") });
