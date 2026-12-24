@@ -8,11 +8,10 @@ The console is built on the library, `tir-admin-ui` 0.1.7, and is on `develop`, 
 The maintainer's orders of 2026-12-23: the console goes onto the live cluster with all the correct
 services, and every service's admin plugin has a higher priority. In progress, in order:
 
-1. The install plan for the live console (`build/live/install-plan.md`, ignored): draft 5. The three trials
-   on the gate machine are done (see COMPLETED). They changed its shape: a node whose Aonbharr is down passes
-   the request to another node's HAProxy, so the coordinator reads that part again. Aonbharr's tests
-   of four simulated members without a majority are in (below). Then it goes to the maintainer in
-   one round of questions.
+1. The install plan for the live console (`build/live/install-plan.md`, ignored): draft 6, read by the
+   coordinator, its five points on the pass-on between nodes answered and a silent node tried
+   (`build/deadaddr/silent.sh`). It is with the maintainer, as one round of questions. Nothing is done on a
+   node before the answers and Dagda 0.9.0's tag.
 2. Sign-on on the live console waits for Lugh's directory on a cluster, by the maintainer's ruling: no
    single live directory is started. Until then the live console is links only. Lugh's CORS for
    the page of a registered `spa` application is on its `develop` (631b9e8), not in a release: it covers the

@@ -1,5 +1,14 @@
 # Tir Admin: completed work
 
+## 2026-12-24: the pass-on between nodes, with a silent node
+
+- HAProxy 3.0.11, three nodes on loopback in a network namespace, packets dropped. With one node silent a
+  visitor passed on waits about 2 s until the checks see it (up to 14 s after it went), and is answered; with
+  every other node silent, 503.
+- Found and cured: a visitor already connected got a 504, from a connection still held to the silent node
+  (`option http-server-close`). A check sent without the mark counted a node as up whose own server was down.
+- Not covered: real machines, the front-end that routes by name, a browser.
+
 ## 2026-12-24: Aonbharr's plugin over a real member
 
 - The first plugin run here over a real service: the built console, Aonbharr's daemon (9834102), one member on
