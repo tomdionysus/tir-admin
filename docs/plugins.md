@@ -80,7 +80,9 @@ place of the plugin. After the plugin is unmounted it does
 
 Import `tir-admin-ui/styles/all.css`, and the service's own stylesheet after it, as text (`?inline`)
 and adopt them in `root`. A rule for `:root` or `body` finds
-nothing in a shadow root: write `:root, :host`. The console's page declares Roboto. A plugin may use any
+nothing in a shadow root: write `:root, :host`. A `rem` is measured from the page's `html`
+element, whose size the console leaves at the browser's own (16px by default): a service whose standalone
+page sets another size there converts its `rem` sizes in the plugin, or they are drawn out of scale. The console's page declares Roboto. A plugin may use any
 other font: an `@font-face` in a shadow root is ignored, so add it to the page with `new FontFace(...)`
 and `document.fonts.add`, from its service's origin or one it reaches, and remove it on unmount.
 
