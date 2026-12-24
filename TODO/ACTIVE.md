@@ -12,7 +12,10 @@ services, and every service's admin plugin has a higher priority. In progress, i
    once its open items are filled. Mine are trials on the gate machine under a claim: `build/deadaddr/run.sh`
    (how long a browser waits on a silent address), `build/deadaddr/reject.sh` (whether it moves on when the
    proxy rejects by name because its Aonbharr is down), `build/hybrid/run.sh` (a hybrid-only HAProxy bind).
-   Aonbharr's is a test of nodes without a majority. All of it is in ignored `build/`.
+   The scripts are on the gate machine, which has no HAProxy: unpack the package (3.0.11, the live version)
+   in a private directory there (`apt-get download`, `dpkg-deb -x`) and put it on the PATH; install nothing.
+   Aonbharr's is a test of nodes without a majority. All of it is in ignored `build/`. In the same claim,
+   Ilmarinen's plugin is mounted (`build/ilmarinen/mount.mjs`, all three browsers), and it is told the result.
 2. Sign-on on the live console waits for Lugh's directory on a cluster, by the maintainer's ruling: no
    single live directory is started. Until then the live console is links only. Lugh is adding CORS on its
    token endpoint for a registered application's own origin, so nothing is made here for that.
