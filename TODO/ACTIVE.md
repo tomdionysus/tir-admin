@@ -2,83 +2,62 @@
 
 ## Resume here
 
-Working again on the maintainer's word (2026-12-13). The console is built on the library, `tir-admin-ui`
-(taken at 0.1.7), and is on `develop`, pushed to `origin` (GitHub, public) and `forge` (its backup, the
-same commits); every branch and tag goes to both, always.
+The console is built on the library, `tir-admin-ui` 0.1.7, and is on `develop`, pushed to
+`origin` (GitHub, public) and `forge` (its backup); every branch and tag goes to both, always.
 
-Resumed 2026-12-23. In progress:
+The maintainer's orders of 2026-12-23: the console goes onto the live cluster with all the correct
+services, and every service's admin plugin has a higher priority. In progress, in order:
 
-1. When the library's session is running again (not listed on 2026-12-23): tell it react-router 8 is
-   out (its `^7` peer range holds the console on 7), and of Firefox 162's console warning. Lugh must
-   stay on 7 for now: 8 needs Node 22.22, and its Debian trixie packages build with 20.19. So support
-   for 8 should widen the range, not drop 7.
+1. The install plan for the live console: draft 4 has the coordinator's mends, and goes to the maintainer
+   once its open items are filled. Mine are trials on the gate machine under a claim: `build/deadaddr/run.sh`
+   (how long a browser waits on a silent address), `build/deadaddr/reject.sh` (whether it moves on when the
+   proxy rejects by name because its Aonbharr is down), `build/hybrid/run.sh` (a hybrid-only HAProxy bind).
+   Aonbharr's is a test of nodes without a majority. All of it is in ignored `build/`.
+2. Sign-on on the live console waits for Lugh's directory on a cluster, by the maintainer's ruling: no
+   single live directory is started. Until then the live console is links only. Lugh is adding CORS on its
+   token endpoint for a registered application's own origin, so nothing is made here for that.
+3. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
+   drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
+   Mimir asks for a live rate tile, and Lir for `Shown`, `Heading` and `Copyable` of `screens/Reading`
+   to be exported. Its badge breaks "NOT READY" over two lines in a narrow column.
 
-The gate machine is now one set up on 2026-12-23 (in the session's own notes); the earlier one left the
-pool. Otherwise waiting on Aonbharr (after Dagda's release, then Dannan 0.16.0's kit) and on Lugh, whose
-session is running again; see "Waiting on others".
+**The live console, as decided** (see Decisions): links first, plugins as they come; four nodes; a host
+name of its own, apart from Lugh's. Served by Aonbharr alone, over plain HTTP on loopback behind HAProxy.
+What stands before it:
 
-In hand, the maintainer's order: the console on a live cluster, with the admin UI of every service there
-as a plugin, a Lugh to sign on with and example users of differing roles. Where it stands (2026-12-14):
+- Dagda 0.9.0 (majority registers on Dannan 0.15.0): held by the maintainer (2026-12-24, relayed by the
+  coordinator, who says when it lands) until no acknowledged register write is dropped when a split heals,
+  and that is gated. No date. Then the maintainer's yes to the tag; then Aonbharr's gate, merge and hand
+  install.
+- Aonbharr on four nodes, by the maintainer's answer in its session. It is taking the number back to the
+  maintainer with its costs, so it may change; the plan does not depend on it. The proxies' change is apart
+  from that yes and is asked for in the install plan.
+- The host's frontend is hybrid-only from its first day (`X25519MLKEM768`, TLS 1.3), on a
+  bind of its own; HAProxy there runs on OpenSSL 3.5, as Ilmarinen read. After the reload, a hybrid client
+  must negotiate it and an X25519-only one be refused. An armed revert and `haproxy -c` before any reload;
+  the forge is checked afterwards.
+- Headers (the content policy, `nosniff`, `no-referrer`) are set by an operator on the node, so for a new
+  service the policy goes first and `config.json` after. Upload order: assets, `config.json`, `index.html`.
 
-- The maintainer asked for it the same day, then chose to wait for Aonbharr to serve it. Aonbharr has no
-  listener or package yet: its listeners wait on a Dagda release on Dannan 0.15.0, and its admin API on
-  Dannan 0.16.0's kit (details below). Aonbharr tells us when both exist. The maintainer allowed
-  it a plain-HTTP listener on loopback behind the node's HAProxy, which holds 443 with an ECDSA certificate.
-  Nothing else serves the console there: not a Node server, and not HAProxy itself, whose `return file`
-  answers only within one buffer (16 kB by default).
-- Lugh 0.8.1 goes onto the node as one temporary directory, installed by Lugh's session on the
-  maintainer's yes there; everyone enrols again on the later cluster.
-- Sign-on is through Lugh, with no other gate. One host name serves the console and Lugh: Lugh's paths go
-  to Lugh, the rest to the console, so Lugh 0.8.1 needs no CORS. Its API takes Lugh's tokens already.
-- Lugh's plugin is built from Lugh's `develop` (5ed38f8; the maintainer's choice), in ignored
-  `build/lugh-plugin/`: one module, 598 kB (142 kB gzipped), with its manifest.
-- With Aonbharr serving: the host name is put to the maintainer, Manannan's session makes the record, and
-  this session adds a host route and backends to that node's HAProxy on the maintainer's yes, with an
-  armed revert and `haproxy -c` before a reload, and checks the forge still answers afterwards. The
-  frontend is hybrid-only from its first day (`X25519MLKEM768` alone, TLS 1.3, `admin-api.md`'s TLS rule):
-  the node is reported to run HAProxy 3.0.11 on OpenSSL 3.5, so first, read-only, check that the binary
-  links OpenSSL 3.5's `libssl.so.3`, and after the reload that a hybrid-capable client negotiates
-  `X25519MLKEM768`; both go in the record. Other frontends' curves are not this session's.
-- Aonbharr's plugin builds (its `dashboard/`, branch `feature/single-page-app`, on the library at 0.1.6).
-  Tried here 2026-12-13 from a copy in ignored `build/aonbharr-dashboard/` (script `build/try-aonbharr.ts`):
-  it mounts in the built console under the real content policy, and asks `node`, `cluster` and
-  `whoami` (then with a pasted token; the script now mounts it with no sign-on, and a real token will
-  come from the stand-in Lugh). Aonbharr was told to alias react-router to its production
-  build (react-router 7.18's exports name only the development one) and to take the library's
-  `Overview` once tagged. Next: its real manifest once its listeners are packaged.
-- The example users: Lugh's rule that nobody reaches past what they hold means a directory manager cannot
-  join the administrators' group, so all four may go live.
+**What blocks every plugin on a live node:** Dannan 0.16.0's tag (its admin kit is on its `develop`, with
+the rule that `<service>:admin` passes every route of its service since 57a7fb25),
+Lugh's verifier for the kit (to come in Lugh's release on 0.16.0, built ahead in a private prefix), and
+each service's own work, below. A plugin is written now against its own stand-in.
 
-Ready here, in ignored `build/live/` with placeholder names: `config.json`, the application to register in
-Lugh, and the example users and groups. Aonbharr's design covers what the build needs of a server
-(the README's "Deploying it"); the maintainer approved it and it is not built yet. For our upload to it:
+| Project | Its plugin (answers of 2026-12-23) |
+|---|---|
+| Lugh | Built on `develop` with the library at 0.1.5. The move to 0.1.7 is written (its local `feature/plugin-ui`, daa731b), not yet built or run; it says when its gate has, and then it is tried here. With its node's work on Dannan 0.16.0: `lugh:read` and `lugh:admin`, `step_up_required`, lists as `{items, next}`, `If-Match` on every change, `Overview` and the Dannan screens |
+| Aonbharr | Built (`feature/listeners`, tenants and paths, 0.1.7), tested against its stand-in. Its API answers `unavailable` for a tenant change that may still be made; it corrects that to `timed_out` before its kit's API comes here. Its real manifest is tried here once the kit is in |
+| Louhi | The module builds on 0.1.7 (its `develop`, 65dc28f, `dashboard/`), and was mounted here in the built console over its own stand-in (headless Chromium, 2026-12-23): sign-on, every screen, a log and a stop work. Its server's manifest and CORS wait on Dannan 0.16.0's kit |
+| Lir | Designed, in its `TODO/2026-12-23-admin-plugin.md`; no code, three points with the maintainer |
+| Mimir | Design note, draft 2, `build/designs/admin-api.md` in its tree, reviewed here; free to start |
+| Manannan | Not started; after its 0.6.0 matrix. Its API exists, without Lugh's tokens; 0.6.0 answers `no_majority`, and `timed_out` for a commit whose outcome is unknown; with the plugin work its own codes take the `manannan.` prefix |
+| Ilmarinen | Built on 0.1.7 (478f52e on its `feature/admin-plugin`, not pushed), tested against its stand-in; to be mounted here in the gate machine's next claim (`build/ilmarinen/mount.mjs`). Ships in its 0.1.2, by the maintainer; its server's manifest, module and API follow Dannan 0.16.0 |
+| Kvasir | Not started; will ask the maintainer about its place |
+| AthenaSIP | Started on a branch, against a stand-in. Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
+| Macha, Dagda, Ath | None, by the maintainer's rulings. Dannan has the kit only |
 
-- each file goes with its own `Content-Type` and `Cache-Control`: `max-age=31536000, immutable` for
-  `assets/`, without `public`, which it refuses; `no-cache` for `index.html` and `config.json`;
-- the content policy is not part of the upload: an operator sets it by a command as root on one node, so
-  for a new service that is done first, then `config.json`;
-- no 304 at first, and no switch of a whole set, so the README's order of upload matters.
-
-Aonbharr writes when it can serve; nothing else waits on this session. The cluster's details are in the
-session's own notes.
-
-**The common shape of every admin API and plugin** (the coordinator's plan, in its own tree): steps (a) `admin-api.md`, (b) sign-in kinds
-and (c) the Dannan routes and the shared screens' contract (`components.md`) are done and accepted (see
-COMPLETED). Waiting on others:
-
-- The shared screens are on `develop` (a993bcc), on the library's 0.1.7 with the keyed `Confirm`; the
-  branch `feature/shared-screens` is merged and removed from both remotes (the maintainer's yes).
-- Aonbharr (its answer, 2026-12-14; no date): its listeners (`feature/listeners`) merge and package only
-  after Dagda releases on Dannan 0.15.0 (its plan pins Dagda 0.9.0; the maintainer's ruling); its
-  manifest, CORS, `whoami`, `cluster` and `node` are Dannan 0.16.0's admin kit, parked on Dannan's
-  `feature/admin-kit` behind register forwarding, and until then its admin API answers 401. It moves
-  its dashboard to the library's 0.1.7 next, and tells us at each step. Then its real manifest is
-  tried here as its copy was.
-- Lugh (its answer, 2026-12-23; no date): its plugin on the shared shape and the library's 0.1.7 is in
-  its plan, after its dependency update and a short sign-on contract document, as one dashboard change
-  with the move to route objects. It cannot be mounted from a live node before Dannan 0.16.0 (manifest,
-  CORS, bearer tokens); once it builds, it is tried here against the stand-ins. Lugh 0.8.1 on the live
-  node waits on the maintainer.
+Only projects that are public are listed here; the others are in the session's own notes.
 
 ## 0.1.0, the version in work: all that is planned
 
@@ -96,29 +75,6 @@ own, and the services' plugins are theirs, which the console takes whenever they
    branch as it is; before the tag it is checked whole against the release, run through its checker,
    and given `version` and `checked_against`. Its `status`, "no release" and "no real service" lines
    are the ones that will be out of date.
-
-The maintainer (2026-12-11): every project with a suitable admin UI adds the plugin split and
-refactoring to its plan. Planning only: Lugh's plugin still comes first, and nobody starts ahead of
-their current release. The coordinator collects the answers:
-
-| Project | Its plan |
-|---|---|
-| Lugh | In. Route table, two entries and the library done; every screen still to be tested in both forms. Serving the plugin, CORS and bearer tokens wait for Dannan 0.16.0 |
-| Ilmarinen | In. After its 0.1.1 is deployed; the administrator's screens only, the forge's pages stay standalone |
-| Lir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
-| Louhi | In. Its dashboard is designed, not begun, and will be built on the library. Waits for Dannan 0.16.0 |
-| Manannan | In, in its plan on Dannan 0.16.0 (the maintainer, 2026-12-13); its current release keeps the admin password. One origin per cluster, through each node's HAProxy with an ECDSA certificate, Lugh tokens and a scope on every route, RFC 9470 step-up on a roll commit and DNSSEC changes. Scopes proposed: `manannan:read`, `manannan:records.write`, `manannan:zones.write`, `manannan:keys.write`, `manannan:keys.commit`, `manannan:dnssec.write` |
-| Kvasir | In. Its dashboard is planned, not started, and will be a plugin from the start. Waits for Dannan 0.16.0 |
-| Aonbharr | In, building it now against stand-ins, read and write (the maintainer, 2026-12-13). Scopes: `aonbharr:read`, `aonbharr:admin`. Its real API waits for its listeners (Dannan 0.15.0), Lugh token checks, CORS (Dannan 0.16.0) and a tenant API |
-| Mimir | In, in its plan (the maintainer's ruling, 2026-12-13): an HTTPS JSON admin API on Dannan's HTTP server with CORS, Lugh tokens on every route, RFC 9470 step-up. Scopes proposed: `mimir:read`, `mimir:admin` |
-| Macha | Does not apply: its server has no admin UI and plans none. Its client repositories were not checked |
-| AthenaSIP | Not answered: its session is running since 2026-12-22, and the coordinator is asked to put it the question |
-
-Only projects that are public are listed here; the others are in the session's own notes.
-
-Lugh says (2026-12-10) that a narrowed refresh keeps the sign-on's `acr` and that `acr_values` makes a
-signed-in person step up. The console is not registered with Lugh's audience until
-Lugh says that its release on Dannan 0.15.0 is out.
 
 Code is looked up with `basemind -q code grep <pattern>` and read with Read; a hook blocks grep, sed
 and the like on code.
@@ -271,6 +227,53 @@ configurable, and set so that no legitimate use meets them.
   2093538, gone in 163). Tied to the build, the exception lapses by itself, and nothing else is let through.
 
 - **The Node floor is 24.15** (mine, 2026-12-23). Reason: jsdom 31's engine range.
+
+- **The content policy lets a plugin use sockets, sound, video, frames, workers and `blob:`** (mine,
+  2026-12-23, under the capability principle). Media and frames come from the service's origin and its
+  `reaches`, whose `https` form covers `wss` too; workers from the service's origin or a `blob:`. Reason:
+  its standalone page may do all of these. Code still runs from no origin but the services' own. Not
+  settled: WebAssembly (`'wasm-unsafe-eval'`) stays refused, and no service has it; by the principle it
+  is to be allowed, or put to the maintainer, as the next change to the policy.
+- **The console speaks of clusters and services, not machines** (the maintainer, 2026-12-23: "tir admins
+  a cluster"). So its cards name a service and not its host and port (mine, from that).
+- **The console prescribes no `Permissions-Policy`** (mine, 2026-12-23). Reason: it would take the
+  microphone, camera or speaker choice from a plugin whose standalone page has them.
+- **The live console starts as links, on four nodes, at a host name of its own** (the maintainer,
+  2026-12-23, first three and then four in Aonbharr's session). Reason: every service there has only its own
+  page or none so far. Services with no admin page are listed and marked so. Aonbharr takes the number back
+  to the maintainer; what a node without a majority serves waits for Aonbharr's test.
+- **`<service>:admin` includes every other scope of its service** (mine, 2026-12-23; `admin-api.md`).
+  Reason: the stand-ins and the library's sections already work so, and a service may add a scope without
+  its administrators losing a screen. `<service>:<area>.read` is for a reading kept apart, as Lugh's are.
+- **`internal` (500) is in the error table** (mine, 2026-12-23). Reason: a service does fail, and Dannan's
+  kit answers it; without it the table forbade the honest answer.
+- **A token configured on a node is refused where step-up is asked, and which routes ask is a setting**
+  (mine, 2026-12-23, on Mimir's question and the coordinator's advice). Reason: it carries no sign-on; and
+  a cluster with no Lugh must still be administered whole.
+- **Password sign-on is `POST` and `DELETE /session`, named by an optional `password` in the manifest, at the
+  level `urn:dannan:acr:password`** (mine, 2026-12-23, for Dannan's kit; `admin-api.md`). Reason: a route
+  under `/api/v1/` always needs a scope; the manifest is what a page can read before signing on, and an
+  optional field leaves contract 1 as it is. It answers allowed origins too, since a plugin may sign on to
+  a system outside its cluster's Lugh, as its standalone page does.
+- **A change that lacks a majority has its own answers** (mine, with Aonbharr and Manannan; agreed by the
+  coordinator as coordinator, 2026-12-24, not a ruling of the maintainer's; `admin-api.md`). `409 no_majority`
+  is refused and not made; `503 short_of_majority` is kept by fewer members than it needs; `timed_out` also
+  covers a service that does not know; an error may carry `evidence`, which no client acts on. Reason:
+  `unavailable` says "not made", which is false of a kept change. Not `unsettled`: that is Dagda's word for a
+  key holding two kept values.
+- **Dagda's readings are served by each service that hosts it, under its own `<service>:read`, and drawn by
+  the library; there is no Dagda plugin** (the coordinator, 2026-12-24; the maintainer's ruling of 2026-12-13
+  stands). The common shape is written here when Dagda has its field names.
+- **No token address apart from the issuer** (the maintainer ordered CORS of Lugh, 2026-12-23). Reason: with
+  Lugh allowing a registered application's origin, neither a proxy rule nor a setting here is needed. The
+  setting had been written and was taken out before it was committed.
+- **No admin page is written `"standalone": null`, not left out** (mine, 2026-12-23). Reason: the registry is
+  read strictly, and a forgotten address must stay an error.
+- **A plugin takes the library from GitHub at its tag, locked by `npm ci`** (mine, 2026-12-23). Not a copy
+  at a path on the build machines: linked by path it brings a second React, and the rest of the packages
+  come from npm in any case.
+- **A service that does not take Lugh's tokens stays a link** (as decided 2026-12-13): no plugin with a
+  sign-in form of its own in the interim. Reason: one sign-on is what the console is for.
 
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 

@@ -1,5 +1,18 @@
 # Tir Admin: completed work
 
+## 2026-12-24: what a plugin may use, one bar height, services with no admin page
+
+- The content policy lets a plugin use sockets, sound, video, frames, workers and `blob:` from its
+  service's origins; code still runs from the service alone.
+- From the maintainer's look at the local stack: the bar is one height on every screen, the example is
+  a cluster and not a machine, and the cards carry no addresses.
+- A service with no admin page yet is `"standalone": null`, listed and marked so.
+- The contract, `admin-api.md`: `<service>:admin` includes the narrower scopes, `<service>:<area>.read`,
+  `internal`, a node's token at a step-up route, signing on with a password at `/session` (and the
+  manifest's optional `password`), and the answers for a change that lacks a majority.
+- The new cases red once on the old source (6 unit, `App.test.tsx` whole, since its registry was refused,
+  and 2 e2e), then the gate once: 89 unit; e2e Chromium 45, Firefox 45, WebKit 45.
+
 ## 2026-12-23: own dependencies to latest (the maintainer's order)
 
 - @types/react 19.3.4, @vitejs/plugin-react 6.4.0, playwright 1.66.1, react-router 7.18.8 (8 waits on
