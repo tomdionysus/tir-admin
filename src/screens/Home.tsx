@@ -28,14 +28,18 @@ export function Home({ navigation, clusters, version }: Props) {
 					<ul>
 						{cluster.services.map(service => (
 							<li key={service.id}>
-								{isLinked(service) ? (
+								{isLinked(service) && service.standalone === null ? (
+									<div>
+										<strong>{service.title}</strong> <span>No admin page yet</span>
+									</div>
+								) : isLinked(service) ? (
 									// Not yet on Lugh: its own admin page, which signs people on in its own way.
-									<a href={service.standalone}>
-										<strong>{service.title}</strong> <span>{new URL(service.standalone).host}</span>
+									<a href={service.standalone ?? undefined}>
+										<strong>{service.title}</strong> <span>On its own page</span>
 									</a>
 								) : (
 									<Link navigation={navigation} to={servicePath(cluster, service)}>
-										<strong>{service.title}</strong> <span>{new URL(service.origin).host}</span>
+										<strong>{service.title}</strong>
 									</Link>
 								)}
 							</li>

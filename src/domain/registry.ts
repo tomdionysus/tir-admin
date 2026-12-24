@@ -24,8 +24,9 @@ export type PluginService = {
 };
 
 // A service not yet on Lugh: shown as a link to its own admin page, which signs people on in its own
-// way. Nobody gives the console a token by pasting it, so the console loads nothing of it.
-export type LinkedService = { id: string; title: string; standalone: string };
+// way. Nobody gives the console a token by pasting it, so the console loads nothing of it. With a null
+// address it has no admin page yet: it is named, and there is nothing to open.
+export type LinkedService = { id: string; title: string; standalone: string | null };
 
 export type Service = PluginService | LinkedService;
 
@@ -101,7 +102,7 @@ function distinct(ids: string[], where: string) {
 function parseService(value: unknown, where: string): Service {
 	if (typeof value === "object" && value !== null && "standalone" in value) {
 		const from = fields(value, where, ["id", "title", "standalone"]);
-		const standalone = address(from.standalone, `${where}.standalone`).href;
+		const standalone = from.standalone === null ? null : address(from.standalone, `${where}.standalone`).href;
 		return { id: identifier(from.id, `${where}.id`), title: text(from.title, `${where}.title`), standalone };
 	}
 	const from = fields(value, where, ["id", "title", "origin", "scopes", "reaches"]);

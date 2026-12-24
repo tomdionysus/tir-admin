@@ -33,7 +33,8 @@ Firefox or WebKit too, once installed the same way: `E2E_BROWSER=firefox npm run
 - serve a `config.json` beside it that lists the clusters and services ([docs/architecture.md](docs/architecture.md#the-registry));
 - send the `Content-Security-Policy` that `npm run --silent content-policy -- config.json` prints,
   made again whenever `config.json` changes, with `X-Content-Type-Options: nosniff` and
-  `Referrer-Policy: no-referrer`;
+  `Referrer-Policy: no-referrer`. If it sends a `Permissions-Policy` too, that must allow the console
+  whatever its plugins use, a microphone say;
 - send `Cache-Control: no-cache` with `index.html` and `config.json`. Files under `assets/` have names
   that change with their content, and may be kept for ever;
 - when putting up a new release, put `assets/` up before `index.html`, and keep the old ones a while for

@@ -60,7 +60,11 @@ strong {
 	height: 100%;
 }
 
+/* As tall with nothing in it but the name as with the services and the account, so that it does not
+ * change size from one screen to the next: the button's 34px, the padding and the border. */
 .console-bar {
+	box-sizing: border-box;
+	min-height: 51px;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -87,7 +91,7 @@ strong {
 	color: var(--text-muted);
 }
 
-.console-bar nav a:hover,
+.console-bar nav a[href]:hover,
 .console-bar nav a[aria-current] {
 	background: var(--surface-raised);
 	color: var(--text);
@@ -137,7 +141,8 @@ strong {
 	gap: var(--gap);
 }
 
-.cluster li a {
+.cluster li a,
+.cluster li div {
 	display: grid;
 	gap: 4px;
 	padding: var(--gap);

@@ -29,7 +29,10 @@ const registry = parseRegistry({
 		{
 			id: "east",
 			title: "East",
-			services: [{ id: "lir", title: "Lir", standalone: "https://lir-east.test/admin" }],
+			services: [
+				{ id: "lir", title: "Lir", standalone: "https://lir-east.test/admin" },
+				{ id: "forge", title: "Forge", standalone: null },
+			],
 		},
 	],
 });
@@ -70,9 +73,22 @@ describe("the console", () => {
 	it("lists every cluster's services and talks to none of them", () => {
 		const { manifests, navigation, show } = consoleAt("/");
 		show();
-		expect(screen.getByRole("link", { name: "Lir lir.test" }).getAttribute("href")).toBe("/c/west/lir");
+		expect(screen.getByRole("link", { name: "Lir" }).getAttribute("href")).toBe("/c/west/lir");
 		expect(manifests.asked).toEqual([]);
 		expect(navigation.left).toEqual([]);
+	});
+
+	it("names a service with no admin page yet, and gives nothing to open", () => {
+		const { manifests, navigation, show } = consoleAt("/");
+		show();
+		expect(screen.getByText("No admin page yet").parentElement?.textContent).toBe("Forge No admin page yet");
+		expect(screen.queryByRole("link", { name: /Forge/ })).toBeNull();
+
+		act(() => navigation.go("/c/east"));
+		expect(screen.queryByRole("link", { name: /Forge/ })).toBeNull();
+		act(() => navigation.go("/c/east/forge"));
+		expect(screen.getByRole("alert").textContent).toContain("Forge has no admin page yet");
+		expect(manifests.asked).toEqual([]);
 	});
 
 	it("says so when an address names nothing", () => {

@@ -319,7 +319,7 @@ export async function startStack(port: number, asks = (id: string) => [`${id}:ad
 		clusters: [
 			{
 				id: "local",
-				title: "This machine",
+				title: "Example cluster",
 				signIn: { kind: "lugh", issuer: signOn.origin, clientId: "tir-admin" },
 				services: [first, second].map(({ origin }, index) => {
 					const { id, title } = FIXTURES[index] as Fixture;

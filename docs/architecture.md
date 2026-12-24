@@ -50,8 +50,9 @@ source: Node strips no types under `node_modules`.
 `config.json`, read once at each load. An unknown field or a malformed value stops the console with
 the place named. It is also the list of origins trusted to run code in the page.
 
-A service's `reaches` lists further origins its plugin speaks to and draws images and fonts from:
-another API of its own on another domain, or a system that is not Tir's. There may be any number.
+A service's `reaches` lists further origins its plugin speaks to, draws images and fonts from, plays
+and frames: another API of its own on another domain, or a system that is not Tir's. There may be any
+number. An origin is written `https://host:port`, which allows its WebSockets (`wss://host:port`) too.
 They run no code in the page: a plugin is built whole and loaded from its service's `origin`.
 
 ```json
@@ -64,7 +65,8 @@ They run no code in the page: a plugin is built whole and loaded from its servic
 			"services": [
 				{ "id": "lir", "title": "Lir", "origin": "https://lir.example.com", "scopes": ["lir:admin"] },
 				{ "id": "router", "title": "Router", "origin": "https://router.example.com", "reaches": ["https://tenants.example.net"] },
-				{ "id": "dns", "title": "DNS", "standalone": "https://dns.example.com/admin" }
+				{ "id": "dns", "title": "DNS", "standalone": "https://dns.example.com/admin" },
+				{ "id": "forge", "title": "Forge", "standalone": null }
 			]
 		}
 	]
@@ -82,6 +84,9 @@ A service not yet on Lugh is written with `standalone`, the address of its own a
 `origin`, `scopes` or `reaches`. The console lists it, and its name in the bar, as a link to that page,
 which signs people on in its own way. The console loads nothing of it, and the content policy does not
 name it. When the service takes Lugh's tokens, its entry gains an `origin` and its plugin is loaded.
+
+A service with no admin page yet is written with `"standalone": null`. The console names it and says so,
+with nothing to open. Leaving the field out is an error, so that a forgotten address is not taken for this.
 
 ## Addresses
 

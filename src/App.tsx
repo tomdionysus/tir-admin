@@ -57,10 +57,11 @@ function Screen({ registry, navigation, loader, signOns, log, version, arrival, 
 			return <Home navigation={navigation} clusters={[place.cluster]} version={version} />;
 		case "service": {
 			const { cluster, service } = place;
+			if (isLinked(service) && service.standalone === null) return <Notice title={service.title} message={`${service.title} has no admin page yet.`} />;
 			if (isLinked(service))
 				return (
 					<Notice title={service.title} message={`${service.title} is administered on its own page until it signs people on through Lugh.`}>
-						<a href={service.standalone}>Open {service.title}'s admin page</a>
+						<a href={service.standalone ?? undefined}>Open {service.title}'s admin page</a>
 					</Notice>
 				);
 			// Keyed, so that nothing of one service's screen is carried into the next.

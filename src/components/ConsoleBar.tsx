@@ -30,7 +30,8 @@ export function ConsoleBar({ navigation, cluster, service, signOn }: Props) {
 					</Link>
 					{cluster.services.map(each =>
 						isLinked(each) ? (
-							<a key={each.id} href={each.standalone}>
+							// Without an address it has no admin page yet: a name, and no link.
+							<a key={each.id} href={each.standalone ?? undefined}>
 								{each.title}
 							</a>
 						) : (

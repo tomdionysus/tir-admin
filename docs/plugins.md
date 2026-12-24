@@ -58,9 +58,12 @@ table's find box waits for a pause in typing before it asks the service; without
   token each time. The console keeps it while it is good.
 - A plugin may speak to any further origin its service lists in the registry's `reaches`, as its
   standalone page would. Send the console's token only to an API that takes the cluster's Lugh tokens;
-  sign on to any other system as the standalone page does, the plugin holding that credential itself.
+  sign on to such a further system as the standalone page does, the plugin holding that credential itself.
+  That is not for the service's own API: one that does not take Lugh's tokens yet is a link in the registry.
   An origin not listed is refused by the console's content policy, so a service tells the operator
-  every origin its screens need.
+  every origin its screens need. WebSockets, sound, video, images and frames work with the service's own
+  origin and those listed, and from a `blob:` the plugin makes. A worker is started from a `blob:`,
+  since a browser starts none from another origin's address.
 - On a 401, call `host.reauthenticate()`. Where the 401 asks for more assurance, or a more recent
   sign-on, call it with the challenge's `acr_values` and `max_age` as they stand, which the library's
   client reads and hands to `onUnauthorised`: the console passes them to Lugh unchanged. The page leaves and
@@ -101,7 +104,9 @@ The service serves `/.well-known/tir-admin.json`:
 ```
 
 `entry` is on the same origin. A contract the console does not follow is refused, and the message
-says which side needs the upgrade.
+says which side needs the upgrade. A service whose standalone page signs people on with a password adds
+`"password": "/session"` ([admin-api.md](admin-api.md)); the console passes over it, as it does any field
+it does not know.
 
 The manifest, the module and the API answer the console's origin, and the API is shaped as every
 service's is: its paths, errors, scopes, versioned changes, pages and CORS are in

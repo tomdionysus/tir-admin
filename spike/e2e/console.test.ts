@@ -68,6 +68,46 @@ it("draws its front page from its own files alone", async () => {
 	expect(complaints).toEqual([]);
 });
 
+it("lets a plugin use sockets, sound, frames, workers and blobs, and still refuses an origin not listed", async () => {
+	await page.goto(stack.console);
+	await page.getByRole("link", { name: "Lir" }).waitFor();
+	// Only what the policy refuses is counted: nothing here answers a socket, nor need the browser play.
+	const refused = await page.evaluate(async () => {
+		const found: string[] = [];
+		document.addEventListener("securitypolicyviolation", event => found.push(event.effectiveDirective));
+		const { clusters } = await (await fetch("/config.json")).json();
+		const socket = clusters[0].services[0].origin.replace(/^http/, "ws");
+		const blob = (text: string, type: string) => URL.createObjectURL(new Blob([text], { type }));
+		const settled = (target: EventTarget, ...names: string[]) =>
+			Promise.race([...names.map(name => new Promise(done => target.addEventListener(name, done))), new Promise(done => setTimeout(done, 1_000))]);
+		const attempt = async (start: () => Promise<unknown>) => {
+			const before = found.length;
+			await start().catch(() => undefined);
+			// The refusal is announced in a task of its own.
+			await new Promise(done => setTimeout(done, 100));
+			return found.slice(before);
+		};
+		const drawn = (name: "img" | "audio" | "iframe", src: string) => async () => {
+			const element = document.createElement(name);
+			const done = settled(element, "load", "loadedmetadata", "error");
+			element.src = src;
+			document.body.append(element);
+			await done;
+			element.remove();
+		};
+		return {
+			socket: await attempt(() => settled(new WebSocket(socket), "open", "error", "close")),
+			request: await attempt(() => fetch(blob("x", "text/plain"))),
+			image: await attempt(drawn("img", blob("<svg xmlns='http://www.w3.org/2000/svg'/>", "image/svg+xml"))),
+			sound: await attempt(drawn("audio", blob("x", "audio/wav"))),
+			frame: await attempt(drawn("iframe", blob("<p>framed</p>", "text/html"))),
+			worker: await attempt(() => settled(new Worker(blob("postMessage(1)", "text/javascript")), "message", "error")),
+			unlisted: await attempt(() => fetch("https://unlisted.invalid/")),
+		};
+	});
+	expect(refused).toEqual({ socket: [], request: [], image: [], sound: [], frame: [], worker: [], unlisted: ["connect-src"] });
+});
+
 it("signs on and opens a deep address, then follows the plugin's own navigation", async () => {
 	await page.goto(`${stack.console}/c/local/lir/items/7?sort=name`);
 	await page.getByRole("heading", { name: "Item 7 by name" }).waitFor();
@@ -123,6 +163,20 @@ it("gives the plugin the rest of the window, and draws no second wordmark or acc
 	expect(Math.abs((first?.x ?? 0) - (screen?.x ?? -100))).toBeLessThan(2);
 	// The page itself does not scroll.
 	expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(window?.height);
+});
+
+it("keeps its bar one height on every screen, signed on or not", async () => {
+	const height = async () => (await page.locator(".console-bar").boundingBox())?.height;
+	await page.goto(stack.console);
+	await page.locator(".home").waitFor();
+	const front = await height();
+	await page.goto(`${stack.console}/c/local`);
+	await page.locator(".home").waitFor();
+	expect(await height()).toBe(front);
+	await page.goto(`${stack.console}/c/local/lir`);
+	await heading().waitFor();
+	await consoleBar().getByRole("button", { name: "Sign out" }).waitFor();
+	expect(await height()).toBe(front);
 });
 
 it("hears a service's events, and changes what is versioned, across origins", async () => {

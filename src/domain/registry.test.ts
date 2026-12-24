@@ -30,6 +30,13 @@ describe("the registry", () => {
 		expect(registry.clusters[0]?.services[0]).toEqual(linked);
 	});
 
+	it("takes a service with no admin page yet, when that is said and not only left out", () => {
+		const unserved = { id: "forge", title: "Forge", standalone: null };
+		const registry = parseRegistry({ clusters: [{ id: "other", title: "Other", services: [unserved] }] });
+		expect(registry.clusters[0]?.services[0]).toEqual(unserved);
+		expect(() => parseRegistry({ clusters: [cluster({ services: [{ id: "forge", title: "Forge" }] })] })).toThrow("services[0].origin must be text");
+	});
+
 	it("takes the further origins a service's plugin speaks to, and none when they are not written", () => {
 		const { reaches: _, ...plain } = service();
 		const registry = parseRegistry({ clusters: [cluster({ services: [plain, service({ id: "router", reaches: ["https://tenants.other.test"] })] })] });
@@ -84,7 +91,7 @@ describe("an address", () => {
 it("lets the registry's origins and no others run code or be spoken to", () => {
 	const policy = contentPolicy(parseRegistry({ clusters: [cluster()] }));
 	expect(policy).toContain("script-src 'self' https://lir.test;");
-	expect(policy).toContain("connect-src 'self' https://lugh.test https://lir.test;");
+	expect(policy).toContain("connect-src 'self' blob: https://lugh.test https://lir.test wss://lir.test;");
 	expect(policy).toContain("default-src 'none';");
 });
 
@@ -92,14 +99,26 @@ it("speaks to no issuer for a cluster with no sign-on, and to no service it only
 	const { scopes: _, ...plain } = service();
 	const linked = { id: "router", title: "Router", standalone: "https://router.test/admin" };
 	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ signIn: undefined, services: [plain, linked] })] }));
-	expect(policy).toContain("connect-src 'self' https://lir.test;");
+	expect(policy).toContain("connect-src 'self' blob: https://lir.test wss://lir.test;");
 	expect(policy).not.toContain("router.test");
 });
 
 it("lets a plugin speak to its service's further origins and draw from them, but run code only from its service", () => {
 	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ services: [service({ reaches: ["https://tenants.other.test"] })] })] }));
 	expect(policy).toContain("script-src 'self' https://lir.test;");
-	expect(policy).toContain("connect-src 'self' https://lugh.test https://lir.test https://tenants.other.test;");
-	expect(policy).toContain("img-src 'self' data: https://lir.test https://tenants.other.test;");
+	expect(policy).toContain("connect-src 'self' blob: https://lugh.test https://lir.test https://tenants.other.test wss://lir.test wss://tenants.other.test;");
+	expect(policy).toContain("img-src 'self' data: blob: https://lir.test https://tenants.other.test;");
 	expect(policy).toContain("font-src 'self' https://lir.test https://tenants.other.test;");
+});
+
+it("lets a plugin play sound, frame and run workers as its standalone page may, from its own origins", () => {
+	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ services: [service({ reaches: ["https://tenants.other.test"] })] })] }));
+	expect(policy).toContain("media-src 'self' data: blob: https://lir.test https://tenants.other.test;");
+	expect(policy).toContain("frame-src 'self' blob: https://lir.test https://tenants.other.test;");
+	expect(policy).toContain("worker-src 'self' blob: https://lir.test;");
+});
+
+it("speaks to a service on this machine over a plain socket, as it does over http", () => {
+	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ services: [service({ origin: "http://127.0.0.1:4181" })] })] }));
+	expect(policy).toContain("connect-src 'self' blob: https://lugh.test http://127.0.0.1:4181 ws://127.0.0.1:4181;");
 });

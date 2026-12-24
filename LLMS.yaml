@@ -113,7 +113,8 @@ interfaces:
     role: reader
     description: >-
       The JSON a service serves at /.well-known/tir-admin.json, which names its
-      plugin's module and the contract it follows. This project defines it.
+      plugin's module and the contract it follows, and may name the path where
+      the service's own page signs on with a password. This project defines it.
     availability: unreleased
     versions: ["1"]
     transports: [tls, http]
@@ -146,7 +147,8 @@ interfaces:
       The config.json beside the console: the clusters, how each signs people
       on (by its Lugh, the only kind), the services whose code the page may
       run, the further origins each plugin reaches, and the services not yet
-      on Lugh, listed as links to their own admin pages.
+      on Lugh, listed as links to their own admin pages, or by name alone
+      while they have none.
     availability: unreleased
     specification:
       path: docs/architecture.md
