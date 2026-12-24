@@ -10,8 +10,9 @@ services, and every service's admin plugin has a higher priority. In progress, i
 
 1. The install plan for the live console (`build/live/install-plan.md`, ignored): draft 5. The three trials
    on the gate machine are done (see COMPLETED). They changed its shape: a node whose Aonbharr is down passes
-   the request to another node's HAProxy, so the coordinator reads that part again. Then it waits on
-   Aonbharr's test of nodes without a majority, and goes to the maintainer in one round of questions.
+   the request to another node's HAProxy, so the coordinator reads that part again. Aonbharr's tests
+   of three nodes without a majority are in (below); four are not shown. Then it goes to the maintainer in
+   one round of questions.
    Meanwhile Lugh's plugin at daa731b is built and mounted here over a stand-in, in all three browsers, in
    the gate machine's next claim, as Ilmarinen's was (`build/ilmarinen/mount.mjs`); Lugh is told the result.
 2. Sign-on on the live console waits for Lugh's directory on a cluster, by the maintainer's ruling: no
@@ -30,6 +31,12 @@ What stands before it:
   coordinator, who says when it lands) until no acknowledged register write is dropped when a split heals,
   and that is gated. No date. Then the maintainer's yes to the tag; then Aonbharr's gate, merge and hand
   install.
+- Aonbharr's serving without a majority, by its report of 2026-12-24 (its local `feature/register-majority`,
+  408 of 410 tests, on simulated members): a member cut off goes on serving; a file whose bytes no reachable
+  member holds is 503; a member restarted alone loads its tenants and reads the records it holds; an upload
+  to a member long cut off is 503. The two reds are what waits for Dagda 0.9.0: such a member still commits
+  a path's record, and so a DELETE, by itself. So the console's files are put up with every member up, and
+  nothing is deleted through a member that is cut off.
 - Aonbharr on four nodes, by the maintainer's answer in its session. It is taking the number back to the
   maintainer with its costs, so it may change; the plan does not depend on it. The proxies' change is apart
   from that yes and is asked for in the install plan.
@@ -48,7 +55,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 | Project | Its plugin (answers of 2026-12-23) |
 |---|---|
 | Lugh | Built on `develop` with the library at 0.1.5. The move to 0.1.7 has passed its web gate (its local `feature/plugin-ui`, daa731b, not pushed: it goes to `develop` with or after its dependency update) and is to be mounted here next. With its node's work on Dannan 0.16.0: `lugh:read` and `lugh:admin`, `step_up_required`, lists as `{items, next}`, `If-Match` on every change, `Overview` and the Dannan screens |
-| Aonbharr | Built (`feature/listeners`, tenants and paths, 0.1.7), tested against its stand-in. Its API answers `unavailable` for a tenant change that may still be made; it corrects that to `timed_out` before its kit's API comes here. Its real manifest is tried here once the kit is in |
+| Aonbharr | Built (`feature/listeners`, tenants and paths, 0.1.7), tested against its stand-in. Its API's `timed_out` and `internal` for a tenant change that may have been made are written and pass its tests, on its local branch. Its real manifest is tried here once the kit is in |
 | Louhi | The module builds on 0.1.7 (its `develop`, 65dc28f, `dashboard/`), and was mounted here in the built console over its own stand-in (headless Chromium, 2026-12-23): sign-on, every screen, a log and a stop work. Its server's manifest and CORS wait on Dannan 0.16.0's kit |
 | Lir | Designed, in its `TODO/2026-12-23-admin-plugin.md`; no code, three points with the maintainer |
 | Mimir | Design note, draft 2, `build/designs/admin-api.md` in its tree, reviewed here; free to start |
@@ -242,7 +249,7 @@ configurable, and set so that no legitimate use meets them.
 - **The live console starts as links, on four nodes, at a host name of its own** (the maintainer,
   2026-12-23, first three and then four in Aonbharr's session). Reason: every service there has only its own
   page or none so far. Services with no admin page are listed and marked so. Aonbharr takes the number back
-  to the maintainer; what a node without a majority serves waits for Aonbharr's test.
+  to the maintainer; what a node without a majority serves is under "Resume here".
 - **`<service>:admin` includes every other scope of its service** (mine, 2026-12-23; `admin-api.md`).
   Reason: the stand-ins and the library's sections already work so, and a service may add a scope without
   its administrators losing a screen. `<service>:<area>.read` is for a reading kept apart, as Lugh's are.
