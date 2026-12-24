@@ -294,6 +294,7 @@ configurable, and set so that no legitimate use meets them.
   the person a sign-on that would have satisfied the service. Asked twice for the same age, it still stops.
 - **A service with no plugin answers `404 not_found` for its manifest**, with `no-cache` and the CORS headers
   (Dannan's, for its kit in 0.16.0; the wording agreed with the coordinator, 2026-12-24; `admin-api.md`).
+  It is on Dannan's `develop` (9fec587b; 3132 of 3132 by its report, not tried from here), as is HEAD beside GET.
   Reason: "no plugin" is then told from "no answer", and a stored 404 does not hide a plugin added later.
 - **`/health` may answer 503 for "up, not ready"** (2026-12-24, agreed with the coordinator), from a service
   that gives Dannan's server its readiness; callers read the status alone and ask `/ready` why. Reason: proxies
