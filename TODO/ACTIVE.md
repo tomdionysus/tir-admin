@@ -12,15 +12,16 @@ services, and every service's admin plugin has a higher priority. In progress, i
    Lugh's directory runs on the cluster and the console can ask for a sign-on. The install plan
    (`build/live/install-plan.md`, ignored, draft 6) is accepted by the coordinator, and its other three
    parts have the maintainer's yes, to be done then: the proxies, a certificate for each node, and DNS by
-   Manannan with fixed addresses first. To settle before it: a sign-on starts only when a
-   service with a plugin is opened, so today the list is shown to anyone, and its file can be read by anyone.
-   What must be hidden is the maintainer's to say, and is then built here or asked of what serves it.
+   Manannan with fixed addresses first. Asked again the same day, knowing the wait
+   has no date, the maintainer kept it. Nothing about the services may be read without a sign-on, on the
+   screen or in a file: today the list is shown to anyone, `config.json` can be read by anyone, and the
+   content policy's header names the services' hosts. In hand: the design; what serves it must check sign-ons.
 2. Lugh's CORS for the page of a registered `spa` application is on its `develop` (631b9e8), not in a
    release: it covers the token endpoint, the only one this page calls. So the console is registered as
    `spa`, with a redirect on its own origin. Tried from Chromium against a real Lugh of that `develop` on
-   2026-12-24 (`COMPLETED.md`): it works. Open from it: Lugh grants no `lir:admin`, since `lir:` is its
-   prefix for topic scopes, so either Lugh takes it or Lir's admin scopes get another name (with Lugh
-   and the coordinator). Firefox and WebKit against a real Lugh are not tried.
+   2026-12-24 (`COMPLETED.md`): it works. Lugh refused to grant
+   `lir:admin`, its prefix for topic scopes; its session is making it take `lir:` and `aonbharr:` admin scopes.
+   Firefox and WebKit against a real Lugh are not tried.
 3. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
    drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
    Mimir asks for a live rate tile, and Lir for `Shown`, `Heading` and `Copyable` of `screens/Reading`
@@ -34,7 +35,8 @@ What stands before it:
 - Lugh's directory on the cluster, on a release with the CORS above. By Lugh's session (2026-12-24) that is
   several steps away, most not built: its post-quantum update, short-lived state, then accounts and keys in
   Dagda, then sign-on at any node, which needs a fix in Dagda for a follower that lags, not built and after
-  0.9.0. The maintainer answered "wait for Lugh" before this was known, so it is to be told and asked again.
+  0.9.0: the maintainer keeps it in Dagda 0.10.0. So the wait is for Dagda 0.10.0, sign-on at any node in
+  Lugh, and Lugh's clustered release. No date.
 - Dagda 0.9.0 (majority registers on Dannan 0.15.0): held by the maintainer (2026-12-24, relayed by the
   coordinator, who says when it lands) until no acknowledged register write is dropped when a split heals,
   and that is gated. No date. Then the maintainer's yes to the tag; then Aonbharr's gate, merge and hand
@@ -311,6 +313,21 @@ configurable, and set so that no legitimate use meets them.
   Such a service must answer `/health` and `/ready` from one source (raised by Dannan), or the two can disagree.
 - **A service that does not take Lugh's tokens stays a link** (as decided 2026-12-13): no plugin with a
   sign-in form of its own in the interim. Reason: one sign-on is what the console is for.
+
+- **Lugh has priority (2026-12-24).** Read here as: where work competes for a machine or a session's time,
+  Lugh's goes first, since the live console and every live plugin wait on it. This project takes no cores
+  Lugh could use, and asks Lugh for nothing that can wait.
+- **The live console still waits for Lugh (2026-12-24)**, answered again knowing that the wait has no date.
+- **The list of services is closed to anyone not signed on (2026-12-24)**, the file as well as the screen,
+  though it costs work in what serves the console. What the design must cover, read from the code:
+  - `config.json` is fetched before any sign-on (`src/main.tsx`). It splits in two: how to sign on (issuer
+    and client id, which must be public), and the list, given only for a good token of Lugh's.
+  - The content policy (`src/domain/contentPolicy.ts`) is a header on a page anyone can fetch, and names
+    every plugin's host. A page cannot widen its own policy after the sign-on, so either the header names
+    no single service, or the page with the full policy is itself given only to the signed-on.
+  - The first trip to Lugh asks for every service's scopes in its address, taken from the list. It must ask
+    for the console's own alone, and for the services' once the list is known.
+  - Several clusters: which cluster's Lugh opens the list, when the list names the clusters.
 
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
