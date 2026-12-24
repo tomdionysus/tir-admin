@@ -153,8 +153,13 @@ it("has the service find what is typed once typing pauses, and keep one state", 
 it("keeps the rows in view while another search is read, and ends a read a later one replaces", async () => {
 	const held: { release: () => Promise<void> }[] = [];
 	const ended: string[] = [];
-	page.on("requestfailed", request => request.method() === "GET" && ended.push(new URL(request.url()).searchParams.get("q") ?? ""));
-	await page.route(url => url.pathname === "/api/v1/dannan/members" && url.searchParams.get("q") === "node-1", route => {
+	const list = "/api/v1/dannan/members";
+	// This list's reads alone: WebKit also cancels the console's font when the page leaves to sign on.
+	page.on("requestfailed", request => {
+		const url = new URL(request.url());
+		if (request.method() === "GET" && url.pathname === list) ended.push(url.searchParams.get("q") ?? "");
+	});
+	await page.route(url => url.pathname === list && url.searchParams.get("q") === "node-1", route => {
 		if (route.request().method() === "OPTIONS") return route.continue();
 		held.push({ release: () => route.continue().catch(() => undefined) });
 	});

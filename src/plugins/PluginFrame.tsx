@@ -40,7 +40,7 @@ const messageOf = (cause: unknown) => (cause instanceof Error ? cause.message : 
 
 export function PluginFrame({ navigation, loader, log, cluster, service, credentials }: Props) {
 	const slot = useRef<HTMLDivElement>(null);
-	const [phase, setPhase] = useState<"loading" | "shown" | { failure: string }>("loading");
+	const [phase, setPhase] = useState<"loading" | "shown" | "none" | { failure: string }>("loading");
 	const [attempt, setAttempt] = useState(0);
 
 	useEffect(() => {
@@ -80,6 +80,7 @@ export function PluginFrame({ navigation, loader, log, cluster, service, credent
 			.load(service.origin)
 			.then(plugin => {
 				if (!live) return;
+				if (!plugin) return setPhase("none");
 				place.append(element);
 				unmount = plugin.mount(element.attachShadow({ mode: "open" }), host);
 				setPhase("shown");
@@ -101,6 +102,7 @@ export function PluginFrame({ navigation, loader, log, cluster, service, credent
 	return (
 		<>
 			{phase === "loading" && <p className="waiting">Loading {service.title}</p>}
+			{phase === "none" && <Notice title={`${service.title} has no admin plugin`} message="The service answered, and offers the console no screens." />}
 			{failed && (
 				<Notice title={`${service.title} could not be shown`} message={phase.failure}>
 					<button type="button" className="btn" onClick={() => setAttempt(attempt + 1)}>
@@ -108,7 +110,7 @@ export function PluginFrame({ navigation, loader, log, cluster, service, credent
 					</button>
 				</Notice>
 			)}
-			<div ref={slot} className="plugin" hidden={failed} />
+			<div ref={slot} className="plugin" hidden={failed || phase === "none"} />
 		</>
 	);
 }

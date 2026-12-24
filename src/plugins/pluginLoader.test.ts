@@ -49,10 +49,18 @@ describe("loading a plugin", () => {
 		await expect(loaderFor(manifest, { default: { ...plugin, contract: 2 } }).loader.load(ORIGIN)).rejects.toThrow("needs an upgrade");
 	});
 
+	it("finds no plugin where the service has none, and asks again the next time", async () => {
+		const { http, imported, loader } = loaderFor({ error: { code: "not_found" } }, undefined, 404);
+		expect(await loader.load(ORIGIN)).toBeUndefined();
+		expect(imported).toEqual([]);
+		http.respond = () => ({ status: 200, body: manifest });
+		expect(await loader.load(ORIGIN)).toMatchObject({ contract: 1 });
+	});
+
 	it("tries again after a failure", async () => {
 		const { http, loader } = loaderFor(manifest);
 		http.respond = () => ({ status: 503, body: undefined });
-		await expect(loader.load(ORIGIN)).rejects.toThrow("503");
+		await expect(loader.load(ORIGIN)).rejects.toThrow("did not answer with its manifest (503)");
 		http.respond = () => ({ status: 200, body: manifest });
 		expect(await loader.load(ORIGIN)).toBe(plugin);
 	});

@@ -161,6 +161,15 @@ describe("a plugin", () => {
 		expect(rig.navigation.left).toHaveLength(2);
 	});
 
+	it("that its service does not have is said, and is no failure", async () => {
+		const rig = consoleAt("/c/west/router");
+		rig.manifests.respond = () => ({ status: 404, body: undefined });
+		rig.show();
+		await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Router has no admin plugin"));
+		expect(rig.drawn()).toEqual([]);
+		expect(rig.log.errors).toEqual([]);
+	});
+
 	it("that fails is reported, and can be tried again", async () => {
 		const rig = consoleAt("/c/west/router");
 		const mount = rig.plugin.mount;

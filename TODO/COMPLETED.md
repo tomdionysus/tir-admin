@@ -1,5 +1,16 @@
 # Tir Admin: completed work
 
+## 2026-12-24: a service with no plugin
+
+- A 404 for a manifest is shown as "has no admin plugin", with nothing logged, and is asked for again when the
+  service is next opened. Any other bad answer is still a failure, now naming its status.
+- Red on the old source (3 tests: two of the loader, one of the console), green on the new. The gate: 92 unit
+  and 45 end to end in Chromium; 45 in Firefox; 45 in WebKit.
+- WebKit failed one test at first, a fault of the test: it counted every cancelled GET, and WebKit cancels the
+  console's font when the page leaves to sign on (7 runs in 8 on one slow core). It now counts only the reads
+  of the list it is about: 4 in 4 the same way, then WebKit's whole set. Chromium and Firefox were not run
+  again after that change, which touches that one test.
+
 ## 2026-12-24: AthenaSIP's plugin mounted
 
 - Its plugin (89761ba) in the built console, over its own stand-in and the stand-in Lugh, headless in

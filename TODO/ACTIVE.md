@@ -18,17 +18,13 @@ services, and every service's admin plugin has a higher priority. In progress, i
    the page of a registered `spa` application is on its `develop` (631b9e8), not in a release: it covers the
    token endpoint, the only one this page calls. So the console is registered as `spa`, with a redirect on
    its own origin, and nothing is made here. Not yet tried from a browser against a real Lugh.
-3. A service with no plugin: the console shows a 404 for a manifest as "has no admin plugin", with nothing
-   logged, and asks again when the service is next opened; any other bad answer stays a failure. Written
-   with its tests, and waiting in the queue for its gate: the new tests red on the old source, green on the
-   new, then the whole gate once; then it is committed and pushed. The contract's row is in.
-4. Aonbharr's plugin over a real member (its pushed `feature/admin-kit`, code commit 9834102), the first
+3. Aonbharr's plugin over a real member (its pushed `feature/admin-kit`, code commit 9834102), the first
    plugin tried here over a real service. Its daemon now starts there; it ran the API with curl, not a browser,
    and has not tried a tenant's change (PUT). The trial is written (`build/aonbharr/`, ignored, not yet run)
-   and runs on the same claim, after the gate above: one member on loopback, three browsers, real CORS and
+   and runs now, the console's gate being green: one member on loopback, three browsers, real CORS and
    token check. It covers no real Lugh, step-up or second member. Tell Aonbharr when done: it keeps the build
    untouched until then.
-5. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
+4. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
    drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
    Mimir asks for a live rate tile, and Lir for `Shown`, `Heading` and `Copyable` of `screens/Reading`
    to be exported. Its badge breaks "NOT READY" over two lines in a narrow column.
