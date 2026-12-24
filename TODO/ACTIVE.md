@@ -19,8 +19,8 @@ services, and every service's admin plugin has a higher priority. In progress, i
    content policy's header names the services' hosts. The design is
    `build/designs/closed-list.md` (ignored, draft 4). It needs Aonbharr to check Lugh's tokens on
    a served file: that is its 0.2.0, after its first install, so the live console waits for that too. The console's side
-   is done and on `develop` (`COMPLETED.md`). Next, on nobody: the same browsers go on the other two build machines
-   (`build/gate/prepare.sh`), one core at a time, and the coordinator is told of each.
+   is done and on `develop` (`COMPLETED.md`). Next, on nobody: the test browsers go on the last of the four build machines
+   when it is back up (`build/gate/prepare.sh`, one core), and the coordinator is told.
 2. Lugh's CORS for the page of a registered `spa` application is on its `develop` (631b9e8), not in a
    release: it covers the token endpoint, the only one this page calls. So the console is registered as
    `spa`, with a redirect on its own origin. Tried from Chromium against a real Lugh of that `develop` on
