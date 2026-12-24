@@ -32,7 +32,11 @@ services, and every service's admin plugin has a higher priority. In progress, i
    ready", since proxies rely on it. Read in Dannan's source: its server answers `/health` itself when given the readiness
    (`dannan/http/server.cpp:274`, body at 414; test `HttpServer.TheHealthRouteFollowsReadiness`), with
    `{"health":"not_ready","checks":[...]}`, not the reason as `/ready` gives it, and its 200 differs from the
-   contract's too. It is written when Dannan has confirmed and the coordinator has settled the body. The
+   contract's too. The wording is agreed, with no code changed; it is written once Dannan confirms the line
+   and the test: 200 while the process answers; a service whose proxy takes a node out by it may answer 503
+   instead while not ready, meaning only "up, not ready"; callers read the status alone; the body is
+   `{"status":"ok"}` from the kit, or the server's readiness summary (health, and the failing checks' names),
+   which leaves each check's detail out on purpose; `/ready` is the one place a caller asks why. The
    console and the library read neither path.
 6. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
    drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
