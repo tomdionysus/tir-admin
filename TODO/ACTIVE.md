@@ -8,14 +8,10 @@ The console is built on the library, `tir-admin-ui` 0.1.7, and is on `develop`, 
 The maintainer's orders of 2026-12-23: the console goes onto the live cluster with all the correct
 services, and every service's admin plugin has a higher priority. In progress, in order:
 
-1. The install plan for the live console: draft 4 has the coordinator's mends, and goes to the maintainer
-   once its open items are filled. Mine are trials on the gate machine under a claim: `build/deadaddr/run.sh`
-   (how long a browser waits on a silent address), `build/deadaddr/reject.sh` (whether it moves on when the
-   proxy rejects by name because its Aonbharr is down), `build/hybrid/run.sh` (a hybrid-only HAProxy bind).
-   The scripts are on the gate machine, which has no HAProxy: unpack the package (3.0.11, the live version)
-   in a private directory there (`apt-get download`, `dpkg-deb -x`) and put it on the PATH; install nothing.
-   Aonbharr's is a test of nodes without a majority. All of it is in ignored `build/`. In the same claim,
-   Ilmarinen's plugin is mounted (`build/ilmarinen/mount.mjs`, all three browsers), and it is told the result.
+1. The install plan for the live console (`build/live/install-plan.md`, ignored): draft 5. The three trials
+   on the gate machine are done (see COMPLETED). They changed its shape: a node whose Aonbharr is down passes
+   the request to another node's HAProxy, so the coordinator reads that part again. Then it waits on
+   Aonbharr's test of nodes without a majority, and goes to the maintainer in one round of questions.
 2. Sign-on on the live console waits for Lugh's directory on a cluster, by the maintainer's ruling: no
    single live directory is started. Until then the live console is links only. Lugh is adding CORS on its
    token endpoint for a registered application's own origin, so nothing is made here for that.
@@ -55,9 +51,9 @@ each service's own work, below. A plugin is written now against its own stand-in
 | Lir | Designed, in its `TODO/2026-12-23-admin-plugin.md`; no code, three points with the maintainer |
 | Mimir | Design note, draft 2, `build/designs/admin-api.md` in its tree, reviewed here; free to start |
 | Manannan | Not started; after its 0.6.0 matrix. Its API exists, without Lugh's tokens; 0.6.0 answers `no_majority`, and `timed_out` for a commit whose outcome is unknown; with the plugin work its own codes take the `manannan.` prefix |
-| Ilmarinen | Built on 0.1.7 (478f52e on its `feature/admin-plugin`, not pushed), tested against its stand-in; to be mounted here in the gate machine's next claim (`build/ilmarinen/mount.mjs`). Ships in its 0.1.2, by the maintainer; its server's manifest, module and API follow Dannan 0.16.0 |
+| Ilmarinen | Built on 0.1.7 (478f52e on its `feature/admin-plugin`, not pushed), and mounted here in the built console over its own stand-in (Chromium, Firefox and WebKit, 2026-12-24): every screen, a refused scope, a refused token and step-up work. Ships in its 0.1.2, by the maintainer; its server's manifest, module and API follow Dannan 0.16.0 |
 | Kvasir | Not started; will ask the maintainer about its place |
-| AthenaSIP | Started on a branch, against a stand-in. Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
+| AthenaSIP | First step on its `develop` (483d384): the console build emits the module and manifest, and its server has CORS from configured origins. Not mounted here yet. Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
 | Macha, Dagda, Ath | None, by the maintainer's rulings. Dannan has the kit only |
 
 Only projects that are public are listed here; the others are in the session's own notes.

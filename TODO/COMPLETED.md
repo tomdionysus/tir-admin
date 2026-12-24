@@ -1,5 +1,16 @@
 # Tir Admin: completed work
 
+## 2026-12-24: Ilmarinen's plugin mounted, and three trials for the live console
+
+- Its plugin (478f52e) in the built console, over its own stand-in and the stand-in Lugh, headless in
+  Chromium, Firefox and WebKit, once each: every link by click and by reload, an unknown path, back,
+  leaving and returning, 390 px, 403, 401 to every request, recovery and step-up. No fault found.
+- A hybrid-only HAProxy 3.0.11 bind took X25519MLKEM768, and refused X25519 alone and TLS 1.2.
+- A silent first address cost Firefox 30.6 s on its first visit, WebKit on Linux 0.3 s and Chromium 0.1 s.
+  The first run was void (the resolver put the silent address last), so its script was mended and run again.
+- A proxy that rejects the name moved only Firefox to another address. One that passes the request to
+  another node's proxy answered from every node, and with all down gave a 503 and no loop.
+
 ## 2026-12-24: what a plugin may use, one bar height, services with no admin page
 
 - The content policy lets a plugin use sockets, sound, video, frames, workers and `blob:` from its
