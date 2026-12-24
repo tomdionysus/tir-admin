@@ -43,8 +43,8 @@ What stands before it:
   2026-12-24). It serves the console as planned, but has no plugin until its move to Dannan 0.16.0: the live
   list shows it as "No admin page" until then, as the draft `config.json` already has it.
 - Aonbharr on four nodes, by the maintainer's answer in its session. It is taking the number back to the
-  maintainer with its costs, so it may change; the plan does not depend on it. The proxies' change is apart
-  from that yes and is asked for in the install plan.
+  maintainer with its costs, so it may change; the plan does not depend on it. The proxies' change has
+  its own yes (2026-12-24), to be made once Lugh's directory runs on the cluster.
 - The host's frontend is hybrid-only from its first day (`X25519MLKEM768`, TLS 1.3), on a
   bind of its own; HAProxy there runs on OpenSSL 3.5, as Ilmarinen read. After the reload, a hybrid client
   must negotiate it and an X25519-only one be refused. An armed revert and `haproxy -c` before any reload;
