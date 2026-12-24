@@ -12,6 +12,8 @@ services, and every service's admin plugin has a higher priority. In progress, i
    on the gate machine are done (see COMPLETED). They changed its shape: a node whose Aonbharr is down passes
    the request to another node's HAProxy, so the coordinator reads that part again. Then it waits on
    Aonbharr's test of nodes without a majority, and goes to the maintainer in one round of questions.
+   Meanwhile Lugh's plugin at daa731b is built and mounted here over a stand-in, in all three browsers, in
+   the gate machine's next claim, as Ilmarinen's was (`build/ilmarinen/mount.mjs`); Lugh is told the result.
 2. Sign-on on the live console waits for Lugh's directory on a cluster, by the maintainer's ruling: no
    single live directory is started. Until then the live console is links only. Lugh is adding CORS on its
    token endpoint for a registered application's own origin, so nothing is made here for that.
@@ -45,7 +47,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 
 | Project | Its plugin (answers of 2026-12-23) |
 |---|---|
-| Lugh | Built on `develop` with the library at 0.1.5. The move to 0.1.7 is written (its local `feature/plugin-ui`, daa731b), not yet built or run; it says when its gate has, and then it is tried here. With its node's work on Dannan 0.16.0: `lugh:read` and `lugh:admin`, `step_up_required`, lists as `{items, next}`, `If-Match` on every change, `Overview` and the Dannan screens |
+| Lugh | Built on `develop` with the library at 0.1.5. The move to 0.1.7 has passed its web gate (its local `feature/plugin-ui`, daa731b, not pushed: it goes to `develop` with or after its dependency update) and is to be mounted here next. With its node's work on Dannan 0.16.0: `lugh:read` and `lugh:admin`, `step_up_required`, lists as `{items, next}`, `If-Match` on every change, `Overview` and the Dannan screens |
 | Aonbharr | Built (`feature/listeners`, tenants and paths, 0.1.7), tested against its stand-in. Its API answers `unavailable` for a tenant change that may still be made; it corrects that to `timed_out` before its kit's API comes here. Its real manifest is tried here once the kit is in |
 | Louhi | The module builds on 0.1.7 (its `develop`, 65dc28f, `dashboard/`), and was mounted here in the built console over its own stand-in (headless Chromium, 2026-12-23): sign-on, every screen, a log and a stop work. Its server's manifest and CORS wait on Dannan 0.16.0's kit |
 | Lir | Designed, in its `TODO/2026-12-23-admin-plugin.md`; no code, three points with the maintainer |
