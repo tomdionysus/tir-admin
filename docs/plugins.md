@@ -127,7 +127,7 @@ and order in the query. The page is given its base by whatever serves it and han
 screen under any base, and each project's own browser tests show it under one that is not `/`. A service's
 user app keeps the same rule for its base, its fallback and its tests; its shell is its own.
 
-This is the rule for what is built from here on. The console itself still expects the root of its host.
+The whole rule is in [admin-base.md](admin-base.md). It is the rule for what is built from here on. The console itself still expects the root of its host.
 
 ## At Lugh
 

@@ -339,6 +339,11 @@ documentation:
     description: The API every service serves, which its plugin reads.
     kind: specification
     authority: normative
+  - path: docs/admin-base.md
+    title: How a page is given its base
+    description: The rule for real paths under an injected base, for admin pages and user apps. Accepted, not built yet.
+    kind: specification
+    authority: normative
   - path: docs/components.md
     title: The shared screens
     description: The screens the library gives every plugin over the admin API, and what they ask of it.

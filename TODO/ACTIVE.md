@@ -40,13 +40,13 @@ services, and every service's admin plugin has a higher priority. In progress, i
    Firefox and WebKit against a real Lugh are not tried.
 3. One look for every admin (Decisions, 2026-12-25). The library's session works on its branch `feature/one-look`: the
    theme with light and dark, one standalone host, the components asked for, then the check. In work: one design for how a page is
-   given its base (`build/designs/admin-base.md`, ignored, the library's and ours merged): accepted by the
+   given its base (`docs/admin-base.md`, the library's and ours merged): accepted by the
    coordinator on 2026-12-25. Builds start after the trial, the library first, Dannan's part in its 0.17.0, then the console's:
    its base by injection, the three tests by the library's `checkRouting` in Playwright, and the manifest's form with a
    slash refused from 0.2.0. On the trial: try a path with `%2F` through HAProxy and Aonbharr, and report it.
-   Open: whether a refresh after a sign-on by Lugh may cost one redirect, tokens staying in memory (with the maintainer);
-   whether releases before Dannan 0.17.0 carry today's page (the same); the spelling of names that cannot stand in
-   an address, in its narrower form (with the coordinator). The library writes its part now, on its branch. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
+   The console then keeps its tokens in session storage too (Decisions). Open, with the coordinator: what a duplicated
+   tab, and a reload during a refresh, do with Lugh's refresh token, which works once (item 10 there). The library
+   writes its part now, on its branch. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
 
@@ -167,7 +167,8 @@ configurable, and set so that no legitimate use meets them.
 - **Plugins are self-contained ES modules**, loaded by dynamic `import()`, each with its own React
   and its own copy of the UI library. Reason: clusters on different releases must coexist; shared
   run-time dependencies would tie every service's release to the console's.
-- **Sign-on: tokens in memory.** The console is a Lugh `spa` client (code flow, PKCE) and holds
+- **Sign-on: tokens in memory.** (Replaced on 2026-12-25 by session storage for the tab, see the end of this list;
+  the code still does this.) The console is a Lugh `spa` client (code flow, PKCE) and holds
   short-lived access tokens per audience in memory only. Reason: SameSite session cookies do not
   travel across origins, and a gateway daemon was refused.
 - **The UI library lives in its own repository** (not here, not in Lugh). It takes over
@@ -396,6 +397,13 @@ configurable, and set so that no legitimate use meets them.
   library too; and a check in the library, run by each project, fails on styling outside it. The order: the theme's
   gaps, the host, the components the projects asked for, the check. The trial comes first.
   The library's own session does the library's part, on a branch (the maintainer, 2026-12-25: "Talk to its session").
+- Tokens in session storage, Lugh's too (the maintainer, 2026-12-25, relayed: "sessionStorage for all"): a refresh keeps
+  the sign-on with no redirect. Tokens in memory with a redirect on refresh was proposed and declined.
+- No release or deployment with a page that does not follow `docs/admin-base.md` (the maintainer, 2026-12-25, relayed:
+  "Hold the releases"): they wait for Dannan 0.17.0 and the library. A change of an API alone may merge to `develop`.
+- One spelling for names that cannot stand in an address, limited to names made of `~` signs alone, or those with `.` or
+  `..` after them (the coordinator, 2026-12-25). Reason: a wider rule would have made an old API call for `~bob` reach
+  `bob`. A GET route may be limited to named media types, for addresses that other servers read (the same).
   The console's part, once that is there: its bar, cards and notices onto the library, the check in `npm run check`,
   and the shared host in `docs/plugins.md`. The host has two sign-ons, by password or by Lugh, and never a token
   typed in or put in a page's files.
