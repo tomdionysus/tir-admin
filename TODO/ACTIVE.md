@@ -86,7 +86,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 | Mimir | Design note, draft 2, `build/designs/admin-api.md` in its tree, reviewed here; free to start |
 | Manannan | Plugin not started; after its 0.6.0 matrix. Its API exists, without Lugh's tokens; 0.6.0 answers `no_majority`, and `timed_out` for a commit whose outcome is unknown; with the plugin work its own codes take the `manannan.` prefix. Now moving its API onto Dannan's kit, with zone limits by subject; limits by group wait for the kit's principal and Lugh's verifier to carry groups, which Manannan asks for |
 | Ilmarinen | Built on 0.1.7 (478f52e on its `feature/admin-plugin`, not pushed), and mounted here in the built console over its own stand-in (Chromium, Firefox and WebKit, 2026-12-24): every screen, a refused scope, a refused token and step-up work. Ships in its 0.1.2, by the maintainer; its server's manifest, module and API follow Dannan 0.16.0 |
-| Kvasir | Designed, in its `TODO/2026-12-25-admin-plugin.md`; no code. After its storage work and Dannan 0.16.0. A node of one until its cluster is built, so with no Dannan readings: it answers 404 on all of `/api/v1/dannan/*` and leaves those screens out, which the console and the library's `Overview` allow (read in the code, 2026-12-25). A sentence saying so for `admin-api.md` is with the coordinator |
+| Kvasir | Designed, in its `TODO/2026-12-25-admin-plugin.md`; no code. After its storage work and Dannan 0.16.0. A node of one until its cluster is built, so with no Dannan readings: it answers 404 on all of `/api/v1/dannan/*` and leaves those screens out, which the console and the library's `Overview` allow (read in the code, 2026-12-25). `admin-api.md` says so |
 | AthenaSIP | First step on its `develop` (483d384): the console build emits the module and manifest, and its server has CORS from configured origins. Its runnable stand-in is on its `develop` (89761ba); it is mounted here over that (Chromium, Firefox and WebKit, 2026-12-24), and every step works. Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
 | Macha, Dagda, Ath | None, by the maintainer's rulings. Dannan has the kit only |
 
@@ -197,6 +197,9 @@ configurable, and set so that no legitimate use meets them.
 - **The common shape of admin APIs is this repository's contract** (the maintainer's rulings, 2026-12-13,
   through the coordinator). Auth is always by plugin, and Lugh is one of them: any project runs on Dannan
   and Dagda alone. Dagda gets no admin module; Dannan's state is shown by components in the library.
+- **A service with no Dannan node yet answers 404 on all of `/api/v1/dannan/*`** (Kvasir's question, the
+  coordinator's yes, 2026-12-25; `admin-api.md`). Reason: it has no roster, clock or peers to report, and nothing
+  asks for them unless its plugin does. It excuses no service from having a cluster.
 - **Dannan's readings take the host's scope, `<service>:read`** (the coordinator, agreed with Dannan,
   2026-12-13). Reason: each host serves them from its kit. `/api/v1/dannan/agreement` stays reserved:
   the coordinator meant the partition reading, and a view of Dannan's `agree` belongs to a host's data.

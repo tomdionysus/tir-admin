@@ -240,6 +240,11 @@ not the cluster's. Durations are in milliseconds, with `_ms`; wall times are Uni
 `_unix_ms`. A field Dannan has no value for is `null`. `/api/v1/dannan/agreement` is reserved: Dannan's
 `agree` (its registers and transactions) is not yet described here.
 
+A service that does not yet run a Dannan node has none of these readings. It answers `404 not_found` on
+all of them, never some, and leaves them out of its `openapi.json`; its plugin leaves out the Dannan
+screens; and `/api/v1/cluster` lists the service's one node. The routes and the screens come together,
+when the service runs as a cluster.
+
 `GET /api/v1/dannan/members`: the agreed roster, every node seen to join that no operator has retired,
 paged, sorted and filtered as any list is. Its default order is `state,id`, with `state` in the order
 `silent`, `draining`, `departed`, `present`.
