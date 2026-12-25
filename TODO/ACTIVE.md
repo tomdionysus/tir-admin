@@ -39,11 +39,9 @@ services, and every service's admin plugin has a higher priority. In progress, i
    coordinator, and correct the sentence on `lir:admin` in `docs/plugins.md`.
    Firefox and WebKit against a real Lugh are not tried.
 3. One look for every admin (Decisions, 2026-12-25). The library's session works on its branch `feature/one-look`: the
-   theme with light and dark, one standalone host, the components asked for, then the check. An admin is at the root of its own host name
-   (the maintainer, 2026-12-25), so nothing looks for a base. The console's part, after the trial, has one thing more: its
-   own files are named from the entry's address (`import.meta.url`) in place of the origin. The page itself must
-   still name its entry from its mount once, or a deep address does not reload: agreed with the coordinator, that line
-   taken from the build setting (Vite's base, by default `/`), and none in the code. The console's
+   theme with light and dark, one standalone host, the components asked for, then the check. In work: one design for how a page is
+   given its base (`build/designs/admin-base.md`, ignored, draft 1), with the library's and Dannan's sessions, then to
+   the coordinator, before anyone builds it. The console's
    part follows the trial. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
@@ -398,12 +396,12 @@ configurable, and set so that no legitimate use meets them.
   and the shared host in `docs/plugins.md`. The host has two sign-ons, by password or by Lugh, and never a token
   typed in or put in a page's files.
   Both open questions are answered (the maintainer, the same day): "Dark and light", by the browser's own setting; and
-  the path, changed later that day: "No, drop path. Just domain. But - write in such a way as the resulting SPA does
-  not assume it's under the root (relative links etc)". So an admin is at the root of its own host name, with no
-  prefix and no base found from the address (a marker segment `-` was designed for that and is not taken), and
-  no code assumes the root: files from the module's own address, calls from `apiBase`, links by the router, and `entry` and
-  `password` without a leading slash. The two documents say so since; the console already read such an
-  `entry`, so the contract stays 1. A standalone page keeps its token in session storage, so that a reload stays
+  the path, last ruled the same day: "Routing for admin interfaces: Proper grown up RESTful paths, no amateur-hour hash
+  or query routing, real paths, path base injection (that's what the admin shell is for), refreshes work properly, hard
+  linking works properly. No exceptions." From it, by the coordinator: the shell is given its base and hands it to the
+  plugin; nothing in a page or a plugin names a fixed path; and each project's gate opens a hard link, reloads and follows
+  a link under a base that is not `/`. No admin page ships, merges or is tagged without that, after the trial, which keeps today's
+  build. The two contract documents wait for the accepted design. A standalone page keeps its token in session storage, so that a reload stays
   signed on and closing the tab signs out ("Survive reload, tab only"); a service's user pages and its admin are
   never on one host name, since a browser does not keep them apart there.
 
