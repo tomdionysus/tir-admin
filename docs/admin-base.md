@@ -129,11 +129,12 @@ It differs in two things.
 - `signed-on` is a reserved screen name under every base, which the page answers. Opened with a `state` that is
   unknown, used or missing, the shell exchanges nothing, shows nothing from the query, and replaces the address
   with the base. A kept path that fails its check becomes the base too.
-- Tokens, Lugh's included, are kept in session storage for the tab, so a refresh keeps the sign-on with no
-  redirect, and closing the tab drops them (the maintainer, 2026-12-25). The keys carry the base. Signing out
+- Tokens, Lugh's included, are kept in session storage for the tab (the maintainer, 2026-12-25), so an ordinary
+  reload keeps the sign-on with no redirect, and closing the tab drops them. The keys carry the base. Signing out
   revokes the refresh token at Lugh and clears them.
-- **Proposed, not ruled yet.** Lugh's refresh token is used once, and a second use ends the whole sign-on. Two
-  ordinary things would do that by accident, and each would cost one redirect instead:
+- Lugh's refresh token is used once, with no grace period, and a second use ends the whole sign-on. Two
+  ordinary things would do that by accident. The shell notices each and signs on afresh instead, by one
+  redirect that ends on the same screen (the coordinator, 2026-12-25):
   - A duplicated tab gets a copy of the session storage. The shell holds a Web Lock named by a random id kept
     beside the tokens. If another tab still holds it after a short wait (a page being reloaded lets go of it
     late), this tab is a copy: it drops its copied tokens without revoking them, and signs on afresh.
@@ -152,3 +153,6 @@ Each project's gate runs both. No page merges, ships or is tagged without them.
   link, a refresh and a link within, each with a dotted name, a trailing dot, a `%2F` and a spelt name in the
   path; a trailing slash; an unknown screen; a hard link opened signed out, which ends on its screen; and
   `signed-on` with a made-up code and state, which makes no token request and ends at the base.
+- **The library's own browser tests of its shell**, for Lugh's refresh token: a signed-on tab is duplicated and
+  both tabs refresh, and neither is signed out; a page is reloaded while a refresh is held back, and the person
+  is still on their screen.

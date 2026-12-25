@@ -44,8 +44,8 @@ services, and every service's admin plugin has a higher priority. In progress, i
    coordinator on 2026-12-25. Builds start after the trial, the library first, Dannan's part in its 0.17.0, then the console's:
    its base by injection, the three tests by the library's `checkRouting` in Playwright, and the manifest's form with a
    slash refused from 0.2.0. On the trial: try a path with `%2F` through HAProxy and Aonbharr, and report it.
-   The console then keeps its tokens in session storage too (Decisions). Open, with the coordinator: what a duplicated
-   tab, and a reload during a refresh, do with Lugh's refresh token, which works once (item 10 there). The library
+   The console then keeps its tokens in session storage too (Decisions). Every point of
+   the design is ruled. The library
    writes its part now, on its branch. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
@@ -397,8 +397,9 @@ configurable, and set so that no legitimate use meets them.
   library too; and a check in the library, run by each project, fails on styling outside it. The order: the theme's
   gaps, the host, the components the projects asked for, the check. The trial comes first.
   The library's own session does the library's part, on a branch (the maintainer, 2026-12-25: "Talk to its session").
-- Tokens in session storage, Lugh's too (the maintainer, 2026-12-25, relayed: "sessionStorage for all"): a refresh keeps
-  the sign-on with no redirect. Tokens in memory with a redirect on refresh was proposed and declined.
+- Tokens in session storage, Lugh's too (the maintainer, 2026-12-25, relayed: "sessionStorage for all"): an ordinary
+  reload keeps the sign-on with no redirect. A duplicated tab, or a reload that lost a refresh's answer, signs on afresh by
+  one redirect, since Lugh's refresh token works once (the coordinator, 2026-12-25, telling the maintainer). Tokens in memory with a redirect on refresh was proposed and declined.
 - No release or deployment with a page that does not follow `docs/admin-base.md` (the maintainer, 2026-12-25, relayed:
   "Hold the releases"): they wait for Dannan 0.17.0 and the library. A change of an API alone may merge to `develop`.
 - One spelling for names that cannot stand in an address, limited to names made of `~` signs alone, or those with `.` or
