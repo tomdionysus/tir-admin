@@ -14,8 +14,9 @@ services, and every service's admin plugin has a higher priority. In progress, i
    (ignored). Lugh's trial node runs, with the console registered; the names, the certificate and
    the three proxies are up, and Lugh answers through them, by a post-quantum front of its own for the services. The
    console is built. Manannan's node runs and answers through the proxies, the first service; its screens are not
-   tried until the console is up. Waiting: Aonbharr's build, on its token checks and a core, and the set's libraries on two machines.
-   Next: the console and Lugh alone, checked in three browsers; then one plugin at a time. The plan has the list of
+   tried until the console is up. Louhi's node has passed its first run and
+   follows its token check. Waiting: Aonbharr's build, on a core. Next: the console, Lugh and Manannan checked in
+   three browsers; then one plugin at a time. The plan has the list of
    what is removed at the end.
 1. The live console waits for Lugh, by the maintainer's answer of 2026-12-24: nothing of it is installed until
    Lugh's directory runs on the cluster and the console can ask for a sign-on. The install plan
@@ -76,6 +77,12 @@ What stands before it:
   its own yes (2026-12-24), to be made once Lugh's directory runs on the cluster.
 - Every hop takes request headers of at least 16 KiB, since Lugh's post-quantum tokens will be about 5 KiB, and over
   12 with a proof (the coordinator, 2026-12-25). HAProxy's default buffer did not, in the trial; a larger one did.
+- The services' admin APIs stay on plain bearer tokens, and the console sends nothing else (the coordinator,
+  2026-12-25): no service can check a token bound to a key today. If bound tokens come, the check is written once,
+  below the services, and the contract changes first.
+- Each service is rebuilt on Lugh's post-quantum client before the live directory is founded (the coordinator,
+  2026-12-25): there a new API's tokens are ML-DSA-65 by default, and an older client refuses them all. A service that
+  is not rebuilt is registered for ES256, listed by name, and switched afterwards.
 - The host's frontend is hybrid-only from its first day (`X25519MLKEM768`, TLS 1.3), on a
   bind of its own; HAProxy there runs on OpenSSL 3.5, as Ilmarinen read. After the reload, a hybrid client
   must negotiate it and an X25519-only one be refused. An armed revert and `haproxy -c` before any reload;
