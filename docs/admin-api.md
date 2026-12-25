@@ -77,8 +77,8 @@ need not offer it. One that does says so in its manifest, `"password": "session"
 it. The console itself never asks for a service's password.
 
 - `POST /session` with `{"username": "...", "password": "..."}` answers `200` with `token`, `token_type`
-  (`"Bearer"`), `expires_unix_ms`, `subject`, `name` and `scopes`. The token is then the credential of every
-  request, as any bearer token is.
+  (`"Bearer"`), `expires_unix_ms`, `subject`, `name` and `scopes`. `name` may be left out; the page then shows
+  the subject. The token is then the credential of every request, as any bearer token is.
 - A wrong password and an unknown user are answered alike: `401 unauthorized`. Too many attempts are
   `429 rate_limited` with `Retry-After`.
 - The body is taken only as `Content-Type: application/json`, else `400 invalid`, so that another site's
