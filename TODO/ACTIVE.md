@@ -381,6 +381,15 @@ configurable, and set so that no legitimate use meets them.
     more from any host. Tried on a small page in Chromium, Firefox and WebKit.
   - Several clusters: which cluster's Lugh opens the list, when the list names the clusters.
 
+- One look, and no care for the address (the maintainer, 2026-12-25): "admin interfaces shouldn't care what they're
+  served under"; each is "just containers for the admin plugin for that system"; and "they're expected to use the
+  common component library and have compatible styling - there shouldn't be visual or stylistic jarring between the
+  different system admins". From it, by the coordinator: a standalone page mounts the very module the console does,
+  through one standalone host for every service, in the library; the console's own bar, cards and notices use the
+  library too; and a check in the library, run by each project, fails on styling outside it. The order: the theme's
+  gaps, the host, the components the projects asked for, the check. The trial comes first.
+  Open, with the maintainer: a light theme or dark only; whether an address may have a path before it.
+
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
 - The repository carries an `LLMS.yaml` in its root, on the default branch since 2026-12-10. It refers

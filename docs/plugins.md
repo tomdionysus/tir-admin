@@ -4,8 +4,9 @@ A service keeps its admin screens as one route table, with two entries: its stan
 the plugin. `spike/service/` is a complete small example.
 
 The components, the styles, the API client and the contract's types are in the library,
-`tir-admin-ui`, taken at a tag. A plugin may do without all but the contract.
-Its `docs/components.md` lists what there is.
+`tir-admin-ui`, taken at a tag. Its `docs/components.md` lists what there is. Every admin is built on it,
+so that one service's screens look like another's, alone and in the console: where the library has a
+component, a colour, a size or a font, a service has none of its own. What it lacks is added to it.
 
 ```
 npm install --save-exact github:tomdionysus/tir-admin-ui#0.1.7
@@ -83,9 +84,8 @@ Import `tir-admin-ui/styles/all.css`, and the service's own stylesheet after it,
 and adopt them in `root`. A rule for `:root` or `body` finds
 nothing in a shadow root: write `:root, :host`. A `rem` is measured from the page's `html`
 element, whose size the console leaves at the browser's own (16px by default): a service whose standalone
-page sets another size there converts its `rem` sizes in the plugin, or they are drawn out of scale. The console's page declares Roboto. A plugin may use any
-other font: an `@font-face` in a shadow root is ignored, so add it to the page with `new FontFace(...)`
-and `document.fonts.add`, from its service's origin or one it reaches, and remove it on unmount.
+page sets another size there converts its `rem` sizes in the plugin, or they are drawn out of scale. The console's page declares Roboto, which is the
+font of every admin. The console refuses no plugin over its look.
 
 ## Building it
 
