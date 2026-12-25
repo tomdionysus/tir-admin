@@ -11,9 +11,9 @@ services, and every service's admin plugin has a higher priority. In progress, i
 0. A trial on three build machines, chosen by the maintainer on 2026-12-25 (relayed by the coordinator): untagged
    builds, test data, nothing live. Aonbharr on three nodes serves the console, one node of Lugh's `develop` signs
    people on, and services' plugins are added as each takes Lugh's tokens. The plan is `build/trial/plan.md`
-   (ignored). Lugh's trial node runs, with the console registered, and answers rightly on its own
-   machine; nothing has gone through the proxies yet. Waiting: the names, on the maintainer's go to Manannan; the
-   certificate, on the names; Aonbharr's build, on its token checks and a core. Mine meanwhile: build the console.
+   (ignored). Lugh's trial node runs, with the console registered; the names, the certificate and
+   the three proxies are up, and Lugh answers through them, by a post-quantum front of its own for the services. The
+   console is built. Waiting: Aonbharr's build, on its token checks and a core, and the set's libraries on two machines.
    Next: the console and Lugh alone, checked in three browsers; then one plugin at a time. The plan has the list of
    what is removed at the end.
 1. The live console waits for Lugh, by the maintainer's answer of 2026-12-24: nothing of it is installed until
