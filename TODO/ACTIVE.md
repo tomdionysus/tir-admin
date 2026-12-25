@@ -39,14 +39,10 @@ services, and every service's admin plugin has a higher priority. In progress, i
    coordinator, and correct the sentence on `lir:admin` in `docs/plugins.md`.
    Firefox and WebKit against a real Lugh are not tried.
 3. One look for every admin (Decisions, 2026-12-25). The library's session works on its branch `feature/one-look`: the
-   theme with light and dark, one standalone host, the components asked for, then the check. Waiting: the coordinator's answer on how a
-   page finds its base; nothing of it is built before that. The library's session agrees to the design: a fixed segment
-   `-` between the base and the page's own routes, so that the address alone tells it, with no request and a strict
-   content policy. The base ends before the first `/-/` or a final `/-`; every address the loader makes starts with the
-   page's origin, or a path beginning `//` would load a script from another host; a line is shown when the entry does not
-   load, since Aonbharr's fallback also answers the page for unknown addresses. Open: whether Dannan's kit serves a page
-   so. Set aside: a base tag written by the server (it rewrites every page, and the console is static files) and a search
-   upwards for the entry file (requests on every load). The console's
+   theme with light and dark, one standalone host, the components asked for, then the check. An admin is at the root of its own host name
+   (the maintainer, 2026-12-25), so nothing looks for a base. The console's part, after the trial, has one thing more: its
+   own files are named from the entry's address (`import.meta.url`) in place of the origin. The page itself must
+   still name its entry from the root once, or a deep address does not reload; the coordinator is told. The console's
    part follows the trial. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
@@ -401,15 +397,14 @@ configurable, and set so that no legitimate use meets them.
   and the shared host in `docs/plugins.md`. The host has two sign-ons, by password or by Lugh, and never a token
   typed in or put in a page's files.
   Both open questions are answered (the maintainer, the same day): "Dark and light", by the browser's own setting; and
-  "run-time base path handling and that should be in the common lib", so every admin, the console too, works under
-  any path as well as at the root of a host name. After the trial. The contract's part is agreed with the
-  coordinator, and goes into `docs/admin-api.md` and `docs/plugins.md` with the console's code for it: a service's
-  address may have a path; the manifest is read under that address; `entry` and `password` are written without a
-  leading slash and resolved against it, and with one mean what they do today; `apiBase` carries the path; the content
-  policy and CORS stay by origin, so services under one host name are not kept apart by the browser, share its
-  cookies and its session storage, and a service's user pages and its admin are never put on one host name; an admin's refresh cookie is
-  `__Host-<service>-admin`. The document says whether the contract stays 1, which is expected. Not yet settled: how a page finds its base when a deep address is
-  reloaded, designed once for the console and the library's host.
+  the path, changed later that day: "No, drop path. Just domain. But - write in such a way as the resulting SPA does
+  not assume it's under the root (relative links etc)". So an admin is at the root of its own host name, with no
+  prefix and no base found from the address (a marker segment `-` was designed for that and is not taken), and
+  no code assumes the root: files from the module's own address, calls from `apiBase`, links by the router, and `entry` and
+  `password` without a leading slash. The two documents say so since; the console already read such an
+  `entry`, so the contract stays 1. A standalone page keeps its token in session storage, so that a reload stays
+  signed on and closing the tab signs out ("Survive reload, tab only"); a service's user pages and its admin are
+  never on one host name, since a browser does not keep them apart there.
 
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
