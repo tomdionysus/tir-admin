@@ -38,15 +38,21 @@ services, and every service's admin plugin has a higher priority. In progress, i
    `<area>.write` under `lir` and `aonbharr` (04ec5b8, 2026-12-24), in no release yet. When it is in one: tell the
    coordinator, and correct the sentence on `lir:admin` in `docs/plugins.md`.
    Firefox and WebKit against a real Lugh are not tried.
-3. One look for every admin (Decisions, 2026-12-25). The library's session works on its branch `feature/one-look`: the
-   theme with light and dark, one standalone host, the components asked for, then the check. In work: one design for how a page is
-   given its base (`docs/admin-base.md`, the library's and ours merged): accepted by the
-   coordinator on 2026-12-25. Builds start after the trial, the library first, Dannan's part in its 0.17.0, then the console's:
-   its base by injection, the three tests by the library's `checkRouting` in Playwright, and the manifest's form with a
-   slash refused from 0.2.0. On the trial: try a path with `%2F` through HAProxy and Aonbharr, and report it.
-   The console then keeps its tokens in session storage too (Decisions). Every point of
-   the design is ruled. The library
-   writes its part now, on its branch. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
+3. One look for every admin, and real paths under an injected base (Decisions, 2026-12-25). The rule is
+   `docs/admin-base.md`, accepted, every point ruled. No page is released before it follows it, so the live console
+   waits for this too. In order:
+   - The library, now, on its branch `feature/one-look`: light and dark, the path helper with the spelling of awkward
+     names, the check and `checkRouting` (written, not yet run), and the standalone host, whose sign-on it is building.
+     It has the facts of Lugh's and Dannan's sign-ons from us. It waits 500 ms for a duplicated tab's lock, a guess
+     that its reload test is to measure in three browsers.
+   - Dannan's part, in its 0.17.0: the base, the filled page, the page answering last, routes by media type, the spelling.
+   - The console, after the trial, tests first and red: its base by injection everywhere, tokens in session storage (in
+     memory today) with the two cases of Lugh's refresh token, revoking it at sign-out, `checkRouting` and the library's
+     check in `npm run check`, the manifest's form with a slash refused from 0.2.0, light and dark, and its own bar,
+     cards and notices from the library. In `docs/admin-api.md` and `docs/plugins.md`: the shared standalone host, and
+     that a service's user app and admin never share a host name.
+   - On the trial: try a path with `%2F`, a trailing dot and `~.` through HAProxy and Aonbharr, and report it.
+   Still with the library's session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
 
