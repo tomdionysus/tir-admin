@@ -40,8 +40,8 @@ services, and every service's admin plugin has a higher priority. In progress, i
    Firefox and WebKit against a real Lugh are not tried.
 3. One look for every admin (Decisions, 2026-12-25). The library's session works on its branch `feature/one-look`: the
    theme with light and dark, one standalone host, the components asked for, then the check. In work: one design for how a page is
-   given its base (`build/designs/admin-base.md`, ignored, the library's and ours merged): waiting for the library's
-   and Dannan's word, then it goes to the coordinator, and nobody builds it before that is accepted. The console's
+   given its base (`build/designs/admin-base.md`, ignored, the library's and ours merged): agreed with the library's
+   and Dannan's sessions, now with the coordinator, and nobody builds it before that is accepted. The console's
    part follows the trial. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
