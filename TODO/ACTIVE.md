@@ -40,7 +40,10 @@ services, and every service's admin plugin has a higher priority. In progress, i
    Firefox and WebKit against a real Lugh are not tried.
 3. One look for every admin (Decisions, 2026-12-25). The library's session works on its branch `feature/one-look`: the
    theme with light and dark, one standalone host, the components asked for, then the check. Waiting: its answer on how a
-   page finds its base (proposed: the fixed loader looks upwards for its own entry file; nothing tried). The console's
+   page finds its base, then the coordinator's, who wants one design. Proposed: a fixed segment `-` between the base and
+   the page's own routes, so that the address alone tells it, with no request, no change to a server and a strict
+   content policy. Set aside: a base tag written by the server (it rewrites every page, and the console is static files)
+   and a search upwards for the entry file (requests on every load). The console's
    part follows the trial. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
@@ -401,7 +404,7 @@ configurable, and set so that no legitimate use meets them.
   address may have a path; the manifest is read under that address; `entry` and `password` are written without a
   leading slash and resolved against it, and with one mean what they do today; `apiBase` carries the path; the content
   policy and CORS stay by origin, so services under one host name are not kept apart by the browser, share its
-  cookies, and a service's user pages and its admin are never put on one host name; an admin's refresh cookie is
+  cookies and its session storage, and a service's user pages and its admin are never put on one host name; an admin's refresh cookie is
   `__Host-<service>-admin`. The document says whether the contract stays 1, which is expected. Not yet settled: how a page finds its base when a deep address is
   reloaded, designed once for the console and the library's host.
 
