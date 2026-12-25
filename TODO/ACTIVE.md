@@ -10,11 +10,14 @@ services, and every service's admin plugin has a higher priority. In progress, i
 
 0. A trial on three build machines, chosen by the maintainer on 2026-12-25 (relayed by the coordinator): untagged
    builds, test data, nothing live. The plan is `build/trial/plan.md` (ignored); its latest paragraphs win, and it
-   lists what is removed at the end. The console is up: Aonbharr serves it on three nodes, and the page, its deep
-   addresses and the manifests of Aonbharr, Louhi and Manannan answer through each. Nobody has signed on yet.
-   Next, in order: a test person enrols a passkey and signs on at each node, in three browsers (`build/trial/check.ts`,
-   never run, waiting for one core); the three plugins' screens with a real token, and a step-up; the coordinator is told,
-   and tells the maintainer, who already has a link of their own; then Ilmarinen, Mimir and Lir, one at a time, as each is built.
+   lists what is removed at the end. Checked on 2026-12-25 with a real Lugh token (`build/trial/check.ts`): enrolment by
+   link with a passkey, sign-on and reload through each of three nodes in Chromium and Firefox; every section of the
+   Aonbharr, Louhi and Manannan plugins (20) and a deep reload in each, in Chromium through one node. Not tried: WebKit
+   (Playwright's cannot make the front's post-quantum handshake), Lugh's own pages in Firefox, a real device's passkey, any
+   change made through a plugin, step-up. Found: Lugh's limit on open routes (30 at once, 30 a minute an address) can
+   stop a sign-on, and the console then says only "Lugh did not answer"; Lugh is told. First uploaded without content
+   types, so browsers saved the page: "up" now means opened in a browser, never a status code alone.
+   Next: Ilmarinen, Mimir and Lir, one at a time, as each is built; the step-up check before Mimir is shown.
 1. The live console waits for Lugh, by the maintainer's answer of 2026-12-24: nothing of it is installed until
    Lugh's directory runs on the cluster and the console can ask for a sign-on. The install plan
    (`build/live/install-plan.md`, ignored, draft 7) is accepted by the coordinator but for two parts held against
