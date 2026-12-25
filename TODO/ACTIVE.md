@@ -394,9 +394,14 @@ configurable, and set so that no legitimate use meets them.
   typed in or put in a page's files.
   Both open questions are answered (the maintainer, the same day): "Dark and light", by the browser's own setting; and
   "run-time base path handling and that should be in the common lib", so every admin, the console too, works under
-  any path as well as at the root of a host name. After the trial. The contract's part (a service's address with a
-  path, and a manifest entry relative to it) is with the coordinator; how a page finds its base when a deep address is
-  reloaded is still to be designed, once for the console and the library's host.
+  any path as well as at the root of a host name. After the trial. The contract's part is agreed with the
+  coordinator, and goes into `docs/admin-api.md` and `docs/plugins.md` with the console's code for it: a service's
+  address may have a path; the manifest is read under that address; `entry` and `password` are written without a
+  leading slash and resolved against it, and with one mean what they do today; `apiBase` carries the path; the content
+  policy and CORS stay by origin, so services under one host name are not kept apart by the browser, share its
+  cookies, and a service's user pages and its admin are never put on one host name; an admin's refresh cookie is
+  `__Host-<service>-admin`. The document says whether the contract stays 1, which is expected. Not yet settled: how a page finds its base when a deep address is
+  reloaded, designed once for the console and the library's host.
 
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
