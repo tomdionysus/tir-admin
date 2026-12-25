@@ -103,12 +103,14 @@ service's React and React Router. Linked by path it does not, and needs
 The service serves `/.well-known/tir-admin.json`:
 
 ```json
-{ "contract": 1, "version": "1.4.0", "entry": "/admin/plugin-3f9c.js" }
+{ "contract": 1, "version": "1.4.0", "entry": "admin/plugin-3f9c.js" }
 ```
 
-`entry` is on the same origin. A contract the console does not follow is refused, and the message
+`entry` is on the same origin, and is written without a leading slash. The form with one
+(`"/admin/plugin-3f9c.js"`) is read by the console's 0.1 releases and refused from 0.2.0; the same holds for
+`password`. A contract the console does not follow is refused, and the message
 says which side needs the upgrade. A service whose standalone page signs people on with a password adds
-`"password": "/session"` ([admin-api.md](admin-api.md)); the console passes over it, as it does any field
+`"password": "session"` ([admin-api.md](admin-api.md)); the console passes over it, as it does any field
 it does not know.
 
 The manifest, the module and the API answer the console's origin, and the API is shaped as every

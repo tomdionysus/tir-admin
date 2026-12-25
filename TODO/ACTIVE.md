@@ -40,9 +40,10 @@ services, and every service's admin plugin has a higher priority. In progress, i
    Firefox and WebKit against a real Lugh are not tried.
 3. One look for every admin (Decisions, 2026-12-25). The library's session works on its branch `feature/one-look`: the
    theme with light and dark, one standalone host, the components asked for, then the check. In work: one design for how a page is
-   given its base (`build/designs/admin-base.md`, ignored, the library's and ours merged): agreed with the library's
-   and Dannan's sessions, now with the coordinator, and nobody builds it before that is accepted. The console's
-   part follows the trial. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
+   given its base (`build/designs/admin-base.md`, ignored, the library's and ours merged): accepted by the
+   coordinator on 2026-12-25. Builds start after the trial, the library first, Dannan's part in its 0.17.0, then the console's:
+   its base by injection, the three tests by the library's `checkRouting` in Playwright, and the manifest's form with a
+   slash refused from 0.2.0. On the trial: try a path with `%2F` through HAProxy and Aonbharr, and report it. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
 
@@ -401,7 +402,7 @@ configurable, and set so that no legitimate use meets them.
   linking works properly. No exceptions." From it, by the coordinator: the shell is given its base and hands it to the
   plugin; nothing in a page or a plugin names a fixed path; and each project's gate opens a hard link, reloads and follows
   a link under a base that is not `/`. No admin page ships, merges or is tagged without that, after the trial, which keeps today's
-  build. The two contract documents wait for the accepted design. A standalone page keeps its token in session storage, so that a reload stays
+  build. The design is accepted; so far the contract documents state only the manifest's addresses, and the rest follows the build. A standalone page keeps its token in session storage, so that a reload stays
   signed on and closing the tab signs out ("Survive reload, tab only"); a service's user pages and its admin are
   never on one host name, since a browser does not keep them apart there.
 

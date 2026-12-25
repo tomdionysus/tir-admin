@@ -73,7 +73,7 @@ is in use.
 ## Signing on with a password
 
 For a standalone page, and for a plugin that signs on to a system outside its cluster's Lugh. A service
-need not offer it. One that does says so in its manifest, `"password": "/session"`, and Dannan's kit serves
+need not offer it. One that does says so in its manifest, `"password": "session"`, and Dannan's kit serves
 it. The console itself never asks for a service's password.
 
 - `POST /session` with `{"username": "...", "password": "..."}` answers `200` with `token`, `token_type`
