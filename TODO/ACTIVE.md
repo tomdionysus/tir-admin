@@ -12,7 +12,8 @@ services, and every service's admin plugin has a higher priority. In progress, i
    builds, test data, nothing live. Aonbharr on three nodes serves the console, one node of Lugh's `develop` signs
    people on, and services' plugins are added as each takes Lugh's tokens. The plan is `build/trial/plan.md`
    (ignored). Lugh's trial node runs, with the console registered; the names, the certificate and
-   the three proxies are up, and Lugh answers through them, by a post-quantum front of its own for the services. The
+   the proxies are up on two of the three machines (the third has been down since 2026-12-25 20:14Z; a fourth may take
+   its place once Aonbharr has a binary), and Lugh answers through them, by a post-quantum front of its own for the services. The
    console is built. Manannan's and Louhi's nodes run and answer through the proxies; their screens are
    not tried until the console is up. Waiting: Aonbharr's build, on a core. Next: the console, Lugh and those two
    checked in three browsers; then one plugin at a time. The plan has the list of
@@ -37,11 +38,12 @@ services, and every service's admin plugin has a higher priority. In progress, i
    `<area>.write` under `lir` and `aonbharr` (04ec5b8, 2026-12-24), in no release yet. When it is in one: tell the
    coordinator, and correct the sentence on `lir:admin` in `docs/plugins.md`.
    Firefox and WebKit against a real Lugh are not tried.
-3. The library's session, when it runs again: react-router 8 is out (widen the `^7` peer range, do not
-   drop 7: Lugh's packages build on Node 20.19, and 8 needs 22.22), and Firefox 162's console warning.
-   Mimir asks for a live rate tile, and Lir for `Shown`, `Heading` and `Copyable` of `screens/Reading`
-   to be exported. Its badge breaks "NOT READY" over two lines in a narrow column. `textarea` has no style: Aonbharr's
-   form is the second project to need one, which is that session's own rule for taking it in.
+3. One look for every admin (Decisions, 2026-12-25). The library's session works on its branch `feature/one-look`: the
+   theme with light and dark, one standalone host, the components asked for, then the check. Waiting: its answer on how a
+   page finds its base (proposed: the fixed loader looks upwards for its own entry file; nothing tried). The console's
+   part follows the trial. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
+   Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
+   tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
 
 **The live console, as decided** (see Decisions): behind Lugh's sign-on from its first day; four nodes; a host
 name of its own, apart from Lugh's. Served by Aonbharr alone, over plain HTTP on loopback behind HAProxy.
