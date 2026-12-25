@@ -392,7 +392,11 @@ configurable, and set so that no legitimate use meets them.
   The console's part, once that is there: its bar, cards and notices onto the library, the check in `npm run check`,
   and the shared host in `docs/plugins.md`. The host has two sign-ons, by password or by Lugh, and never a token
   typed in or put in a page's files.
-  Open, with the maintainer: a light theme or dark only; whether an address may have a path before it.
+  Both open questions are answered (the maintainer, the same day): "Dark and light", by the browser's own setting; and
+  "run-time base path handling and that should be in the common lib", so every admin, the console too, works under
+  any path as well as at the root of a host name. After the trial. The contract's part (a service's address with a
+  path, and a manifest entry relative to it) is with the coordinator; how a page finds its base when a deep address is
+  reloaded is still to be designed, once for the console and the library's host.
 
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
 
