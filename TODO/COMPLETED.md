@@ -1,5 +1,14 @@
 # Tir Admin: completed work
 
+## 2026-12-25: a plugin may compile WebAssembly
+
+- `'wasm-unsafe-eval'` in the content policy, for an open and a closed list; `eval` stays refused, and tested so.
+- Red without it: three unit tests, and a compile in Chromium, Firefox and WebKit. Green on a build machine: type
+  check; 130 of 130 unit tests; `console.test.ts` and `closed.test.ts`, 22 of 22 in each of the three browsers.
+- WebKit announces no refusal of WebAssembly, so there `console.test.ts` (the open list) would pass without the
+  change; `closed.test.ts` compiles a module and does show it.
+- Not run: the two other browser test files (`apiShape`, `shared`), and WebAssembly inside a worker.
+
 ## 2026-12-24: the closed list
 
 - Nobody who has not signed on may read which services there are, on the screen, in a file or in the content policy:

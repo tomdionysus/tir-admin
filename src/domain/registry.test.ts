@@ -92,7 +92,7 @@ describe("an address", () => {
 
 it("lets the registry's origins and no others run code or be spoken to", () => {
 	const policy = contentPolicy(parseRegistry({ clusters: [cluster()] }));
-	expect(policy).toContain(`script-src 'self' ${LOADER_HASH} https://lir.test;`);
+	expect(policy).toContain(`script-src 'self' ${LOADER_HASH} 'wasm-unsafe-eval' https://lir.test;`);
 	expect(policy).toContain("connect-src 'self' blob: https://lugh.test https://lir.test wss://lir.test;");
 	expect(policy).toContain("default-src 'none';");
 });
@@ -107,7 +107,7 @@ it("speaks to no issuer for a cluster with no sign-on, and to no service it only
 
 it("lets a plugin speak to its service's further origins and draw from them, but run code only from its service", () => {
 	const policy = contentPolicy(parseRegistry({ clusters: [cluster({ services: [service({ reaches: ["https://tenants.other.test"] })] })] }));
-	expect(policy).toContain(`script-src 'self' ${LOADER_HASH} https://lir.test;`);
+	expect(policy).toContain(`script-src 'self' ${LOADER_HASH} 'wasm-unsafe-eval' https://lir.test;`);
 	expect(policy).toContain("connect-src 'self' blob: https://lugh.test https://lir.test https://tenants.other.test wss://lir.test wss://tenants.other.test;");
 	expect(policy).toContain("img-src 'self' data: blob: https://lir.test https://tenants.other.test;");
 	expect(policy).toContain("font-src 'self' https://lir.test https://tenants.other.test;");
@@ -135,7 +135,7 @@ describe("a closed list", () => {
 
 	it("has a policy that names the operator's hosts and no service", () => {
 		const policy = contentPolicy(closed(["https://*.test"]), home);
-		expect(policy).toContain(`script-src ${LOADER_HASH} 'strict-dynamic';`);
+		expect(policy).toContain(`script-src ${LOADER_HASH} 'wasm-unsafe-eval' 'strict-dynamic';`);
 		expect(policy).toContain("connect-src 'self' blob: https://home.test https://*.test wss://*.test;");
 		expect(policy).not.toMatch(/lir|lugh/);
 	});

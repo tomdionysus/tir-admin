@@ -76,6 +76,8 @@ it("signs on for the list alone, then shows it, with who opened it", async () =>
 	expect(new URL(asked).searchParams.get("scope")).toBe("openid profile offline_access tir-admin:read");
 	expect(await page.getByRole("banner").innerText()).toContain("Ada");
 	expect(await stored()).toEqual([0, 0]);
+	// A plugin may compile WebAssembly here too; this is the smallest module there is.
+	expect(await page.evaluate(() => WebAssembly.compile(new Uint8Array([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0])).then(() => "compiled", String))).toBe("compiled");
 	expect(complaints).toEqual([]);
 });
 

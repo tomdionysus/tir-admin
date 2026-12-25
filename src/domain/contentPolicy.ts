@@ -20,6 +20,10 @@ import { covers, pluginServices, type Registry, RegistryError, type SignIn } fro
 // digest at hand; a test compares them.
 export const LOADER_HASH = "'sha256-nAtOtjLnWuLkeTH0MpThBdYVYj305ZjMLsf3gNs5nFI='";
 
+// Lets code that already runs here compile WebAssembly, as it may on a plugin's standalone page. Text is
+// still not run as code.
+const WASM = "'wasm-unsafe-eval'";
+
 // The same origin's WebSockets: a policy that names https:// does not name wss:// in every browser.
 const socketOf = (origin: string) => origin.replace(/^http/, "ws");
 
@@ -30,13 +34,13 @@ export function contentPolicy(registry: Registry, home?: SignIn): string {
 	const services = distinct(plugged.map(service => service.origin));
 	const reached = distinct(plugged.flatMap(service => service.reaches));
 	const lughs = distinct(registry.clusters.flatMap(cluster => (cluster.signIn ? [new URL(cluster.signIn.issuer).origin] : [])));
-	if (!home) return written(["'self'", LOADER_HASH, ...services], lughs, [...new Set([...services, ...reached])], services);
+	if (!home) return written(["'self'", LOADER_HASH, WASM, ...services], lughs, [...new Set([...services, ...reached])], services);
 
 	const own = new URL(home.issuer).origin;
 	const hosts = registry.hosts ?? [];
 	const outside = [...services, ...reached, ...lughs].find(origin => origin !== own && !hosts.some(host => covers(host, origin)));
 	if (outside !== undefined) throw new RegistryError(`"hosts" does not let in ${outside}`);
-	return written([LOADER_HASH, "'strict-dynamic'"], [own], hosts, hosts);
+	return written([LOADER_HASH, WASM, "'strict-dynamic'"], [own], hosts, hosts);
 }
 
 function written(scripts: string[], lughs: string[], drawn: string[], workers: string[]): string {

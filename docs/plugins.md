@@ -64,7 +64,8 @@ table's find box waits for a pause in typing before it asks the service; without
   `hosts` instead, which must cover them ([architecture.md](architecture.md)). It refuses any other, so a
   service tells the operator every origin its screens need. WebSockets, sound, video, images and frames work with the service's own
   origin and those listed, and from a `blob:` the plugin makes. A worker is started from a `blob:`,
-  since a browser starts none from another origin's address.
+  since a browser starts none from another origin's address. WebAssembly compiles; text is never run as
+  code (`eval`, `new Function`).
 - On a 401, call `host.reauthenticate()`. Where the 401 asks for more assurance, or a more recent
   sign-on, call it with the challenge's `acr_values` and `max_age` as they stand, which the library's
   client reads and hands to `onUnauthorised`: the console passes them to Lugh unchanged. The page leaves and

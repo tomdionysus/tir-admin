@@ -36,6 +36,8 @@ services, and every service's admin plugin has a higher priority. In progress, i
 
 **The live console, as decided** (see Decisions): behind Lugh's sign-on from its first day; four nodes; a host
 name of its own, apart from Lugh's. Served by Aonbharr alone, over plain HTTP on loopback behind HAProxy.
+The nodes drop inbound by default since 2026-12-25, and a new port goes to the coordinator first; the console needs
+none but 443, already in use there.
 What stands before it:
 
 - Lugh's directory on the cluster, on a release with the CORS above. By Lugh's session (2026-12-24) that is
@@ -273,12 +275,12 @@ configurable, and set so that no legitimate use meets them.
 
 - **The Node floor is 24.15** (mine, 2026-12-23). Reason: jsdom 31's engine range.
 
-- **The content policy lets a plugin use sockets, sound, video, frames, workers and `blob:`** (mine,
+- **The content policy lets a plugin use sockets, sound, video, frames, workers, `blob:` and WebAssembly** (mine,
   2026-12-23, under the capability principle). Media and frames come from the service's origin and its
   `reaches`, whose `https` form covers `wss` too; workers from the service's origin or a `blob:`. Reason:
-  its standalone page may do all of these. Code still runs from no origin but the services' own. Not
-  settled: WebAssembly (`'wasm-unsafe-eval'`) stays refused, and no service has it; by the principle it
-  is to be allowed, or put to the maintainer, as the next change to the policy.
+  its standalone page may do all of these. Code still runs from no origin but the services' own. It may
+  compile WebAssembly too (`'wasm-unsafe-eval'`; mine, 2026-12-25, by the same principle), in an open and a closed
+  list; `eval` stays refused, and no service has asked for it.
 - **The console speaks of clusters and services, not machines** (the maintainer, 2026-12-23: "tir admins
   a cluster"). So its cards name a service and not its host and port (mine, from that).
 - **The console prescribes no `Permissions-Policy`** (mine, 2026-12-23). Reason: it would take the

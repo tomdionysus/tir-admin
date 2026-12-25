@@ -68,7 +68,7 @@ it("draws its front page from its own files alone", async () => {
 	expect(complaints).toEqual([]);
 });
 
-it("lets a plugin use sockets, sound, frames, workers and blobs, and still refuses an origin not listed", async () => {
+it("lets a plugin use sockets, sound, frames, workers, blobs and WebAssembly, and still refuses text as code and an origin not listed", async () => {
 	await page.goto(stack.console);
 	await page.getByRole("link", { name: "Lir" }).waitFor();
 	// Only what the policy refuses is counted: nothing here answers a socket, nor need the browser play.
@@ -95,6 +95,8 @@ it("lets a plugin use sockets, sound, frames, workers and blobs, and still refus
 			await done;
 			element.remove();
 		};
+		// The smallest module there is: the header alone.
+		const module = new Uint8Array([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]);
 		return {
 			socket: await attempt(() => settled(new WebSocket(socket), "open", "error", "close")),
 			request: await attempt(() => fetch(blob("x", "text/plain"))),
@@ -102,10 +104,12 @@ it("lets a plugin use sockets, sound, frames, workers and blobs, and still refus
 			sound: await attempt(drawn("audio", blob("x", "audio/wav"))),
 			frame: await attempt(drawn("iframe", blob("<p>framed</p>", "text/html"))),
 			worker: await attempt(() => settled(new Worker(blob("postMessage(1)", "text/javascript")), "message", "error")),
+			compiled: await attempt(() => WebAssembly.compile(module)),
+			text: await attempt(async () => new Function("return 1")),
 			unlisted: await attempt(() => fetch("https://unlisted.invalid/")),
 		};
 	});
-	expect(refused).toEqual({ socket: [], request: [], image: [], sound: [], frame: [], worker: [], unlisted: ["connect-src"] });
+	expect(refused).toEqual({ socket: [], request: [], image: [], sound: [], frame: [], worker: [], compiled: [], text: ["script-src"], unlisted: ["connect-src"] });
 });
 
 it("signs on and opens a deep address, then follows the plugin's own navigation", async () => {
