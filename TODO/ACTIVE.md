@@ -12,8 +12,8 @@ services, and every service's admin plugin has a higher priority. In progress, i
    builds, test data, nothing live. Aonbharr on three nodes serves the console, one node of Lugh's `develop` signs
    people on, and services' plugins are added as each takes Lugh's tokens. The plan is `build/trial/plan.md`
    (ignored). Lugh's trial node runs, with the console registered; the names, the certificate and
-   the proxies are up on two of the three machines (the third has been down since 2026-12-25 20:14Z; a fourth may take
-   its place once Aonbharr has a binary), and Lugh answers through them, by a post-quantum front of its own for the services. The
+   the three proxies are up and
+   start again at boot (not tried by a reboot), and Lugh answers through them, by a post-quantum front of its own for the services. The
    console is built. Manannan's and Louhi's nodes run and answer through the proxies; their screens are
    not tried until the console is up. Waiting: Aonbharr's build, on a core. Next: the console, Lugh and those two
    checked in three browsers; then one plugin at a time. The plan has the list of
@@ -42,7 +42,8 @@ services, and every service's admin plugin has a higher priority. In progress, i
    theme with light and dark, one standalone host, the components asked for, then the check. An admin is at the root of its own host name
    (the maintainer, 2026-12-25), so nothing looks for a base. The console's part, after the trial, has one thing more: its
    own files are named from the entry's address (`import.meta.url`) in place of the origin. The page itself must
-   still name its entry from the root once, or a deep address does not reload; the coordinator is told. The console's
+   still name its entry from its mount once, or a deep address does not reload: agreed with the coordinator, that line
+   taken from the build setting (Vite's base, by default `/`), and none in the code. The console's
    part follows the trial. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
