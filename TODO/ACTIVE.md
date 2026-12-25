@@ -8,6 +8,11 @@ The console is built on the library, `tir-admin-ui` 0.1.7, and is on `develop`, 
 The maintainer's orders of 2026-12-23: the console goes onto the live cluster with all the correct
 services, and every service's admin plugin has a higher priority. In progress, in order:
 
+0. A trial on three build machines, chosen by the maintainer on 2026-12-25 (relayed by the coordinator): untagged
+   builds, test data, nothing live. Aonbharr on three nodes serves the console, one node of Lugh's `develop` signs
+   people on, and services' plugins are added as each takes Lugh's tokens. The plan is `build/trial/plan.md`
+   (ignored). Nothing is started. Next: the console and Lugh alone, when Aonbharr has a build on the chosen set and
+   the names and the certificate are settled (the coordinator asks the maintainer); then one plugin at a time.
 1. The live console waits for Lugh, by the maintainer's answer of 2026-12-24: nothing of it is installed until
    Lugh's directory runs on the cluster and the console can ask for a sign-on. The install plan
    (`build/live/install-plan.md`, ignored, draft 7) is accepted by the coordinator but for two parts held against
@@ -127,6 +132,10 @@ configurable, and set so that no legitimate use meets them.
 
 ## Decisions (the maintainer, 2026-12-10)
 
+- **The trial is apart from the live console** (2026-12-25): the wait for Lugh's directory, for the live one, stands.
+  In the trial alone `config.json` may be read without a sign-on (the coordinator), since Aonbharr cannot refuse it
+  yet, and Lugh is one node, since its `develop` keeps its directory on one node's disk. Both are told to the
+  maintainer with the trial.
 - **Any number of nodes** (the maintainer, 2026-12-24, to every project that stores data): "All projects that store
   data need to be: any number of nodes. nodes can come and go. nodes add redundancy and capacity. No node special, no
   (permanent) role special." The console stores none. What follows here: a service's `origin` and a Lugh's `issuer` are
