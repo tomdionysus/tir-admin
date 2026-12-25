@@ -13,10 +13,9 @@ services, and every service's admin plugin has a higher priority. In progress, i
    people on, and services' plugins are added as each takes Lugh's tokens. The plan is `build/trial/plan.md`
    (ignored). Lugh's trial node runs, with the console registered; the names, the certificate and
    the three proxies are up, and Lugh answers through them, by a post-quantum front of its own for the services. The
-   console is built. Manannan's node runs and answers through the proxies, the first service; its screens are not
-   tried until the console is up. Louhi's node has passed its first run and
-   follows its token check. Waiting: Aonbharr's build, on a core. Next: the console, Lugh and Manannan checked in
-   three browsers; then one plugin at a time. The plan has the list of
+   console is built. Manannan's and Louhi's nodes run and answer through the proxies; their screens are
+   not tried until the console is up. Waiting: Aonbharr's build, on a core. Next: the console, Lugh and those two
+   checked in three browsers; then one plugin at a time. The plan has the list of
    what is removed at the end.
 1. The live console waits for Lugh, by the maintainer's answer of 2026-12-24: nothing of it is installed until
    Lugh's directory runs on the cluster and the console can ask for a sign-on. The install plan
