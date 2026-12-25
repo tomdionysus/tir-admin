@@ -39,11 +39,14 @@ services, and every service's admin plugin has a higher priority. In progress, i
    coordinator, and correct the sentence on `lir:admin` in `docs/plugins.md`.
    Firefox and WebKit against a real Lugh are not tried.
 3. One look for every admin (Decisions, 2026-12-25). The library's session works on its branch `feature/one-look`: the
-   theme with light and dark, one standalone host, the components asked for, then the check. Waiting: its answer on how a
-   page finds its base, then the coordinator's, who wants one design. Proposed: a fixed segment `-` between the base and
-   the page's own routes, so that the address alone tells it, with no request, no change to a server and a strict
-   content policy. Set aside: a base tag written by the server (it rewrites every page, and the console is static files)
-   and a search upwards for the entry file (requests on every load). The console's
+   theme with light and dark, one standalone host, the components asked for, then the check. Waiting: the coordinator's answer on how a
+   page finds its base; nothing of it is built before that. The library's session agrees to the design: a fixed segment
+   `-` between the base and the page's own routes, so that the address alone tells it, with no request and a strict
+   content policy. The base ends before the first `/-/` or a final `/-`; every address the loader makes starts with the
+   page's origin, or a path beginning `//` would load a script from another host; a line is shown when the entry does not
+   load, since Aonbharr's fallback also answers the page for unknown addresses. Open: whether Dannan's kit serves a page
+   so. Set aside: a base tag written by the server (it rewrites every page, and the console is static files) and a search
+   upwards for the entry file (requests on every load). The console's
    part follows the trial. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
