@@ -43,7 +43,10 @@ services, and every service's admin plugin has a higher priority. In progress, i
    given its base (`build/designs/admin-base.md`, ignored, the library's and ours merged): accepted by the
    coordinator on 2026-12-25. Builds start after the trial, the library first, Dannan's part in its 0.17.0, then the console's:
    its base by injection, the three tests by the library's `checkRouting` in Playwright, and the manifest's form with a
-   slash refused from 0.2.0. On the trial: try a path with `%2F` through HAProxy and Aonbharr, and report it. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
+   slash refused from 0.2.0. On the trial: try a path with `%2F` through HAProxy and Aonbharr, and report it.
+   Open: whether a refresh after a sign-on by Lugh may cost one redirect, tokens staying in memory (with the maintainer);
+   whether releases before Dannan 0.17.0 carry today's page (the same); the spelling of names that cannot stand in
+   an address, in its narrower form (with the coordinator). The library writes its part now, on its branch. Still with that session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
 
@@ -403,7 +406,10 @@ configurable, and set so that no legitimate use meets them.
   plugin; nothing in a page or a plugin names a fixed path; and each project's gate opens a hard link, reloads and follows
   a link under a base that is not `/`. No admin page ships, merges or is tagged without that, after the trial, which keeps today's
   build. The same rule holds for services' user apps (the maintainer, the same day: "Yes, same rule"), and an admin has a listener of its
-  own. The design is accepted; so far the contract documents state only the rule on addresses and the manifest's form, and the rest follows the build. A standalone page keeps its token in session storage, so that a reload stays
+  own. Ruled by the coordinator with it: the
+  console's install step writes the base into its page, since the store serves the bytes as they are; a plugin finds its files beside
+  its module, since in the console `basePath` is the console's path; a route a service registered answers before the page; the
+  manifest's form with a slash is refused from 0.2.0, so that the old form has an end. The design is accepted; so far the contract documents state only the rule on addresses and the manifest's form, and the rest follows the build. A standalone page keeps its token in session storage, so that a reload stays
   signed on and closing the tab signs out ("Survive reload, tab only"); a service's user pages and its admin are
   never on one host name, since a browser does not keep them apart there.
 
