@@ -9,15 +9,12 @@ The maintainer's orders of 2026-12-23: the console goes onto the live cluster wi
 services, and every service's admin plugin has a higher priority. In progress, in order:
 
 0. A trial on three build machines, chosen by the maintainer on 2026-12-25 (relayed by the coordinator): untagged
-   builds, test data, nothing live. Aonbharr on three nodes serves the console, one node of Lugh's `develop` signs
-   people on, and services' plugins are added as each takes Lugh's tokens. The plan is `build/trial/plan.md`
-   (ignored). Lugh's trial node runs, with the console registered; the names, the certificate and
-   the three proxies are up and
-   start again at boot (not tried by a reboot), and Lugh answers through them, by a post-quantum front of its own for the services. The
-   console is built. Manannan's and Louhi's nodes run and answer through the proxies; their screens are
-   not tried until the console is up. Waiting: Aonbharr's build, on a core. Next: the console, Lugh and those two
-   checked in three browsers; then one plugin at a time. The plan has the list of
-   what is removed at the end.
+   builds, test data, nothing live. The plan is `build/trial/plan.md` (ignored); its latest paragraphs win, and it
+   lists what is removed at the end. The console is up: Aonbharr serves it on three nodes, and the page, its deep
+   addresses and the manifests of Aonbharr, Louhi and Manannan answer through each. Nobody has signed on yet.
+   Next, in order: a test person enrols a passkey and signs on at each node, in three browsers (`build/trial/check.ts`,
+   never run, waiting for one core); the three plugins' screens with a real token, and a step-up; the coordinator is told,
+   and tells the maintainer, who already has a link of their own; then Ilmarinen, Mimir and Lir, one at a time, as each is built.
 1. The live console waits for Lugh, by the maintainer's answer of 2026-12-24: nothing of it is installed until
    Lugh's directory runs on the cluster and the console can ask for a sign-on. The install plan
    (`build/live/install-plan.md`, ignored, draft 7) is accepted by the coordinator but for two parts held against
@@ -51,7 +48,9 @@ services, and every service's admin plugin has a higher priority. In progress, i
      check in `npm run check`, the manifest's form with a slash refused from 0.2.0, light and dark, and its own bar,
      cards and notices from the library. In `docs/admin-api.md` and `docs/plugins.md`: the shared standalone host, and
      that a service's user app and admin never share a host name.
-   - On the trial: try a path with `%2F`, a trailing dot and `~.` through HAProxy and Aonbharr, and report it.
+   - Tried on the trial, 2026-12-25: HAProxy 3.0.11 passes `%2F`, trailing dots, `~.`, `%2E%2E` and `//` on unchanged, over
+     HTTP/1.1 and HTTP/2, and Aonbharr's fallback answers the page for them (`//` not tried there). How each service's own
+     router reads them is still owed, service by service.
    Still with the library's session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
