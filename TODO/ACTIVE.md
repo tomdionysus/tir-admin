@@ -388,6 +388,10 @@ configurable, and set so that no legitimate use meets them.
   through one standalone host for every service, in the library; the console's own bar, cards and notices use the
   library too; and a check in the library, run by each project, fails on styling outside it. The order: the theme's
   gaps, the host, the components the projects asked for, the check. The trial comes first.
+  The library's own session does the library's part, on a branch (the maintainer, 2026-12-25: "Talk to its session").
+  The console's part, once that is there: its bar, cards and notices onto the library, the check in `npm run check`,
+  and the shared host in `docs/plugins.md`. The host has two sign-ons, by password or by Lugh, and never a token
+  typed in or put in a page's files.
   Open, with the maintainer: a light theme or dark only; whether an address may have a path before it.
 
 ## Standing orders (the maintainer's, 2026-12-10, relayed by the Lir Development Cluster session)
