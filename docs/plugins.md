@@ -103,23 +103,13 @@ service's React and React Router. Linked by path it does not, and needs
 The service serves `/.well-known/tir-admin.json`:
 
 ```json
-{ "contract": 1, "version": "1.4.0", "entry": "admin/plugin-3f9c.js" }
+{ "contract": 1, "version": "1.4.0", "entry": "/admin/plugin-3f9c.js" }
 ```
 
-`entry` is written without a leading slash, and read from the service's address: the manifest's own, less
-`/.well-known/tir-admin.json`. So the module above is at `<service>/admin/plugin-3f9c.js`. It must be on the
-service's origin. One written with a leading slash, as services wrote it before, is still taken. A contract the console does not follow is refused, and the message
+`entry` is on the same origin. A contract the console does not follow is refused, and the message
 says which side needs the upgrade. A service whose standalone page signs people on with a password adds
-`"password": "session"`, read the same way ([admin-api.md](admin-api.md)); the console passes over it, as it does any field
+`"password": "/session"` ([admin-api.md](admin-api.md)); the console passes over it, as it does any field
 it does not know.
-
-An admin is served at the root of a host name of its own, but no code in it assumes so. The module finds its
-files from its own address (`import.meta.url`), builds each call by joining onto `host.apiBase`, and makes
-its links through its router.
-
-A browser keeps origins apart, not paths. Services put under one host name share its cookies and its session
-storage, and each can read what another keeps there. So a service's user pages and its admin are never on one
-host name.
 
 The manifest, the module and the API answer the console's origin, and the API is shaped as every
 service's is: its paths, errors, scopes, versioned changes, pages and CORS are in
