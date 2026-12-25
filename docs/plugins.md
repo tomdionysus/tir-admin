@@ -119,6 +119,16 @@ service's is: its paths, errors, scopes, versioned changes, pages and CORS are i
 (the audience is not enough), answers a token too weak for a route as RFC 9470 says, and allows the
 console's origin on its errors and event streams too, or the plugin cannot see a 401.
 
+## Addresses
+
+Every screen has a real path: no hash and no query names a screen, though a list may keep its page, filter
+and order in the query. The page is given its base by whatever serves it and hands it to the plugin as
+`host.basePath`; nothing in a page or a plugin names a fixed path. A hard link and a refresh open the same
+screen under any base, and each project's own browser tests show it under one that is not `/`. A service's
+user app keeps the same rule for its base, its fallback and its tests; its shell is its own.
+
+This is the rule for what is built from here on. The console itself still expects the root of its host.
+
 ## At Lugh
 
 The console is one `spa` application in each cluster:

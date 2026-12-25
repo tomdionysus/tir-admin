@@ -402,7 +402,8 @@ configurable, and set so that no legitimate use meets them.
   linking works properly. No exceptions." From it, by the coordinator: the shell is given its base and hands it to the
   plugin; nothing in a page or a plugin names a fixed path; and each project's gate opens a hard link, reloads and follows
   a link under a base that is not `/`. No admin page ships, merges or is tagged without that, after the trial, which keeps today's
-  build. The design is accepted; so far the contract documents state only the manifest's addresses, and the rest follows the build. A standalone page keeps its token in session storage, so that a reload stays
+  build. The same rule holds for services' user apps (the maintainer, the same day: "Yes, same rule"), and an admin has a listener of its
+  own. The design is accepted; so far the contract documents state only the rule on addresses and the manifest's form, and the rest follows the build. A standalone page keeps its token in session storage, so that a reload stays
   signed on and closing the tab signs out ("Survive reload, tab only"); a service's user pages and its admin are
   never on one host name, since a browser does not keep them apart there.
 
