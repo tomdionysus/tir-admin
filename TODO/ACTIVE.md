@@ -73,6 +73,8 @@ What stands before it:
 - Aonbharr on four nodes, by the maintainer's answer in its session. It is taking the number back to the
   maintainer with its costs, so it may change; the plan does not depend on it. The proxies' change has
   its own yes (2026-12-24), to be made once Lugh's directory runs on the cluster.
+- Every hop takes request headers of at least 16 KiB, since Lugh's post-quantum tokens will be about 5 KiB, and over
+  12 with a proof (the coordinator, 2026-12-25). HAProxy's default buffer did not, in the trial; a larger one did.
 - The host's frontend is hybrid-only from its first day (`X25519MLKEM768`, TLS 1.3), on a
   bind of its own; HAProxy there runs on OpenSSL 3.5, as Ilmarinen read. After the reload, a hybrid client
   must negotiate it and an X25519-only one be refused. An armed revert and `haproxy -c` before any reload;
