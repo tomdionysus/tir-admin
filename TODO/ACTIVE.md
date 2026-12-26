@@ -5,7 +5,11 @@
 The console is built on the library, `tir-admin-ui` 0.1.7, and is on `develop`, pushed to
 `origin` (GitHub, public) and `forge` (its backup); every branch and tag goes to both, always.
 
-Now (2026-12-26): only the contract and the plugin table are kept current here. No code is in work, and none starts until the
+Stood down (2026-12-26, the maintainer's order, relayed by the coordinator): nothing new starts here until the coordinator says
+work goes on. Then, in order: push `docs/etag-and-change-id` to `forge`, which refused it (it is on `origin`); on the
+maintainer's yes, squash it into `develop`, push both and delete the branch; see whether the library's 0.1.8 is tagged.
+
+Before that order: only the contract and the plugin table are kept current here. No code is in work, and none starts until the
 routing work is given back, after the services' conformance. Waiting: the library's 0.1.8, with
 the maintainer's yes to its merge and tag (2026-12-26), not seen tagged yet; and the maintainer's yes to merge
 `docs/etag-and-change-id` here. A plugin whose service keeps merged objects must send `If-Held` by it before that
