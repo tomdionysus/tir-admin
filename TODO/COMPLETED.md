@@ -1,5 +1,18 @@
 # Tir Admin: completed work
 
+## 2026-12-26: the trial on three build machines, ended and removed
+
+- Untagged builds and test data, 2026-12-25 to 26: Aonbharr on three nodes serving the console behind HAProxy, a real
+  Lugh for the sign-on, and the Aonbharr, Louhi and Manannan plugins over their real services.
+- Passed, headless: enrolment by link with a passkey (Chromium); sign-on, the list and a reload through each node in
+  Chromium and Firefox; all 20 sections of the three plugins and a deep reload in each, in Chromium through one node.
+- Found: the first upload carried no content types, so browsers saved the page as a file, though the status codes were
+  right. "Up" now means opened in a browser. Lugh's limit on open routes can stop a sign-on.
+- Not covered: WebKit (Playwright's cannot make the front's post-quantum handshake), Lugh's own pages in Firefox, a
+  real device's passkey, step-up, any change through a plugin, Ilmarinen, Mimir and Lir.
+- Removed from all four build machines: this project's proxies and their unit, the trial's authority, certificates
+  and keys, the test person's sign-in, and the hosts line. Each service's session removes its own node.
+
 ## 2026-12-25: a plugin may compile WebAssembly
 
 - `'wasm-unsafe-eval'` in the content policy, for an open and a closed list; `eval` stays refused, and tested so.

@@ -92,11 +92,13 @@ it. The console itself never asks for a service's password.
 
 ## Errors
 
-Every error is `{"error":{"code":"<code>","message":"<a sentence>"}}`, from one table:
+Every error is `{"error":{"code":"<code>","message":"<a sentence>"}}`, and explains itself: `message` tells a
+person what happened, and for a change whether it was made; the facts stand beside `code`, never in place of
+it. The codes are one table:
 
 | Status | Code | When |
 |---|---|---|
-| 400 | `invalid` | the request is not understood: a field, a parameter, a body that is not JSON |
+| 400 | `invalid` | the request is not understood: a field, a parameter, a body that is not JSON, a tag in `If-Match` on a merged object ("Changes", below) |
 | 401 | `unauthorized` | no credential, or one that does not resolve |
 | 401 | `step_up_required` | the credential is too weak for this route (above) |
 | 403 | `forbidden` | the credential lacks the route's scope, or the change reaches past it |
@@ -106,7 +108,7 @@ Every error is `{"error":{"code":"<code>","message":"<a sentence>"}}`, from one 
 | 412 | `changed` | `If-Match` names a version that is no longer current |
 | 413 | `invalid` | the body is larger than the route takes |
 | 428 | `if_match_required` | a change came without `If-Match` |
-| 429 | `rate_limited` | too many requests; `Retry-After` says when to try again |
+| 429 | `rate_limited` | too many requests; `Retry-After` says when to try again, in seconds, and `retry_after_ms` beside `code` in milliseconds |
 | 500 | `internal` | the service failed: the change may have been made, so read before trying again |
 | 503 | `busy` | the service cannot take the request now; it was not made |
 | 503 | `unavailable` | something the service needs cannot be reached; it was not made |
@@ -129,10 +131,18 @@ above. A plugin that meets a code it does not know shows the message.
 
 ## Changes
 
-- A read of anything that can change carries a strong `ETag`.
-- `PUT`, `PATCH` and `DELETE` carry `If-Match` with that ETag: without it `428 if_match_required`, with a
-  stale one `412 changed`, and nothing is changed either way. A `POST` that makes something new or starts an
-  action takes none.
+- A read of anything that can change carries a strong `ETag`. A service's documentation says of each object
+  whether it is decided or merged.
+- Decided (a change needs a majority): `PUT`, `PATCH` and `DELETE` carry `If-Match` with that ETag. Without it
+  `428 if_match_required` where the route requires it; with a stale one `412 changed`. Nothing is changed
+  either way.
+- Merged (a node cut off from the others accepts the change): never `If-Match` with a tag, and a route never
+  forces `If-Match`. A tag sent in it is `400 invalid`, with a message that says the object is merged and names
+  `If-Held`. A change may carry the ETag as `If-Held`; `412 <service>.not_held` when the answering
+  node holds something else, and nothing is changed. It promises that this node held what the person saw, not
+  that nobody else changed it; the documentation names the merge rule.
+- `If-Match: *` (it exists, whatever its version) is allowed on both.
+- A `POST` that makes something new or starts an action takes neither header.
 - A change answers the resource as it now is, with its new `ETag`, or `204` with no body.
 
 ## Lists
@@ -195,7 +205,7 @@ allowed origins are configuration; none is the default.
 - `Access-Control-Allow-Origin` with the console's origin, and `Vary: Origin`, on every answer, errors and
   event streams included: without it the plugin cannot see a 401.
 - The preflight (`OPTIONS`) is answered without a credential, which it does not carry, with
-  `Access-Control-Allow-Headers: Authorization, Content-Type, If-Match` and
+  `Access-Control-Allow-Headers: Authorization, Content-Type, If-Match, If-Held` and
   `Access-Control-Allow-Methods` naming every method the API uses.
 - `Access-Control-Expose-Headers: ETag, WWW-Authenticate`: without the first nothing versioned can be
   changed, and without the second a request for more assurance looks like a plain 401.

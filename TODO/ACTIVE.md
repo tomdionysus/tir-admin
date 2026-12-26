@@ -8,16 +8,18 @@ The console is built on the library, `tir-admin-ui` 0.1.7, and is on `develop`, 
 The maintainer's orders of 2026-12-23: the console goes onto the live cluster with all the correct
 services, and every service's admin plugin has a higher priority. In progress, in order:
 
-0. A trial on three build machines, chosen by the maintainer on 2026-12-25 (relayed by the coordinator): untagged
-   builds, test data, nothing live. The plan is `build/trial/plan.md` (ignored); its latest paragraphs win, and it
-   lists what is removed at the end. Checked on 2026-12-25 with a real Lugh token (`build/trial/check.ts`): enrolment by
-   link with a passkey, sign-on and reload through each of three nodes in Chromium and Firefox; every section of the
-   Aonbharr, Louhi and Manannan plugins (20) and a deep reload in each, in Chromium through one node. Not tried: WebKit
-   (Playwright's cannot make the front's post-quantum handshake), Lugh's own pages in Firefox, a real device's passkey, any
-   change made through a plugin, step-up. Found: Lugh's limit on open routes (30 at once, 30 a minute an address) can
-   stop a sign-on, and the console then says only "Lugh did not answer"; Lugh is told. First uploaded without content
-   types, so browsers saved the page: "up" now means opened in a browser, never a status code alone.
-   Next: Ilmarinen, Mimir and Lir, one at a time, as each is built; the step-up check before Mimir is shown.
+0. The maintainer's stop of 2026-12-26 is lifted for every project the same day (relayed by the coordinator): all conform
+   to the structure of Dannan and Dagda first. The trial on three build machines is ended, and this project's part of
+   it is removed (`COMPLETED.md`). Carried on from it:
+   - Lugh's limit on open routes (30 at once, 30 a minute an address) can stop a sign-on, and the console then says only
+     "Lugh did not answer". Lugh plans its side; here, perhaps "try again in a minute".
+   - `If-Held`, the guard on merged data (the web standard, 1.5; asked by Manannan): the rules on changes and the CORS headers are
+     in `docs/admin-api.md`, approved by the coordinator. The library's client takes `{ held: etag }` beside a plain tag,
+     on its `feature/one-look` (8b24b8c), its gate not run yet; Dannan's kit adds the header and its CORS. The stand-ins here do neither yet.
+   - A merged change that reaches fewer nodes than its spread succeeds and says so twice, in a header and in a field of the
+     body (the maintainer, 2026-12-26: "Both"). Dannan fixes both names; then it goes into `docs/admin-api.md`, with the header
+     among those CORS exposes. Asked of the coordinator: what a `204` does, which has no body for the field.
+   - Never tried: Ilmarinen, Mimir and Lir in the trial, a step-up, any change through a plugin on it.
 1. The live console waits for Lugh, by the maintainer's answer of 2026-12-24: nothing of it is installed until
    Lugh's directory runs on the cluster and the console can ask for a sign-on. The install plan
    (`build/live/install-plan.md`, ignored, draft 7) is accepted by the coordinator but for two parts held against
@@ -40,13 +42,13 @@ services, and every service's admin plugin has a higher priority. In progress, i
    Firefox and WebKit against a real Lugh are not tried.
 3. One look for every admin, and real paths under an injected base (Decisions, 2026-12-25). The rule is
    `docs/admin-base.md`, accepted, every point ruled. No page is released before it follows it, so the live console
-   waits for this too. In order:
-   - The library, now, on its branch `feature/one-look`: light and dark, the path helper with the spelling of awkward
+   waits for this too. The routing work comes back after the services' conformance work (the coordinator, 2026-12-26). In order:
+   - The library, on its branch `feature/one-look`: light and dark, the path helper with the spelling of awkward
      names, the check and `checkRouting` (written, not yet run), and the standalone host, whose sign-on it is building.
      It has the facts of Lugh's and Dannan's sign-ons from us. It waits 500 ms for a duplicated tab's lock, a guess
      that its reload test is to measure in three browsers.
    - Dannan's part, in its 0.17.0: the base, the filled page, the page answering last, routes by media type, the spelling.
-   - The console, after the trial, tests first and red: its base by injection everywhere, tokens in session storage (in
+   - The console, once the routing work is back, tests first and red: its base by injection everywhere, tokens in session storage (in
      memory today) with the two cases of Lugh's refresh token, revoking it at sign-out, `checkRouting` and the library's
      check in `npm run check`, the manifest's form with a slash refused from 0.2.0, light and dark, and its own bar,
      cards and notices from the library. In `docs/admin-api.md` and `docs/plugins.md`: the shared standalone host, and
@@ -57,6 +59,9 @@ services, and every service's admin plugin has a higher priority. In progress, i
    Still with the library's session: react-router 8 (widen the `^7` peer range, do not drop 7:
    Lugh's packages build on Node 20.19, and 8 needs 22.22), Firefox 162's console warning, Mimir's live rate
    tile, and a badge that breaks "NOT READY" over two lines in a narrow column.
+
+**Releases, changed 2026-12-26** (the coordinator): one conformance line of Dannan and Dagda replaces Dannan 0.16.0 and Dagda
+0.9.0 as releases. Where those two numbers stand below as something waited for, read that line.
 
 **The live console, as decided** (see Decisions): behind Lugh's sign-on from its first day; four nodes; a host
 name of its own, apart from Lugh's. Served by Aonbharr alone, over plain HTTP on loopback behind HAProxy.
@@ -159,7 +164,15 @@ configurable, and set so that no legitimate use meets them.
 
 ## Decisions (the maintainer, 2026-12-10)
 
-- **The trial is apart from the live console** (2026-12-25): the wait for Lugh's directory, for the live one, stands.
+- **Changes reach `develop` only on the maintainer's yes** (the maintainer, 2026-12-26, relayed by the coordinator): feature
+  branches, design documents included, are committed and pushed freely, to both remotes; merges to `develop`, tags and
+  releases need that yes. It replaces the word of 2026-12-10 on `develop`, below.
+- **The contract's error codes stand, and the web standard follows them** (the maintainer, 2026-12-26, relayed): "Contract
+  wins, with explanations in standard form in the error body." So `no_majority` is 409 and not made, `internal` is the 500, `busy`
+  and `unavailable` mean not made, `timed_out` and `short_of_majority` that it may have been; and a tag in `If-Match` on a
+  merged object is `400 invalid`, naming `If-Held`.
+- **The trial is ended** (the maintainer, 2026-12-26, relayed): so that every project turns to conformance.
+- **The trial was apart from the live console** (2026-12-25): the wait for Lugh's directory, for the live one, stands.
   In the trial alone `config.json` may be read without a sign-on (the coordinator), since Aonbharr cannot refuse it
   yet, and Lugh is one node, since its `develop` keeps its directory on one node's disk. Both are told to the
   maintainer with the trial.
@@ -223,8 +236,8 @@ configurable, and set so that no legitimate use meets them.
 - **The starting choices stand** (the maintainer, 2026-12-10): the tagline "The Administration
   Console", Node 24, builds in `build/dist`.
 
-- **The repository is public on GitHub, and commits and pushes to `develop` need no further word**
-  (the maintainer, 2026-12-10).
+- **The repository is public on GitHub** (the maintainer, 2026-12-10). Commits to `develop` needed no further word until
+  2026-12-26 (see the top of this list).
 - **Tracked files name only projects that are public** (mine, 2026-12-11). Reason: this repository is
   public, so a project is looked up signed out before it is named here.
 - **The live deployment: served by Aonbharr, signed on through Lugh 0.8.1** (the maintainer, 2026-12-13,
@@ -255,7 +268,7 @@ configurable, and set so that no legitimate use meets them.
   release included; say what it carries and why it cannot be folded into a later one. Reason: less
   version churn. And a release only for new functionality or something that needs it (the maintainer,
   2026-12-13): fixes alone wait, and being ready is no reason to ship, except that bug fixes to a
-  version already in use may go out as one patch release, batched, never one per bug. Work, gates and pushes to `develop` go on as before.
+  version already in use may go out as one patch release, batched, never one per bug. Pushes to `develop`: see 2026-12-26.
 - **The shared screens take the service's name and an optional `copy`** (the library's session,
   2026-12-13, in `components.md`): `dannanRoutes("lir", { copy })`, `<Overview service="lir" copy />`.
   Reason: the cluster's `id` is not the service's name, which a 403 must name, and the clipboard is
