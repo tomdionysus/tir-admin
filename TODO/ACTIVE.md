@@ -6,8 +6,9 @@ The console is built on the library, `tir-admin-ui` 0.1.7, and is on `develop`, 
 `origin` (GitHub, public) and `forge` (its backup); every branch and tag goes to both, always.
 
 Now (2026-12-26): only the contract and the plugin table are kept current here. No code is in work, and none starts until the
-routing work is given back, after the services' conformance. Waiting: the library's gate on `feature/one-look`, and then a
-tag of it (the maintainer's yes): a plugin whose service keeps merged objects must send `If-Held` by it before that
+routing work is given back, after the services' conformance. Waiting: the library's 0.1.8, with
+the maintainer's yes to its merge and tag (2026-12-26), not seen tagged yet; and the maintainer's yes to merge
+`docs/etag-and-change-id` here. A plugin whose service keeps merged objects must send `If-Held` by it before that
 service's conformance reaches a live node, since the service will refuse a tag in `If-Match`.
 
 The maintainer's orders of 2026-12-23: the console goes onto the live cluster with all the correct
@@ -20,10 +21,13 @@ services, and every service's admin plugin has a higher priority. In order:
      "Lugh did not answer". Lugh plans its side; here, perhaps "try again in a minute".
    - `If-Held`, the guard on merged data (the web standard, 1.5; asked by Manannan): the rules on changes and the CORS headers are
      in `docs/admin-api.md`, approved by the coordinator. The library's client takes `{ held: etag }` beside a plain tag,
-     on its `feature/one-look` (8b24b8c), its gate not run yet, with `madeOf(error)` for whether a failed change was made; Dannan's kit adds the header and its CORS. The stand-ins here do neither yet.
+     on its `feature/one-look` (8b24b8c; by its report 295 of 295 in Chromium at 9602447), with `madeOf(error)` for whether a failed change was made; Dannan's kit adds the header and its CORS. The stand-ins here do neither yet.
    - A merged change short of its spread succeeds and says so twice (the maintainer, 2026-12-26: "Both"), as `Tir-Spread` and
-     `spread`, the names fixed by Dannan's kit; in `docs/admin-api.md`. The library is to hand it to the screen. The stand-ins
+     `spread`, the names fixed by Dannan's kit; in `docs/admin-api.md`. The library's `AdminShell` shows it as a notice, on the same branch.
+     The answer's `ETag` leaves `spread` out, so that it can be sent as `If-Held` (the coordinator, 2026-12-26). The stand-ins
      here show none yet.
+   - `Change-Id`: a service that takes it allows it in CORS (the coordinator, 2026-12-26), or a creation works standalone and
+     fails in the console. Asked for by Lugh, which is told; the library sends it only when a caller passes one.
    - Never tried: Ilmarinen, Mimir and Lir in the trial, a step-up, any change through a plugin on it.
 1. The live console waits for Lugh, by the maintainer's answer of 2026-12-24: nothing of it is installed until
    Lugh's directory runs on the cluster and the console can ask for a sign-on. The install plan

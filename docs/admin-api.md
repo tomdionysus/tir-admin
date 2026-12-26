@@ -149,7 +149,9 @@ above. A plugin that meets a code it does not know shows the message.
   `"spread": {"held": <n>, "sought": <m>}`, the nodes that hold it and the nodes sought. It answers `200` or
   `201`, never `204`, so that there is a body: with no resource to answer, `spread` stands there alone. A change
   that reached its spread carries neither. One request that makes several writes reports the write that the
-  fewest nodes hold. No resource has a top-level field `spread` of its own. The service's
+  fewest nodes hold. No resource has a top-level field `spread` of its own.
+  The `ETag` of an answer that carries `spread` is the resource's own, computed without that field, so that it
+  matches a later read and can be sent as `If-Held`. The service's
   log names the nodes not seen to hold it. A client takes any 2xx as success.
 
 ## Lists
@@ -213,7 +215,8 @@ allowed origins are configuration; none is the default.
   event streams included: without it the plugin cannot see a 401.
 - The preflight (`OPTIONS`) is answered without a credential, which it does not carry, with
   `Access-Control-Allow-Headers: Authorization, Content-Type, If-Match, If-Held` and
-  `Access-Control-Allow-Methods` naming every method the API uses.
+  `Access-Control-Allow-Methods` naming every method the API uses. A service that takes `Change-Id` on any admin
+  route also names it in `Access-Control-Allow-Headers`; a plugin's client sends it only to a service that does.
 - `Access-Control-Expose-Headers: ETag, WWW-Authenticate, Tir-Spread`: without the first nothing versioned can
   be changed, without the second a request for more assurance looks like a plain 401, and without the third a
   plugin cannot read that header.
