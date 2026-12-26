@@ -5,8 +5,13 @@
 The console is built on the library, `tir-admin-ui` 0.1.7, and is on `develop`, pushed to
 `origin` (GitHub, public) and `forge` (its backup); every branch and tag goes to both, always.
 
+Now (2026-12-26): only the contract and the plugin table are kept current here. No code is in work, and none starts until the
+routing work is given back, after the services' conformance. Waiting: the library's gate on `feature/one-look`, and then a
+tag of it (the maintainer's yes): a plugin whose service keeps merged objects must send `If-Held` by it before that
+service's conformance reaches a live node, since the service will refuse a tag in `If-Match`.
+
 The maintainer's orders of 2026-12-23: the console goes onto the live cluster with all the correct
-services, and every service's admin plugin has a higher priority. In progress, in order:
+services, and every service's admin plugin has a higher priority. In order:
 
 0. The maintainer's stop of 2026-12-26 is lifted for every project the same day (relayed by the coordinator): all conform
    to the structure of Dannan and Dagda first. The trial on three build machines is ended, and this project's part of
@@ -15,10 +20,10 @@ services, and every service's admin plugin has a higher priority. In progress, i
      "Lugh did not answer". Lugh plans its side; here, perhaps "try again in a minute".
    - `If-Held`, the guard on merged data (the web standard, 1.5; asked by Manannan): the rules on changes and the CORS headers are
      in `docs/admin-api.md`, approved by the coordinator. The library's client takes `{ held: etag }` beside a plain tag,
-     on its `feature/one-look` (8b24b8c), its gate not run yet; Dannan's kit adds the header and its CORS. The stand-ins here do neither yet.
-   - A merged change that reaches fewer nodes than its spread succeeds and says so twice, in a header and in a field of the
-     body (the maintainer, 2026-12-26: "Both"). Dannan fixes both names; then it goes into `docs/admin-api.md`, with the header
-     among those CORS exposes. Asked of the coordinator: what a `204` does, which has no body for the field.
+     on its `feature/one-look` (8b24b8c), its gate not run yet, with `madeOf(error)` for whether a failed change was made; Dannan's kit adds the header and its CORS. The stand-ins here do neither yet.
+   - A merged change short of its spread succeeds and says so twice (the maintainer, 2026-12-26: "Both"), as `Tir-Spread` and
+     `spread`, the names fixed by Dannan's kit; in `docs/admin-api.md`. The library is to hand it to the screen. The stand-ins
+     here show none yet.
    - Never tried: Ilmarinen, Mimir and Lir in the trial, a step-up, any change through a plugin on it.
 1. The live console waits for Lugh, by the maintainer's answer of 2026-12-24: nothing of it is installed until
    Lugh's directory runs on the cluster and the console can ask for a sign-on. The install plan
@@ -124,7 +129,7 @@ each service's own work, below. A plugin is written now against its own stand-in
 | Lir | Its API is on its `feature/admin-api` (c5284ef), built and tested at 407d6fa on Dannan e48f8793; its screens are on `feature/admin-ui` (d89f6f1). Neither is merged. Never mounted here. Lacks Lugh's verifier, and node and page together |
 | Mimir | API and screens on its `feature/admin-api` (2d9567d), on Dannan's `develop`; the built screens pass its own browser tests over one real node, 30 of 30 by its report. Never mounted here. Lacks Lugh's verifier and the repin |
 | Manannan | API on Dannan's kit, manifest, module and screens on its `feature/tir-admin-kit` (224f970), with a local administrator's sign-on. Never mounted here; no run over a real node found in its record. Lacks Lugh's verifier; limits by group wait for the kit's principal and the verifier to carry groups |
-| Ilmarinen | Screens built on 0.1.7 (478f52e on its `feature/admin-plugin`), mounted here over its own stand-in (Chromium, Firefox and WebKit, 2026-12-24): every screen, a refused scope, a refused token and step-up work. Its server is ported to Dannan 0.16.0 on `feature/plugin-api` (e24a7b1); whether that serves the manifest and module is not read. Ships in its 0.1.2, by the maintainer |
+| Ilmarinen | Screens built on 0.1.7 (478f52e on its `feature/admin-plugin`), mounted here over its own stand-in (Chromium, Firefox and WebKit, 2026-12-24): every screen, a refused scope, a refused token and step-up work. Its server, on its `feature/plugin-api`, has the manifest, CORS from configured origins, node health and its own HTTPS; by its report of 2026-12-26 1183 passed and 4 disabled, committed there and not pushed; two tests of the API over HTTPS are drafted, never run. Owed on that branch: the manifest's entry, the prefix and relative links, by `docs/admin-base.md`. Never mounted over its real server. Ships in its 0.1.2, by the maintainer |
 | Kvasir | Designed, in its `TODO/2026-12-25-admin-plugin.md`; no code. After its storage work and Dannan 0.16.0. A node of one until its cluster is built, so with no Dannan readings: it answers 404 on all of `/api/v1/dannan/*` and leaves those screens out, which the console and the library's `Overview` allow (read in the code, 2026-12-25). `admin-api.md` says so |
 | AthenaSIP | First step on its `develop` (483d384): the console build emits the module and manifest, and its server has CORS from configured origins. Its runnable stand-in is on its `develop` (89761ba); it is mounted here over that (Chromium, Firefox and WebKit, 2026-12-24), and every step works. Live needs its API to take Lugh's tokens, and its roles mapped to scopes (the maintainer's question) |
 | Macha, Dagda, Ath | None, by the maintainer's rulings. Dannan has the kit only |
@@ -171,6 +176,11 @@ configurable, and set so that no legitimate use meets them.
   wins, with explanations in standard form in the error body." So `no_majority` is 409 and not made, `internal` is the 500, `busy`
   and `unavailable` mean not made, `timed_out` and `short_of_majority` that it may have been; and a tag in `If-Match` on a
   merged object is `400 invalid`, naming `If-Held`.
+- **The short-spread report's details stand** (the maintainer, 2026-12-26, relayed: "Merge, details stand"): neither sign when the
+  spread was reached, `spread` alone when there is no resource, the field's name reserved, and of several writes in one
+  request the one with the fewest held.
+- **A merged change short of its spread never answers `204`** (the coordinator, 2026-12-26, on this project's advice, reading the
+  maintainer's "Both"). Reason: a `204` has no body, so the field would have no place.
 - **The trial is ended** (the maintainer, 2026-12-26, relayed): so that every project turns to conformance.
 - **The trial was apart from the live console** (2026-12-25): the wait for Lugh's directory, for the live one, stands.
   In the trial alone `config.json` may be read without a sign-on (the coordinator), since Aonbharr cannot refuse it

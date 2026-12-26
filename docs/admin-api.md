@@ -144,6 +144,13 @@ above. A plugin that meets a code it does not know shows the message.
 - `If-Match: *` (it exists, whatever its version) is allowed on both.
 - A `POST` that makes something new or starts an action takes neither header.
 - A change answers the resource as it now is, with its new `ETag`, or `204` with no body.
+- A merged change that reaches fewer nodes than its spread, the number meant to hold it, still succeeds, and says
+  so twice: in the header `Tir-Spread: held=<n>, sought=<m>` and in the body's top-level field
+  `"spread": {"held": <n>, "sought": <m>}`, the nodes that hold it and the nodes sought. It answers `200` or
+  `201`, never `204`, so that there is a body: with no resource to answer, `spread` stands there alone. A change
+  that reached its spread carries neither. One request that makes several writes reports the write that the
+  fewest nodes hold. No resource has a top-level field `spread` of its own. The service's
+  log names the nodes not seen to hold it. A client takes any 2xx as success.
 
 ## Lists
 
@@ -207,8 +214,9 @@ allowed origins are configuration; none is the default.
 - The preflight (`OPTIONS`) is answered without a credential, which it does not carry, with
   `Access-Control-Allow-Headers: Authorization, Content-Type, If-Match, If-Held` and
   `Access-Control-Allow-Methods` naming every method the API uses.
-- `Access-Control-Expose-Headers: ETag, WWW-Authenticate`: without the first nothing versioned can be
-  changed, and without the second a request for more assurance looks like a plain 401.
+- `Access-Control-Expose-Headers: ETag, WWW-Authenticate, Tir-Spread`: without the first nothing versioned can
+  be changed, without the second a request for more assurance looks like a plain 401, and without the third a
+  plugin cannot read that header.
 - No cookies are sent, so never `Access-Control-Allow-Credentials`.
 
 ## What every service answers

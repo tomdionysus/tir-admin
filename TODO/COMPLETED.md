@@ -1,5 +1,10 @@
 # Tir Admin: completed work
 
+## 2026-12-26: the contract on errors and on changes to merged data
+
+- In `docs/admin-api.md`, on `develop` (9df95e6): `If-Held` for merged objects, `400 invalid` for a tag in `If-Match` on one,
+  every error explaining itself, `retry_after_ms`; then the report of a change short of its spread. Documents only, so no gate was run; nothing here serves or tests it yet.
+
 ## 2026-12-26: the trial on three build machines, ended and removed
 
 - Untagged builds and test data, 2026-12-25 to 26: Aonbharr on three nodes serving the console behind HAProxy, a real
